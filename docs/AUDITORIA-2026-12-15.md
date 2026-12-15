@@ -58,6 +58,12 @@ node site/scripts/test-formation-examples.mjs
 
 Para repetir a conferência visual, execute `npm run dev` em `site`. Abra Hoje, Formação, Meu projeto, Biblioteca, Autonomia e os laboratórios. Teste as larguras 320, 375, 768, 1024, 1090, 1152, 1280 e 1536 px. Faça os três chamados, volte à bancada, revise uma resposta, exporte e importe em um perfil descartável. Teste o atalho Ctrl+K, a saída com Esc e a navegação com Tab. Para verificar o modo offline, use a compilação de produção com `npx vite preview` em `site`, guarde o estudo e desligue a rede antes de reabrir um link direto.
 
+## Verificação da versão publicada
+
+O GitHub Pages publicou a revisão `c2ee4146` na execução 49545869733. Os arquivos enviados pelo endereço público foram comparados byte a byte com o build local. A página inicial, a entrada JavaScript, os módulos de formação e investigação, o serviço offline e o ZIP coincidiram. Os fluxos de interface e do laboratório .NET também passaram no GitHub.
+
+Na primeira execução remota dos links, o único erro entre 1.252 verificações foi uma recusa HTTP 403 no painel autenticado da Cloudflare, mencionado no histórico de um acesso administrativo. A referência agora descreve o destino e a porta em texto. A página pública da Khan Academy sobre domínio de unidades e cursos abriu na conferência manual, embora o robô do GitHub tenha recebido 403. A rotina mantém um aviso quando o acesso automatizado é recusado.
+
 ## Limites e acompanhamento
 
 - O catálogo gerou 332 endereços únicos para a rotina de verificação. A execução de rede local sobre o catálogo e o Markdown registrou 166 ocorrências de erro em 1.244 verificações, incluindo repetições, falhas de conexão e recusas de acesso. Isso não identifica 166 páginas removidas. Quatro endereços problemáticos na execução anterior passaram com HTTP 200 na conferência separada por HTTP/1.1. O endereço de saúde do serviço de notas é verificado sem ler dados de estudantes. Acompanhe a execução de “Validar conteúdo” no GitHub para distinguir problemas persistentes de falhas da rede local.
