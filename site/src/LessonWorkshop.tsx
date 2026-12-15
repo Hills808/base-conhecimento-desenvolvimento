@@ -1,47 +1,65 @@
-import { useId, useState, type Ref } from 'react';
+import { ArrowRight, Play } from 'lucide-react';
+import terminal from './images/terminal.webp';
+import { useId, useRef, useState, type Ref } from 'react';
 import { predictionFeedback, sameOutput, type Workshop } from './data/guidedWorkshops';
 import type { GuidedAttempt } from './formationProgress';
 import StudyCode from './StudyCode';
 
-export function FirstMessageExperiment({ attempt, change, heading }: WorkshopProps & { heading: Ref<HTMLHeadingElement> }) {
+export function FirstMessageExperiment({ attempt, change, heading, onNext }: WorkshopProps & {
+  heading: Ref<HTMLHeadingElement>; onNext: () => void;
+}) {
   const { first, display, message } = attempt.panel ?? { first: '', display: '', message: 'Biblioteca fechada' };
   const inputId = useId();
+  const panel = useRef<HTMLDivElement>(null);
   const literal = JSON.stringify(message).replace(/\u0085/g, '\\u0085').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const changed = first && display.trim() !== first.trim();
   const draft = display !== message;
-  return <section className="message-lab">
-    <div className="message-entry">
-      <h2 ref={heading} tabIndex={-1}>Um aviso na biblioteca</h2>
-      <p>{!first ? 'Você cuida do painel da entrada. Comece mostrando o aviso que já está escrito.' : changed ? 'Compare o texto do campo com o que está no painel.' : first === 'Biblioteca fechada' ? 'A biblioteca abriu. Troque “fechada” por “aberta” e observe o painel.' : 'Troque uma palavra e observe o painel.'}</p>
-      <label className="formation-note" htmlFor={inputId}>Mensagem da biblioteca</label>
-      <input className="course-message-input" id={inputId} type="text" maxLength={80} value={message}
-        onChange={event => change({ panel: { first, display, message: event.target.value } })} />
-      <button className={display && !draft ? undefined : 'formation-primary'} type="button" disabled={!message.trim()}
-        onClick={() => change({ panel: { first: first || message, message, display: message } })}>
-        {display ? 'Mostrar de novo' : 'Mostrar no painel'}
-      </button>
-      <div className="message-sign" role="status" aria-live="polite">
-        <span>Painel da entrada</span>
-        <strong>{display || 'Aguardando o aviso'}</strong>
+  const ready = changed && !draft;
+  const hintId = useId();
+  const hint = !message.trim() ? 'Digite um aviso para poder mostrá-lo.' :
+    !first ? 'Mostre a mensagem no painel e observe o que aparece na tela.' :
+    ready ? 'O painel só mudou quando você executou a instrução de novo. Experimente outro texto ou siga para a prática.' :
+    draft ? 'Você já mudou o texto. Envie de novo para atualizar a tela.' :
+    first === 'Biblioteca fechada' ? 'A biblioteca abriu. Troque “fechada” por “aberta” e envie o aviso de novo.' : 'Troque uma palavra da mensagem e envie o aviso de novo.';
+
+  return <>
+    <section className="message-lab">
+      <form className="message-entry" onSubmit={event => {
+        event.preventDefault();
+        if (!message.trim() || !draft) return;
+        change({ panel: { first: first || message, message, display: message } });
+        requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'nearest' }));
+      }}>
+        <h2 ref={heading} tabIndex={-1}>{!first ? 'Um aviso na biblioteca' : ready ? 'Você mudou o resultado!' : 'Agora troque uma palavra'}</h2>
+        <p id={hintId} aria-live="polite">{hint}</p>
+        <label className="formation-note" htmlFor={inputId}>Mensagem da biblioteca</label>
+        <input className="course-message-input" id={inputId} type="text" maxLength={80} value={message}
+          aria-describedby={hintId} onChange={event => change({ panel: { first, display, message: event.target.value } })} />
+        {ready ? <button type="button" className="formation-primary" onClick={onNext}>
+          Ir para a prática <ArrowRight size={19} />
+        </button> : <button type="submit" className="formation-primary" disabled={!message.trim() || !draft}>
+          <Play size={16} fill="currentColor"/>{display ? 'Mostrar de novo' : 'Mostrar no painel'}
+        </button>}
+      </form>
+      <div className="message-sign" ref={panel}>
+        <img src={terminal} width="720" height="656" alt="" />
+        <div className="message-display" role="status" aria-label="Painel da biblioteca" aria-atomic="true">
+          {display ? <strong data-long={display.length > 26}>{display}</strong> :
+            <svg aria-hidden="true" viewBox="0 0 154 60" fill="currentColor">
+              <rect x="23" y="5" width="16" height="30" rx="8"/><rect x="115" y="5" width="16" height="30" rx="8"/>
+              <path d="M55 34q22 23 44 0" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round"/>
+              <path d="M4 31v4m9-4v4m128-4v4m9-4v4" stroke="#ffc36b" strokeWidth="6" strokeLinecap="round"/>
+            </svg>}
+        </div>
       </div>
-    </div>
-    <div className="message-guide" aria-live="polite">
-      {!first ? <>
-        <h3>O que é um programa?</h3>
-        <p>É um conjunto de instruções para o computador. Aqui você vai dar só uma ordem. Quando apertar o botão, veja o que aparece no painel.</p>
-      </> : <>
-        <h3>{draft ? 'O painel ainda mostra o aviso anterior' : changed ? 'Você mudou o resultado' : 'Agora troque uma palavra'}</h3>
-        <p>{draft ? message.trim() ? 'O texto da instrução mudou. Aperte “Mostrar de novo” para executar a nova versão.' : 'Escreva um aviso para poder mostrá-lo.' : changed ?
-          'Antes aparecia “' + first + '”. A nova mensagem só apareceu depois de executar a instrução outra vez.' :
-          first === 'Biblioteca fechada' ? 'O painel muda assim que você edita o texto ou só depois de apertar o botão? Veja o que acontece.' :
-          'Edite uma palavra no campo da mensagem. O painel muda na mesma hora ou só depois de apertar o botão?'}</p>
-        <p><strong>Sua instrução em C#</strong> (lê-se “C sharp”)</p>
-        <StudyCode code={'Console.WriteLine(' + literal + ');'} label="Instrução com a sua mensagem" />
-        <p>Leia <code>Console.WriteLine</code> como “mostre uma linha”. O texto entre aspas vira a mensagem. Chamamos o que aparece de <strong>saída</strong>.</p>
-      </>}
-      <p className="course-meta">Esta é uma simulação. Na aula 7 você pode rodar o programa no computador.</p>
-    </div>
-  </section>;
+    </section>
+    {first && <section className="message-guide">
+      <h3>{draft ? 'Sua nova instrução' : 'A instrução que você executou'}</h3>
+      <StudyCode code={'Console.WriteLine(' + literal + ');'} label="Instrução com a sua mensagem" />
+      <p>Em C# (lê-se “C sharp”), <code>Console.WriteLine</code> significa “mostre uma linha”. O texto entre aspas é a mensagem. O resultado na tela é a <strong>saída</strong>.</p>
+    </section>}
+    <p className="course-meta simulation-note">Esta é uma simulação. Na aula 7, você pode executar o programa no seu computador.</p>
+  </>;
 }
 
 export function CodeWalkthrough({ code, trace }: { code: string; trace: Workshop['trace'] }) {

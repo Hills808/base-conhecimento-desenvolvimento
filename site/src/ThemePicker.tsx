@@ -47,8 +47,8 @@ export default function ThemePicker() {
   }
 
   const Icon = preference === "system" ? Monitor : preference === "dark" ? Moon : Sun;
-  return <label className="theme-picker">
-    <Icon size={17} aria-hidden="true" />
+  return <label className="theme-picker" title="Tema do site">
+    <Icon size={20} aria-hidden="true" />
     <span className="theme-label">Tema</span>
     <select aria-label="Tema do site" value={preference} onChange={event => changeTheme(event.target.value)}>
       <option value="light">Claro</option>

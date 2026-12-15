@@ -19,7 +19,7 @@ export const guidedVideos: Record<string, Video | undefined> = {
     channel: 'Curso em Vídeo · Gustavo Guanabara', id: '8mei6uVttho', duration: 848, title: 'O que é um algoritmo?',
     observe: 'Imagine que outra pessoa precisa cumprir uma tarefa seguindo apenas as suas palavras. Qual detalhe você teria de dizer em voz alta?',
     practice: 'Escolha uma mensagem que gostaria de ver em um painel. Diga que instrução daria para ela aparecer.',
-    note: 'Esta aula apresenta a lógica de uma sequência de instruções. Logo abaixo você vai ler sua primeira linha em C#.',
+    note: 'Esta aula apresenta a lógica de uma sequência de instruções. Na simulação do aviso, você pode ler sua primeira linha em C#.',
   },
   I02: { ...victor, start: 2893, end: 3600, title: 'A primeira mensagem no console',
     observe: 'Localize no editor o texto entre aspas. Acompanhe onde esse mesmo texto aparece quando o professor executa o programa.',

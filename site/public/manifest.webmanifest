@@ -5,8 +5,8 @@
   "start_url": "/base-conhecimento-desenvolvimento/",
   "scope": "/base-conhecimento-desenvolvimento/",
   "display": "standalone",
-  "background_color": "#f3f7f4",
-  "theme_color": "#f3f7f4",
+  "background_color": "#fafbf8",
+  "theme_color": "#fafbf8",
   "icons": [
     {
       "src": "marca-192.png",

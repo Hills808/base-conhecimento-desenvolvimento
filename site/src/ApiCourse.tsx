@@ -244,7 +244,7 @@ function Document() {
 export default function ApiCourse() {
   const [part] = useUrlFilter('parte', 'inicio', parts.map(p => p.id));
   return <article className="api-course">
-    <a className="api-back" href={base}><ArrowLeft size={16} aria-hidden="true" /> Voltar para Hoje</a>
+    <a className="api-back" href={base}><ArrowLeft size={16} aria-hidden="true" /> Voltar ao início</a>
     <header><h1>APIs na prática</h1><p>Do primeiro pedido no navegador a uma rota em C# que outra pessoa consegue usar pela sua documentação.</p></header>
     <nav aria-label="Partes da oficina">{parts.map((p, i) => <a key={p.id} href={partHref(p.id)} aria-current={part === p.id ? 'step' : undefined}>{i + 1}. {p.label}</a>)}</nav>
     <div className="api-lesson">{part === 'escrever' ? <RequestLab /> : part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>

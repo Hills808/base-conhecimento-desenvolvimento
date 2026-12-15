@@ -374,3 +374,11 @@ A [primeira aula](https://hills808.github.io/base-conhecimento-desenvolvimento/?
 - A chave `curva-aberta-formation-v1` aceita os campos opcionais `panel`, `build`, `setupMode` e `review` em cada aula. O histórico de revisão guarda a primeira e a última demonstração por versão e tipo de ajuda. A chave `curva-aberta-plantao-v1` aceita `requests`. A combinação de cópias preserva os registros anteriores ao importar uma versão antiga.
 - Para reproduzir a validação, em `site/` use Node 24 e o SDK .NET 10. Execute `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `node scripts/test-formation-examples.mjs` e `node scripts/test-api-course.mjs`. Os testes conferem saída, correções, exercícios de construção, 72 programas de revisão e 20 chamadas HTTP locais.
 - A verificação em Chromium percorreu o fluxo de 24 aulas com dados fictícios, testou os cinco exercícios do painel e conferiu a recuperação em navegador com armazenamento limpo. A oficina foi exercitada com larguras de 320, 390 e 1366 px, incluindo entradas inválidas, lista vazia e retorno à próxima consulta. Esses testes não medem o aprendizado de uma pessoa.
+
+## 15/12/2026 — Entrada e primeira experiência de C#
+
+- **Início** destaca uma atividade e mostra três aulas por vez. A retomada usa a última tentativa com trabalho salvo. As revisões continuam em destaque quando disponíveis.
+- **Minha trilha** reúne as 24 aulas. **Meu projeto** mostra o painel de senhas, as tentativas e as anotações. No computador, **Explorar** abre a biblioteca, as oficinas, o diagnóstico e a opção de exibir a Furina. No celular, esses links ficam no menu superior.
+- Na primeira aula, o computador da ilustração mostra o aviso. Alterar a mensagem e executar novamente libera o atalho para a prática. Os três passos continuam acessíveis pela navegação da aula. A simulação mantém os dados locais e o formato da cópia de estudo.
+- As duas ilustrações 3D originais ficam em `site/src/images`. O Vite inclui as versões WebP na compilação e na cópia offline.
+- Verificação em Chromium com dados de teste. Conferidos os três passos das 24 aulas em 320, 390, 820 e 1366 px, a navegação pelo teclado, os temas, a retomada da aula 1, a anotação no projeto, a revisão e a reabertura sem rede após ativar o modo offline.

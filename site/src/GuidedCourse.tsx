@@ -1,10 +1,11 @@
+import { ChevronLeft } from 'lucide-react';
 import { builds } from './data/guidedBuild';
 import BuildPanel from './BuildPanel';
 import { apiHref } from './deskLinks';
 import { evidence, solved } from './lessonReview';
 import { useId, useRef, useState, type Ref } from 'react';
 import {
-  exampleCode, getGuidedLesson, guidedGroups, guidedIds, references, setupLesson, type GuidedLesson,
+  exampleCode, getGuidedLesson, guidedIds, references, setupLesson, type GuidedLesson,
 } from './data/guidedCourse';
 import StudyCode from './StudyCode';
 import LessonVideo from './LessonVideo';
@@ -226,11 +227,11 @@ export default function GuidedCourse({ id, attempt, change, record }: {
   record: () => void;
 }) {
   const lesson = getGuidedLesson(id);
-  const group = guidedGroups.find(item => item.ids.includes(id)) ?? guidedGroups[0];
   const position = guidedIds.indexOf(id) + 1;
   const nextId = guidedIds[position];
   const heading = useRef<HTMLHeadingElement>(null);
   const noteId = useId();
+  const [showNote, setShowNote] = useState(Boolean(attempt.note));
   const workshop = guidedWorkshops[id];
   const [previewStep, setPreviewStep] = useState<GuidedStep>('exemplo');
   const studying = hasGuidedWork(attempt);
@@ -249,20 +250,19 @@ export default function GuidedCourse({ id, attempt, change, record }: {
   const canRecord = canRecordGuidedPractice(id, attempt);
   const first = id === 'I01';
   const build = builds[id];
-  const tested = Boolean(attempt.panel?.first && attempt.panel.display.trim() !== attempt.panel.first.trim());
   const reading = !lesson && attempt.setupMode === 'read';
   const guided = !lesson || (attempt.checked && attempt.answer === lesson.correct);
   const reviewing = Boolean(attempt.review && solved(id, attempt.review));
   const nextTitle = nextId ? getGuidedLesson(nextId)?.title ?? setupLesson.title : 'APIs do zero';
   return (
-    <article className="formation guided-course">
+    <article className="formation guided-course" data-step={step}>
       <div className="course-topline">
-        <a href={pathHref}>Voltar à trilha</a>
-        <span>{group.title} · Aula {position} de {guidedIds.length}</span>
+        <a href={pathHref}><ChevronLeft size={17} aria-hidden="true" /> Minha trilha</a>
+        <span>Aula {position} de {guidedIds.length}</span>
       </div>
       <header className="course-title">
         <h1>{lesson?.title ?? setupLesson.title}</h1>
-        <p>{first ? 'Você vai escrever uma mensagem e descobrir a diferença entre escrever e executar.' : reading ? 'Acompanhe o código e descubra o que mudaria ao rodar outra versão.' : lesson?.goal ?? setupLesson.goal}</p>
+        {step === 'exemplo' && <p>{first ? 'Programar é dar instruções ao computador. Vamos testar uma?' : reading ? 'Acompanhe o código e descubra o que mudaria ao rodar outra versão.' : lesson?.goal ?? setupLesson.goal}</p>}
       </header>
       <nav className="course-steps" aria-label="Partes da aula">
         {guidedStepLabels.map((item, index) => (
@@ -294,9 +294,9 @@ export default function GuidedCourse({ id, attempt, change, record }: {
           {step === 'explicacao' && <p>Imagine que trocou 6 + 2 por 6 + 3 no exemplo. O que é preciso fazer para a tela mostrar 9? Explique a diferença entre salvar e executar.</p>}
         </>}
         {lesson && step === 'exemplo' && (first ? <>
-          <FirstMessageExperiment attempt={attempt} change={saveWork} heading={heading} />
+          <FirstMessageExperiment attempt={attempt} change={saveWork} heading={heading} onNext={() => moveTo('pratica')} />
           <details className="course-disclosure first-reading">
-            <summary>Rever com outro exemplo e ler linha por linha</summary>
+            <summary>Ver outro exemplo, linha por linha</summary>
             <Understand lesson={lesson} heading={null} />
           </details>
           <LessonVideo key={id} lessonId={id} />
@@ -315,9 +315,12 @@ export default function GuidedCourse({ id, attempt, change, record }: {
         {step === 'explicacao' && (
           <>
             <RepairPractice lessonId={id} repair={workshop.repair} attempt={attempt} change={saveWork} />
-            <label className="formation-note" htmlFor={noteId}>Minha explicação ou dúvida <span>(opcional)</span></label>
-            <textarea id={noteId} rows={4} maxLength={2000} value={attempt.note} placeholder="Na linha… aconteceu… Eu conferi quando…" onChange={event => saveWork({ note: event.target.value })} />
-            <p className="course-meta">Sua anotação fica neste navegador e entra na sua cópia de estudo.</p>
+            <details className="course-disclosure" open={showNote} onToggle={event => setShowNote(event.currentTarget.open)}>
+              <summary>{attempt.note ? 'Minha anotação' : 'Minha anotação (opcional)'}</summary>
+              <label className="formation-note" htmlFor={noteId}>Minha explicação ou dúvida</label>
+              <textarea id={noteId} rows={4} maxLength={2000} value={attempt.note} placeholder="Na linha… aconteceu… Eu conferi quando…" onChange={event => saveWork({ note: event.target.value })} />
+              <p className="course-meta">Sua anotação fica neste navegador e entra na sua cópia de estudo.</p>
+            </details>
             {!build && <details className="course-disclosure">
               <summary>Ver uma resposta para o desafio da aula</summary>
               <p className="course-answer">{reading ? 'Salve a mudança e execute o programa novamente. Só salvar deixa o resultado anterior na tela.' : lesson?.answer ?? 'O programa passa a mostrar a sua mensagem e o número 9. Você alterou e salvou o código no editor. No terminal, dotnet run compilou e executou a versão atual do projeto.'}</p>
@@ -331,7 +334,7 @@ export default function GuidedCourse({ id, attempt, change, record }: {
       </section>
 
       <div className="course-actions">
-        {step === 'exemplo' && <button className={first && !tested ? undefined : 'formation-primary'} onClick={() => moveTo('pratica')}>{lesson || reading ? 'Ir para a prática' : 'Criar meu programa'}</button>}
+        {step === 'exemplo' && !first && <button className="formation-primary" onClick={() => moveTo('pratica')}>{lesson || reading ? 'Ir para a prática' : 'Criar meu programa'}</button>}
         {step === 'pratica' && (canRecord || attempt.completedAt) && <button className="formation-primary" onClick={() => moveTo('explicacao')}>{build ? 'Escrever meu código' : 'Ir para a explicação'}</button>}
         {step === 'explicacao' && !attempt.completedAt && (
           canRecord

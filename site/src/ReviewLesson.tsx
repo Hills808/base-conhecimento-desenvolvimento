@@ -72,12 +72,12 @@ export default function ReviewLesson({ id, attempt, change }: {
             <button aria-pressed={r.repeat === true} onClick={() => save({ ...r, repeat: true })}>Quero revisar</button>
           </div>
         </fieldset>
-        <p role="status" className="course-meta">{!attempt.completedAt ? 'Este teste fica salvo. Volte para registrar a prática da aula.' : r.repeat || r.help ? 'A revisão fica sugerida em Hoje. Você também pode tentar agora.' : evidence(r).later ? 'Vamos sugerir a próxima revisão em sete dias.' : 'Vamos sugerir outra versão em Hoje daqui a um dia.'}</p>
+        <p role="status" className="course-meta">{!attempt.completedAt ? 'Este teste fica salvo. Volte para registrar a prática da aula.' : r.repeat || r.help ? 'A revisão fica sugerida na página inicial. Você também pode tentar agora.' : evidence(r).later ? 'Vamos sugerir a próxima revisão em sete dias.' : 'Vamos sugerir outra versão na página inicial daqui a um dia.'}</p>
       </>}
       <div className="course-actions">
         {(done || r.help > 0) && <button className={r.help || r.repeat ? 'formation-primary' : undefined} onClick={another}>Tentar outra versão</button>}
         {done && <a className={!r.help && !r.repeat ? 'formation-primary' : 'course-text-link'} href={next}>{!attempt.completedAt ? 'Continuar a aula' : nextId ? 'Próxima aula · ' + getGuidedTitle(nextId) : 'Começar APIs do zero'}</a>}
-        <a className="course-text-link" href={import.meta.env.BASE_URL}>Voltar para Hoje</a>
+        <a className="course-text-link" href={import.meta.env.BASE_URL}>Voltar ao início</a>
       </div>
     </section>
   </article>;

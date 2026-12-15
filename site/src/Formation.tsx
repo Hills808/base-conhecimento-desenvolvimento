@@ -86,7 +86,7 @@ export default function Formation({view}:{view:string}) {
     const starting = diagnostic.every((_, i) => progress.diagnostic[i] === -1);
     const next = suggestedMission(progress);
     return <section className="formation formation-narrow">
-      <a href={href('hoje')}>Voltar para Hoje</a>
+      <a href={href('hoje')}>Voltar ao início</a>
       <h1>Encontre seu ponto de partida</h1>
       <p>É seu primeiro contato com código? Pode ir direto à primeira experiência.</p>
       <a className="formation-primary" href={guidedHref('I01')}>Começar do zero</a>

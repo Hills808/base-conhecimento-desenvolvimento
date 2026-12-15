@@ -1,3 +1,4 @@
+import { CloudDownload, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { failedStorageKeys } from './studyStorage';
 export default function OfflineStudy() {
@@ -17,7 +18,7 @@ export default function OfflineStudy() {
     registration.addEventListener('updatefound', found); found(); changed();
     return () => { registration.removeEventListener('updatefound', found); installing?.removeEventListener('statechange', changed); };
   }, [registration]);
-  return <details className="offline-study"><summary>Estudar sem internet</summary><p>Guarde as trilhas, exemplos, kits e Furina neste dispositivo. Materiais de outros sites continuam precisando de internet. O progresso permanece local; exporte uma cópia para levar a outro navegador.</p>
+  return <details className="offline-study"><summary><CloudDownload size={17} />Estudar sem internet<ChevronDown size={14} /></summary><p>Guarde as trilhas, exemplos, kits e Furina neste dispositivo. Materiais de outros sites continuam precisando de internet. O progresso permanece local; exporte uma cópia para levar a outro navegador.</p>
     {!registration && <button disabled={busy} onClick={async () => {
       if (!('serviceWorker' in navigator)) { setNotice('Este navegador não oferece modo offline. Você pode baixar os kits das trilhas.'); return; }
       setBusy(true); setNotice('Preparando os arquivos do estudo…');

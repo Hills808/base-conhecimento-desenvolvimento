@@ -245,7 +245,7 @@ function Workspace({ item }: {item: Case}) {
   useEffect(() => { document.title = item.title + ' · Curva Aberta'; }, [item]);
   return <article className="desk case-desk">
     <div className="case-switch">
-      <a className="desk-link" href={base}><Inbox size={17}/> Chamados</a>
+      <a className="desk-link" href={base + '?visao=projeto#investigacoes'}><Inbox size={17}/> Chamados</a>
       <nav aria-label="Escolher investigação">{cases.map(c => <a key={c.id} href={caseHref(c)} aria-current={c === item ? 'page' : undefined} title={c.title}>{desk.records[c.id]?.completedAt && <Check size={15} />}Caso {caseNumber(c)}</a>)}</nav>
     </div>
     <header className="case-heading">

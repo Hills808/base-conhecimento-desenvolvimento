@@ -3,7 +3,7 @@ import StudyCode from './StudyCode';
 import { evidence, solved } from './lessonReview';
 import { reviewFor } from './data/guidedReview';
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { getGuidedTitle, guidedGroups, guidedIds } from './data/guidedCourse';
 import { missions } from './data/formation';
 import { recommendedLesson, type FormationProgress } from './formationProgress';
@@ -15,6 +15,7 @@ const base = import.meta.env.BASE_URL;
 
 function GroupProgress({ ids, title, progress }: { ids: string[]; title: string; progress: FormationProgress }) {
   const practiced = ids.filter(id => progress.lessons[id]?.completedAt).length;
+  if (!practiced) return <span className="course-unit-progress">{ids.length} aulas</span>;
   return (
     <span className="course-unit-progress">
       <span>{practiced} de {ids.length} praticadas</span>
@@ -25,15 +26,18 @@ function GroupProgress({ ids, title, progress }: { ids: string[]; title: string;
 
 function Path({ progress }: { progress: FormationProgress }) {
   const current = recommendedLesson(progress);
+  const started = Object.keys(progress.lessons).length > 0;
   return (
     <section className="formation course-overview">
       <header className="course-intro course-path-heading">
-        <div><h1>Sua trilha de C#</h1><p>Comece com uma mensagem na tela. Em cada aula, acompanhe um exemplo e descubra sozinho o que outro programa faz.</p></div>
-        <GroupProgress title="toda a trilha" ids={guidedIds} progress={progress} />
+        <div><h1>Minha trilha de C#</h1>
+          <p>{started ? 'Continue de onde parou ou escolha uma aula para rever.' : guidedIds.length + ' aulas para ir da primeira mensagem aos seus próprios programas.'}</p>
+        </div>
+        {started && <GroupProgress title="toda a trilha" ids={guidedIds} progress={progress} />}
       </header>
-      <a className="course-text-link path-resume" href={current ? guidedHref(current) : base + '?laboratorio=apis'}>
+      {started && <a className="course-text-link path-resume" href={current ? guidedHref(current) : base + '?laboratorio=apis'}>
         {current ? 'Próxima aula · ' + getGuidedTitle(current) : 'Começar APIs do zero'} <ArrowUpRight size={16}/>
-      </a>
+      </a>}
       <div className="course-path">
         {guidedGroups.map((group, index) => (
           <details className="course-unit" key={group.title} open={current ? group.ids.includes(current) : index === 0}>
@@ -44,13 +48,13 @@ function Path({ progress }: { progress: FormationProgress }) {
             <div className="course-unit-content">
               <p>{group.description}</p>
               <ol className="course-lesson-list" role="list">
-                {group.ids.map((id, lessonIndex) => {
+                {group.ids.map(id => {
                   const practiced = Boolean(progress.lessons[id]?.completedAt);
                   return (
                     <li key={id}>
                       <a href={guidedHref(id)} aria-current={id === current ? 'step' : undefined}>
                         <span className={'course-lesson-index' + (practiced ? ' is-practiced' : '')} aria-hidden="true">
-                          {practiced ? <Check size={16} strokeWidth={2.5} /> : lessonIndex + 1}
+                          {practiced ? <Check size={16} strokeWidth={2.5} /> : guidedIds.indexOf(id) + 1}
                         </span>
                         <strong>{getGuidedTitle(id)}</strong>
                         {practiced && <small>{progress.lessons[id].setupMode === 'read' && !progress.lessons[id].review?.proofs.length ? 'Leitura' : evidence(progress.lessons[id].review).label}</small>}
@@ -71,9 +75,9 @@ function Path({ progress }: { progress: FormationProgress }) {
         ))}</ul>
         <p><a href={base + '?visao=diagnostico'}>Fazer o diagnóstico de C# e HTTP</a></p>
       </details>
-      <a className="course-text-link" href={base + '?laboratorio=apis'}>Aprender a consultar uma API do zero <ArrowUpRight size={16} /></a>
       <details className="course-disclosure">
         <summary>O que vem depois</summary>
+        <a className="course-text-link" href={base + '?laboratorio=apis'}>Aprender a consultar uma API do zero <ArrowUpRight size={16} /></a>
         <p>Depois de filtrar uma fila de objetos em C#, peça a lista a uma API. Compare a resposta com a sua previsão e tente reproduzir a consulta no Bruno. No Plantão de APIs, use o que descobriu para investigar um chamado.</p>
         <p><a href={base + '?visao=biblioteca'}>Consultar a biblioteca por assunto</a></p>
       </details>
@@ -83,6 +87,7 @@ function Path({ progress }: { progress: FormationProgress }) {
 
 export function StudyProject({ progress, children }: { progress: FormationProgress; children: ReactNode }) {
   const practiced = guidedIds.filter(id => progress.lessons[id]?.completedAt || progress.lessons[id]?.review?.proofs.length);
+  const current = recommendedLesson(progress);
   const solo = practiced.filter(id => evidence(progress.lessons[id]?.review).solo).length;
   const later = practiced.filter(id => evidence(progress.lessons[id]?.review).later).length;
   const notes = guidedIds.filter(id => progress.lessons[id]?.note.trim());
@@ -90,32 +95,38 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
   return (
     <section className="formation course-overview course-project">
       <header className="course-intro">
-        <h1>Mesa de atendimento</h1>
-        <p>Seu projeto de estudo reúne programas e explicações que mostram o que você aprendeu.</p>
+        <h1>Meu projeto</h1>
+        <p>Aqui ficam os programas que você criou e as suas explicações.</p>
       </header>
-      <section className="course-project-notes">
+      {!practiced.length ? <section className="project-start">
+        <div>
+          <h2>Painel de senhas</h2>
+          <p>Comece mostrando um aviso na tela. Depois, faça o painel chamar a próxima pessoa da fila.</p>
+          <a href={guidedHref(current ?? 'I01')} className="formation-primary">
+            {current && progress.lessons[current] ? 'Continuar aula' : 'Abrir a primeira aula'} <ArrowRight size={18}/>
+          </a>
+        </div>
+        <div className="project-sample" aria-hidden="true">
+          <span>Senha</span><strong>009</strong>
+        </div>
+      </section> : <section className="course-project-notes">
         <h2>O que já consegui fazer</h2>
-        {!practiced.length ? <>
-          <p>Comece pelo aviso da biblioteca. Ao registrar a primeira prática, você poderá voltar aqui e testar outra mensagem sem consultar o exemplo.</p>
-          <a href={guidedHref('I01')} className="formation-primary">Abrir a primeira aula</a>
-        </> : <>
-          <p>{solo} de {guidedIds.length} aulas com acerto sem pista na revisão. Em {later}, você repetiu o acerto em outra versão com pelo menos um dia de intervalo.</p>
-          <p className="course-meta">A revisão confere o resultado que você escreveu. “Sem pista” indica que você acertou de primeira nessa versão sem abrir a ajuda do site. A explicação é sua autoavaliação.</p>
-          <ul className="course-links evidence-list" role="list">{practiced.map(id => {
-            const attempt = progress.lessons[id];
-            const r = attempt.review;
-            const finished = r && solved(id, r);
-            return <li key={id}><div>
-              <a href={guidedHref(id)}>{reviewFor(id, 0).skill}</a>
-              <small>{r?.proofs.length ? evidence(r).label : 'Prática guiada'}{attempt.setupMode === 'read' && ' · Leitura sem instalação'}{r?.repeat && ' · Você pediu para repetir'}</small>
-            </div>
-            <a href={reviewHref(id, finished)}>{finished ? 'Tentar de novo' : r ? 'Continuar teste' : 'Testar sem pistas'}</a></li>;
-          })}</ul>
-        </>}
-      </section>
-      <section className="course-project-notes">
-        <h2>Meu primeiro projeto · Painel de senhas</h2>
-        <p>Da aula 2 até a 6, construa um painel que acompanha a fila. Cada etapa guarda o código que passou na simulação.</p>
+        <p>{solo} de {guidedIds.length} aulas com acerto sem pista na revisão. Em {later}, você repetiu o acerto em outra versão com pelo menos um dia de intervalo.</p>
+        <p className="course-meta">A revisão confere o resultado que você escreveu. “Sem pista” indica que você acertou de primeira nessa versão sem abrir a ajuda do site. A explicação é sua autoavaliação.</p>
+        <ul className="course-links evidence-list" role="list">{practiced.map(id => {
+          const attempt = progress.lessons[id];
+          const r = attempt.review;
+          const finished = r && solved(id, r);
+          return <li key={id}><div>
+            <a href={guidedHref(id)}>{reviewFor(id, 0).skill}</a>
+            <small>{r?.proofs.length ? evidence(r).label : 'Prática guiada'}{attempt.setupMode === 'read' && ' · Leitura sem instalação'}{r?.repeat && ' · Você pediu para repetir'}</small>
+          </div>
+          <a href={reviewHref(id, finished)}>{finished ? 'Tentar de novo' : r ? 'Continuar teste' : 'Testar sem pistas'}</a></li>;
+        })}</ul>
+      </section>}
+      <details className="course-disclosure" open={Object.keys(builds).some(id => progress.lessons[id]?.build)}>
+        <summary>Painel de senhas · Aulas 2 a 6</summary>
+        <p>Em cada etapa, você pode rever o código que passou na simulação.</p>
         <ul className="course-links" role="list">{Object.entries(builds).map(([id, build]) => {
           const draft = progress.lessons[id]?.build;
           return <li key={id}>
@@ -127,20 +138,19 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
             </details>}
           </li>;
         })}</ul>
-      </section>
-      <section className="course-project-practice">
+      </details>
+      <details className="course-disclosure">
+        <summary>Outros projetos em C#</summary>
         <div>
           <h2>Classificador de espera</h2>
           <p>Na prática final de Decisões e dados, você vai ler os minutos informados, validar a entrada e decidir se um atendimento está atrasado.</p>
         </div>
-        <a className="formation-primary" href={guidedHref('U10P')}>Abrir prática do classificador</a>
-      </section>
-      <section className="course-project-practice">
+        <a className="course-text-link" href={guidedHref('U10P')}>Abrir a prática do classificador</a>
         <div><h2>Relatório da fila</h2><p>Na última aula de Repetições e coleções, acompanhe as mudanças de uma lista e confira o resultado com diferentes filas.</p></div>
         <a className="course-text-link" href={guidedHref('U15')}>Abrir a prática da fila</a>
-      </section>
-      <section className="course-project-notes">
-        <h2>Minhas explicações</h2>
+      </details>
+      <details className="course-disclosure" open={notes.length > 0}>
+        <summary>Minhas explicações</summary>
         {notes.length
           ? <ul className="course-links" role="list">{notes.map(id => (
             <li key={id}>
@@ -149,7 +159,7 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
             </li>
           ))}</ul>
           : <p>Escreva uma explicação na terceira parte de qualquer aula. Ela vai aparecer aqui neste navegador.</p>}
-      </section>
+      </details>
       {repairs.length > 0 && <details className="course-disclosure">
         <summary>Meus rascunhos de correções</summary>
         <ul className="course-links">{repairs.map(id => <li key={id}>

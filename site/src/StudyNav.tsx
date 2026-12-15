@@ -1,75 +1,84 @@
-import { useEffect, useRef, useState } from 'react';
-import { Archive, BookOpen, Boxes, ChevronRight, CircleHelp, Code2, Compass, FolderOpen, Headset, House, LibraryBig, Menu, PanelLeft, Search, Terminal, X } from 'lucide-react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Archive, Boxes, ChevronDown, CircleHelp, Compass, Headset, LibraryBig, Menu, Search, Sparkles, Terminal, X } from 'lucide-react';
 import ThemePicker from './ThemePicker';
-import { useStorageWarning } from './useDesk';
 
 const base = import.meta.env.BASE_URL;
-const groups = [
-  { label: 'Estudo', links: [
-    { id: 'hoje', label: 'Hoje', path: '', icon: House },
-    { id: 'formacao', label: 'Formação C#', path: '?visao=formacao', icon: Code2 },
-    { id: 'projeto', label: 'Meu projeto', path: '?visao=projeto', icon: FolderOpen },
-    { id: 'biblioteca', label: 'Biblioteca', path: '?visao=biblioteca', icon: LibraryBig },
-  ] },
-  { label: 'Prática', links: [
-    { id: 'apis', label: 'APIs do zero', path: '?laboratorio=apis', icon: Terminal },
-    { id: 'plantao', label: 'Plantão de APIs', path: '?laboratorio=plantao', icon: Headset },
-    { id: 'lab', label: 'APIs e MCP', path: '?modulo=09', icon: Boxes },
-    { id: 'autonomia', label: 'Autonomia', path: '?laboratorio=autonomia', icon: Compass },
-  ] },
+const main = [
+  { id: 'hoje', label: 'Início', path: '' },
+  { id: 'formacao', label: 'Minha trilha', path: '?visao=formacao' },
+  { id: 'projeto', label: 'Meu projeto', path: '?visao=projeto' },
 ];
-const links = groups.flatMap(group => group.links);
-export default function StudyNav({ active, openSearch, compact, toggleCompact, guide, toggleGuide }: {
-  active: string; openSearch: () => void; compact: boolean; toggleCompact: () => void;
-  guide: boolean; toggleGuide?: () => void;
+const more = [
+  { id: 'biblioteca', label: 'Biblioteca', path: '?visao=biblioteca', icon: LibraryBig },
+  { id: 'apis', label: 'APIs do zero', path: '?laboratorio=apis', icon: Terminal },
+  { id: 'plantao', label: 'Plantão de APIs', path: '?laboratorio=plantao', icon: Headset },
+  { id: 'lab', label: 'APIs e MCP', path: '?modulo=09', icon: Boxes },
+  { id: 'autonomia', label: 'Autonomia', path: '?laboratorio=autonomia', icon: Compass },
+  { id: 'diagnostico', label: 'Diagnóstico', path: '?visao=diagnostico', icon: CircleHelp },
+];
+
+export default function StudyNav({ active, openSearch, guide, toggleGuide }: {
+  active: string; openSearch: () => void; guide: boolean; toggleGuide: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
-  const failed = useStorageWarning();
-  const label = links.find(item => item.id === active)?.label ?? 'Biblioteca';
+  const nav = useRef<HTMLElement>(null);
+  const label = [...main, ...more].find(item => item.id === active)?.label ?? 'Biblioteca';
   useEffect(() => {
     document.title = label + ' · Curva Aberta';
     setOpen(false);
   }, [label]);
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(e: PointerEvent) {
+      if (!nav.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
+
   function close() { setOpen(false); menu.current?.focus(); }
-  function backup() {
+  function backup(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
     setOpen(false);
-    const section = document.getElementById('guardar-estudo');
-    const details = section?.querySelector('details');
+    const details = document.querySelector<HTMLDetailsElement>('#guardar-estudo details');
     if (details) details.open = true;
-    section?.querySelector('summary')?.focus();
+    details?.scrollIntoView({ block: 'start' });
+    details?.querySelector('summary')?.focus({ preventScroll: true });
   }
-  const logo = <a className="station-logo" href={base} aria-label="Curva Aberta, voltar ao início">
-    <img src={base + 'marca-96.png'} width="36" height="36" alt="" /><span>Curva Aberta</span>
-  </a>;
-  return <header className="station-header" onKeyDown={e => { if (e.key === 'Escape' && open) close(); }}>
+
+  const primary = main.map(({ id, label, path }) =>
+    <a key={id} href={base + path} aria-current={active === id ? 'page' : undefined}>{label}</a>);
+  return <header className="station-header">
     <div className="station-bar">
-      <div className="station-title">
-        <button type="button" className="station-toggle" aria-label={compact ? 'Expandir navegação' : 'Recolher navegação'} aria-expanded={!compact} aria-controls="study-navigation" onClick={toggleCompact}><PanelLeft size={18} /></button>
-        <button type="button" className="station-mobile" ref={menu} aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-controls="study-navigation" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? <X /> : <Menu />}</button>
-        {logo}
-        <span className="station-crumb"><BookOpen size={17}/> Sala de estudos <ChevronRight size={15}/><b>{label}</b></span>
-      </div>
-      <div className="station-tools">
-        <button type="button" className="station-search" aria-keyshortcuts="Control+k Meta+k" title="Buscar (Ctrl+K)" onClick={() => { setOpen(false); openSearch(); }}><Search size={17} /><span>Buscar</span> <kbd aria-hidden="true">Ctrl K</kbd></button>
-        <ThemePicker />
-      </div>
-    </div>
-    <div className="station-rail" id="study-navigation" data-open={open}>
-      {logo}
-      <nav aria-label="Navegação principal">
-        {groups.map(({ label, links }) => <div className="rail-section" key={label}>
-          <span className="rail-label">{label}</span>
-          {links.map(({ id, label, icon: Icon, path }) => <a key={id} href={base + path} title={label} aria-label={label} aria-current={active === id ? 'page' : undefined}>
-            <Icon size={19} /><span>{label}</span>
-          </a>)}
-        </div>)}
+      <a className="station-logo" href={base} aria-label="Curva Aberta, voltar ao início">
+        <img src={base + 'marca-96.png'} width="36" height="36" alt="" />Curva Aberta
+      </a>
+      <nav ref={nav} aria-label="Navegação principal"
+        onKeyDown={e => { if (e.key === 'Escape' && open) close(); }}
+        onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+        <div className="station-primary">{primary}</div>
+        <button type="button" className="station-explore" ref={menu} aria-controls="study-navigation"
+          aria-expanded={open} data-current={more.some(link => active === link.id)} onClick={() => setOpen(v => !v)}>
+          <span>Explorar <ChevronDown size={16}/></span>
+          {open ? <X aria-label="Fechar menu"/> : <Menu aria-label="Abrir menu"/>}
+        </button>
+        <div className="station-menu" id="study-navigation" hidden={!open}>
+          <div className="station-mobile">{primary}</div>
+          {more.map(({ id, label, icon: Icon, path }) =>
+            <a key={id} href={base + path} aria-current={active === id ? 'page' : undefined}><Icon size={18}/>{label}</a>
+          )}
+          <div className="station-preferences">
+            <a href="#guardar-estudo" onClick={backup}><Archive size={18}/> Guardar meu estudo</a>
+            <button type="button" onClick={() => { toggleGuide(); close(); }} aria-pressed={guide}>
+              <Sparkles size={18}/>{guide ? 'Ocultar a Furina' : 'Mostrar a Furina'}
+            </button>
+          </div>
+        </div>
       </nav>
-      <div className="rail-bottom">
-        <a href={base + '?visao=diagnostico'} title="Diagnóstico"><CircleHelp size={18}/><span>Diagnóstico</span></a>
-        {toggleGuide && <button type="button" onClick={() => { toggleGuide(); if (open) close(); }} aria-pressed={guide} title="Furina"><span aria-hidden="true" className="rail-spark">✧</span><span>{guide ? 'Ocultar a Furina' : 'Mostrar a Furina'}</span></button>}
-        <a href="#guardar-estudo" onClick={backup} title="Guardar meu estudo"><Archive size={18}/><span>Guardar meu estudo</span></a>
-        <small><i className={failed ? 'failed' : ''} />{failed ? 'Exporte antes de sair' : 'Progresso local'}</small>
+      <div className="station-tools">
+        <button type="button" aria-keyshortcuts="Control+k Meta+k" aria-label="Buscar" title="Buscar (Ctrl+K)" onClick={openSearch}><Search size={21} /></button>
+        <ThemePicker />
       </div>
     </div>
   </header>;

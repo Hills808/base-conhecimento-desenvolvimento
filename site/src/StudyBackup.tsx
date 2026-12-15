@@ -1,3 +1,4 @@
+import { Archive, ChevronDown } from 'lucide-react';
 import OfflineStudy from './OfflineStudy';
 import { useEffect, useId, useState } from 'react';
 import { backupSummary, makeBackup, parseBackup, restoreBackup, type Backup } from './studyBackup';
@@ -30,7 +31,7 @@ export default function StudyBackup() {
   const summary = incoming ? backupSummary(incoming) : null;
   return <section id="guardar-estudo" tabIndex={-1} className="study-backup" aria-label="Guardar e recuperar meu estudo">
     {failed.length > 0 && <p className="storage-warning" role="status">O navegador não permitiu salvar parte do seu estudo. Exporte uma cópia antes de mudar de página ou fechar esta aba.</p>}
-    <details><summary>Guardar e recuperar meu estudo</summary>
+    <details><summary><Archive size={17} />Guardar meu estudo<ChevronDown size={14} /></summary>
       <p>Baixe uma cópia do progresso, das investigações de API, da primeira consulta, dos rascunhos e da sessão de foco. As anotações compartilhadas e seus anexos ficam fora desta cópia. Guarde o arquivo em um lugar seu. Ele pode conter o texto que você escreveu.</p>
       <button onClick={() => download(makeBackup(), 'curva-aberta-meu-estudo.json')}>Exportar meu estudo</button>
       <label htmlFor={inputId}>Importar uma cópia JSON</label><input id={inputId} type="file" accept=".json,application/json" onChange={async event => {
