@@ -55,3 +55,32 @@
   .api-course nav a { padding-inline: .55rem; }
   .api-experiment table { font-size: .85em; }
 }
+
+.request-contract { padding:1rem 1.1rem; background:var(--brand-tint); border-radius:.75rem; }
+.request-contract h3 { margin:0; font-family:var(--station-code); }
+.request-contract details { margin:1rem 0 0; border-bottom:0; padding-bottom:0; }
+.request-progress, .api-write-actions, .request-progress > div, .api-path { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
+.request-progress { margin:1.5rem 0 1rem; justify-content:space-between; scroll-margin:5rem; }
+.request-progress button, .api-write .request-hint {
+  background:var(--brand-surface); color:var(--brand-accent); font:inherit; font-weight:650;
+  min-height:44px; min-width:44px; border:1px solid var(--brand-border); border-radius:.5rem; cursor:pointer;
+}
+.request-progress button[aria-current] { background:var(--brand-accent); color:var(--brand-on-accent); }
+.api-write .request-hint { padding-inline:1rem; }
+.api-write-actions { margin:.7rem 0; }
+.api-path { flex-wrap:nowrap; margin:.5rem 0; font-family:var(--station-code); }
+.api-path textarea { resize:vertical; overflow-wrap:anywhere;
+  color:var(--brand-text); background:var(--brand-surface); border:1px solid var(--brand-muted);
+  min-height:48px; flex:1; min-width:0; border-radius:.5rem; padding:.75rem; font:inherit; font-size:1rem; line-height:1.45;
+}
+.request-tickets { width:100%; border-collapse:collapse; text-align:left; font-size:1rem; }
+.request-tickets caption { text-align:left; margin-bottom:.5rem; color:var(--brand-muted); }
+.request-tickets :is(td,th) { border-bottom:1px solid var(--brand-border); padding:.35rem .2rem; }
+@media(max-width:30rem) {
+  .request-tickets { font-size:.92rem; }
+  .request-contract { padding:.85rem; }
+}
+
+@media(max-width:34rem) {
+  .api-path textarea { min-height:6.5rem; }
+}

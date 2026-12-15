@@ -1,3 +1,4 @@
+import ReviewLesson from './ReviewLesson';
 import { useEffect, useRef, useState } from 'react';
 import { missions, diagnostic, type Question } from './data/formation';
 import { canComplete, completeMission, emptyGuidedAttempt, formationEvent, freshAttempt, readFormation, saveFormation, suggestedMission, type Attempt, type FormationProgress, type GuidedAttempt } from './formationProgress';
@@ -10,6 +11,7 @@ import StudyFocus from './StudyFocus';
 import StudyResume from './StudyResume';
 import './formation.css';
 import './guided-course.css';
+import './learning.css';
 const base = import.meta.env.BASE_URL;
 const href = (view: string, id?: string) => `${base}?visao=${view}${id ? `&missao=${id}` : ''}`;
 const sections = ['Ler o código', 'Prever e conferir', 'Executar e modificar', 'Explicar'];
@@ -64,6 +66,8 @@ export default function Formation({view}:{view:string}) {
         lessons: { ...current.lessons, [lessonId]: { ...emptyGuidedAttempt, ...current.lessons[lessonId], ...patch } },
       });
     };
+    if (search.get('revisao') === '1') return <ReviewLesson key={lessonId} id={lessonId}
+      attempt={progress.lessons[lessonId] ?? emptyGuidedAttempt} change={updateLesson} />;
     return (
       <GuidedCourse
         key={lessonId}
@@ -78,7 +82,34 @@ export default function Formation({view}:{view:string}) {
       />
     );
   }
-  if(view==='diagnostico')return <section className="formation formation-narrow"><a href={href('hoje')}>Voltar para Hoje</a><h1>Encontre seu ponto de partida</h1><p>Quatro situações curtas. Tente antes de consultar. “Ainda não sei” ajuda a escolher uma aula; não é uma nota sobre você.</p><Questions questions={diagnostic} answers={progress.diagnostic} checked={diagnosticChecked} onChange={(i,v)=>{persist({...progress,diagnostic:{...progress.diagnostic,[i]:v}});setDiagnosticChecked(false);}} onCheck={()=>setDiagnosticChecked(true)}/>{diagnosticChecked&&<aside className="formation-feedback"><h2>{diagnostic.every((q,i)=>progress.diagnostic[i]===q.correct)?'Reconheceu os conceitos. Agora demonstre na prática.':'Seu próximo passo sugerido'}</h2><p>{suggestedMission(progress).outcome} O diagnóstico não conclui aulas por você.</p><a className="formation-primary" href={href('formacao',suggestedMission(progress).id)}>Praticar: {suggestedMission(progress).title}</a></aside>}<p role="status">{notice}</p></section>;
+  if (view === 'diagnostico') {
+    const starting = diagnostic.every((_, i) => progress.diagnostic[i] === -1);
+    const next = suggestedMission(progress);
+    return <section className="formation formation-narrow">
+      <a href={href('hoje')}>Voltar para Hoje</a>
+      <h1>Encontre seu ponto de partida</h1>
+      <p>É seu primeiro contato com código? Pode ir direto à primeira experiência.</p>
+      <a className="formation-primary" href={guidedHref('I01')}>Começar do zero</a>
+      <h2>Já estudou um pouco?</h2>
+      <p>Experimente quatro situações. Marque “Ainda não sei” quando precisar. Você pode refazer quando quiser.</p>
+      <Questions questions={diagnostic} answers={progress.diagnostic} checked={diagnosticChecked}
+        onChange={(i, v) => {
+          persist({ ...progress, diagnostic: { ...progress.diagnostic, [i]: v } });
+          setDiagnosticChecked(false);
+        }} onCheck={() => setDiagnosticChecked(true)} />
+      {diagnosticChecked && <aside className="formation-feedback">
+        {starting ? <>
+          <h2>Comece com uma mensagem</h2>
+          <a href={guidedHref('I01')}>Abrir a primeira aula de C#</a>
+        </> : <>
+          <h2>{diagnostic.every((q, i) => progress.diagnostic[i] === q.correct) ? 'Agora experimente na prática' : 'Seu próximo passo sugerido'}</h2>
+          <p>{next.outcome} O diagnóstico não conclui aulas por você.</p>
+          <a className="formation-primary" href={href('formacao', next.id)}>Praticar · {next.title}</a>
+        </>}
+      </aside>}
+      <p role="status">{notice}</p>
+    </section>;
+  }
   if (view === 'projeto') return <StudyProject progress={progress}>{legacy}</StudyProject>;
   if(mission&&view==='formacao')return <section className="formation formation-lesson"><aside className="formation-sidebar"><a href={href('formacao')}>Ver a formação</a><details><summary>Práticas disponíveis</summary><nav aria-label="Missões">{missions.map(m=><a key={m.id} href={href('formacao',m.id)} aria-current={m.id===mission.id?'page':undefined}>{m.id} · {m.title}</a>)}</nav></details><p>Uma prática por vez.<br/>Você pode voltar e consultar.</p><a href={guidedHref(mission.id === 'C02' ? 'U08A' : mission.id === 'C03' ? 'U06' : 'I01')}>{mission.id === 'C02' ? 'Rever entrada e conversão' : mission.id === 'C03' ? 'Aprender condições do começo' : 'Começar do zero'}</a></aside><article className="formation-work"><header><p className="formation-kicker">{mission.subtitle}</p><h1 ref={title} tabIndex={-1}>{mission.title}</h1><p>{mission.outcome}</p><div className="formation-position"><span>Passo {record.step+1} de {sections.length}</span><span>{record.completedAt?'Prática registrada por você':'Em aprendizagem'}</span></div></header><nav className="formation-steps" aria-label="Passos da aula">{sections.map((name,i)=><button key={name} aria-current={record.step===i?'step':undefined} onClick={()=>step(i)}>{i+1}. {name}</button>)}</nav>
     {record.step===0&&<section><h2>O problema de hoje</h2><p className="formation-problem">{mission.problem}</p><p><strong>Antes desta aula:</strong> {mission.before}</p><ReadingDesk code={mission.code} highlight={mission.id !== 'H01'} /><aside className="formation-reading-prompt"><h3>Antes de consultar a explicação</h3><p>{mission.id==='H01'?'Localize a requisição, o status e o corpo da resposta. O que cada parte permite concluir?':'Aponte uma instrução que altera um valor e outra que apenas mostra ou consulta um resultado. O que você espera observar?'}</p><button className="formation-primary" onClick={()=>step(1)}>Registrar minha previsão</button></aside><details><summary>Preciso aprender com a explicação primeiro</summary><p>Use este apoio quando precisar. Depois teste seu entendimento na variação da prática.</p><ol className="formation-explanation">{mission.explanation.map(line=><li key={line}>{line}</li>)}</ol></details></section>}

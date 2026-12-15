@@ -78,4 +78,29 @@ try {
   for (const test of repair.tests) verify(repair.solution, test.output, id + ' correção', test.input);
   console.log(id + ': previsão, defeito e correção conferidos.');
  }
+ const { builds, checkBuild } = data('guidedBuild');
+ for (const [id, task] of Object.entries(builds)) {
+  const result = checkBuild(id, task.example);
+  assert(result.ok, id + ' construção');
+  for (const item of result.cases) {
+   const code = item.start === undefined ? task.example : task.example.replace('senha = 8;', 'senha = ' + item.start + ';');
+   verify(code, item.expected, id + ' painel de senhas');
+  }
+ }
+ console.log('Painel de senhas conferido.');
+ // Batch independent drills into one build. Nested classes keep the 72 examples isolated.
+ const { reviewFor, variantCount } = data('guidedReview');
+ const calls = [], definitions = [], expected = [];
+ for (const id of guidedIds) {
+  for (let v = 0; v < variantCount; v++) {
+   const { code, input, output } = reviewFor(id, v);
+   const name = 'Review' + id + '_' + v;
+   const body = code.replace(/\nclass /, '\n}\nclass ');
+   calls.push('Console.WriteLine("' + name + '");', 'Console.SetIn(new StringReader(' + JSON.stringify(input === undefined ? '' : input + '\n') + '));', name + '.Run();');
+   definitions.push('static class ' + name + ' {\npublic static void Run() {\n' + body + (body === code ? '\n}' : '') + '\n}');
+   expected.push(name, output);
+  }
+ }
+ verify([...calls, ...definitions].join('\n'), expected.join('\n'), 'Revisões de C#');
+ console.log(definitions.length + ' programas de revisão conferidos.');
 } finally {fs.rmSync(root,{recursive:true,force:true});}

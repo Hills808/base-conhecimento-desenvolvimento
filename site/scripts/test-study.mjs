@@ -226,3 +226,116 @@ test('previous study copies keep lesson drafts and new ones merge by lesson', ()
   assert.equal(merged.lessons.U06.step, 'pratica');
   assert.equal(backup.mergeSection(f.formationKey, current, external, true).lessons.U07.note, 'Outra versão');
 });
+
+const course = src('data/guidedCourse');
+const drills = src('data/guidedReview');
+const review = src('lessonReview');
+const panel = src('data/guidedBuild');
+const guided = src('formationProgress');
+const t0 = Date.parse('2026-12-15T12:00:00Z');
+const day = 86400000;
+const correct = (id, r, at = t0) => review.checkReview(id, { ...r, checked: false, text: drills.reviewFor(id, r.variant).output }, at);
+const lessonState = r => guided.parseFormation({ lessons: { I01: { completedAt: new Date(t0).toISOString(), review: r } } });
+
+test('a sequência antiga conserva seus endereços e cada aula tem três revisões distintas', () => {
+  assert.equal(course.guidedIds.length, 24);
+  assert.equal(course.guidedIds[0], 'I01');
+  assert.equal(course.guidedIds[6], 'I07');
+  assert.equal(course.guidedIds[18], 'U15');
+  assert.equal(course.guidedIds[23], 'M05');
+  for (const id of course.guidedIds) {
+    const variants = Array.from({ length: drills.variantCount }, (_, i) => drills.reviewFor(id, i));
+    assert.equal(new Set(variants.map(task => task.code + '|' + task.input)).size, 3, id);
+    assert.equal(new Set(variants.map(task => task.output)).size, 3, id);
+    for (let i = 0; i < variants.length; i++) {
+      const task = variants[i];
+      assert.ok(task.skill && task.explain && task.hint && task.output.length <= 250);
+      const answer = correct(id, { ...review.startReview(), variant: i });
+      assert.equal(review.solved(id, review.parseReview(id, answer)), true);
+    }
+  }
+});
+
+test('erro e pista persistem após recarregar e só outra versão permite tentar sem pista', () => {
+  const fresh = review.startReview();
+  const wrong = review.checkReview('I01', { ...fresh, text: '"Porta aberta"' }, t0);
+  assert.equal(wrong.help, 1);
+  assert.equal(wrong.proofs.length, 0);
+  const helped = correct('I01', lessonState(wrong).lessons.I01.review);
+  assert.equal(review.evidence(helped).label, 'Com pista');
+  assert.equal(review.evidence(correct('I01', { ...fresh, help: 2 })).solo, false);
+  assert.equal(review.reviewQueue(lessonState(helped), t0).length, 1);
+  const next = review.startReview(helped);
+  assert.notEqual(next.variant, helped.variant);
+  assert.equal(next.help, 0);
+  assert.equal(review.evidence(next).solo, false);
+  const independent = correct('I01', next);
+  assert.equal(review.evidence(independent).solo, true);
+  assert.equal(review.evidence(independent).later, false);
+  assert.equal(review.reviewQueue(lessonState(independent), t0).length, 0);
+  assert.equal(review.reviewQueue(lessonState({ ...independent, repeat: true }), t0).length, 1);
+  assert.equal(review.checkReview('I01', independent, t0 + day), independent);
+});
+
+test('revisão só conta depois de um dia e de uma versão diferente sem ajuda', () => {
+  const first = correct('I01', review.startReview());
+  const state = lessonState(first);
+  assert.equal(review.reviewQueue(state, t0 + day - 1).length, 0);
+  assert.equal(review.reviewQueue(state, t0 + day)[0].id, 'I01');
+  assert.equal(review.evidence(correct('I01', review.startReview(first), t0 + day - 1)).later, false);
+  assert.equal(review.evidence(correct('I01', { ...review.startReview(first), help: 1 }, t0 + day)).later, false);
+  assert.equal(review.evidence(correct('I01', { ...review.startReview(first), variant: 0 }, t0 + day)).later, false);
+  const later = correct('I01', review.startReview(first), t0 + day);
+  assert.equal(review.evidence(later).later, true);
+  assert.equal(review.reviewQueue(lessonState(later), t0 + 8 * day - 1).length, 0);
+  assert.equal(review.reviewQueue(lessonState(later), t0 + 8 * day).length, 1);
+  let many = later;
+  for (let n = 0; n < 60; n++) many = correct('I01', { ...review.startReview(many), help: n % 2 }, t0 + day * (n + 2));
+  assert.ok(many.proofs.length <= 12);
+  assert.ok(review.evidence(many).later);
+});
+
+test('cópias de estudo mantêm tentativas e descartam resultados incompatíveis com o exercício', () => {
+  const first = correct('I01', review.startReview());
+  const old = lessonState(undefined);
+  const saved = lessonState(first);
+  const merged = backup.mergeSection(guided.formationKey, saved, old, true);
+  assert.deepEqual(merged.lessons.I01.review, first);
+  const bad = { ...first, proofs: [{ ...first.proofs[0], text: 'resposta inválida' }, { ...first.proofs[0], variant: 15 }] };
+  const cleaned = lessonState(bad).lessons.I01.review;
+  assert.equal(cleaned.proofs.length, 0);
+  assert.equal(cleaned.checked, false);
+  assert.equal(review.parseReview('I01', { ...first, variant: -1 }), undefined);
+  const valid = guided.parseFormation({ lessons: {
+    I01: { panel: { first: 'A', display: 'B', message: 'C' } },
+    I02: { build: { code: 'teste', passedCode: panel.builds.I02.example } },
+    I06: { build: { code: 'a'.repeat(2000), passedCode: 'resposta' } },
+    I07: { setupMode: 'read' }
+  } });
+  assert.equal(valid.lessons.I06.build.code.length, 1000);
+  assert.equal(valid.lessons.I06.build.passedCode, undefined);
+  assert.equal(valid.lessons.I02.build.passedCode, panel.builds.I02.example);
+  assert.equal(valid.lessons.I07.setupMode, 'read');
+  assert.equal(guided.hasGuidedWork(valid.lessons.I01), true);
+  guided.saveFormation(valid);
+  assert.deepEqual(backup.parseBackup(JSON.stringify(backup.makeBackup())).data[guided.formationKey], valid);
+});
+
+test('o painel exige uma atualização de verdade e funciona para três valores iniciais', () => {
+  const { builds, checkBuild } = panel;
+  for (const [id, task] of Object.entries(builds)) {
+    assert.equal(checkBuild(id, task.starter).ok, false);
+    assert.equal(checkBuild(id, task.example).ok, true);
+    assert.equal(checkBuild(id, task.example.slice(0,-1)).ok, false);
+  }
+  assert.equal(checkBuild('I02', 'console.writeline("Retire sua senha");').ok, false);
+  assert.equal(checkBuild('I03', builds.I03.example.split('\n').reverse().join('\n')).ok, false);
+  assert.equal(checkBuild('I04', 'Console.WriteLine(9);').ok, false);
+  assert.equal(checkBuild('I05', 'int senha = 8;\nConsole.WriteLine(8);').ok, false);
+  const fixed = checkBuild('I06', builds.I06.example.replace('senha + 1', '9'));
+  assert.equal(fixed.ok, false);
+  assert.equal(fixed.cases.filter(c => c.expected === c.output).length, 1);
+  const valid = checkBuild('I06', 'int  senha=8;\r\nsenha=1+senha;\nConsole.WriteLine( senha );');
+  assert.equal(valid.ok, true);
+  assert.deepEqual(valid.cases.map(c => c.output), ['9', '21', '100']);
+});

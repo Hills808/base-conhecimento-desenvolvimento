@@ -1,8 +1,13 @@
+import { bridgeLessons } from './guidedBridge';
 import introduction from './beginner-lessons.json';
 import decisions from './decision-lessons.json';
 import collections from './collection-lessons.json';
 
 export const references = {
+  parameters: { title: 'Métodos com parâmetros', url: 'https://learn.microsoft.com/pt-br/training/modules/create-c-sharp-methods-parameters/', use: 'Compare o nome do parâmetro com os valores usados em cada chamada.' },
+  returns: { title: 'Devolver um valor', url: 'https://learn.microsoft.com/pt-br/training/modules/create-c-sharp-methods-return-values/', use: 'Siga o resultado até o ponto em que a função foi chamada.' },
+  functions: { title: 'Funções locais', url: 'https://learn.microsoft.com/pt-br/dotnet/csharp/programming-guide/classes-and-structs/local-functions', use: 'Localize o tipo devolvido e identifique o que fica dentro do bloco.' },
+  objects: { title: 'Classes e objetos', url: 'https://learn.microsoft.com/pt-br/dotnet/csharp/fundamentals/types/classes', use: 'Distinga a descrição da ficha de cada ficha criada com new.' },
   syntax: { title: 'Escrever seu primeiro código C#', url: 'https://learn.microsoft.com/pt-br/training/modules/csharp-write-first/', use: 'Revise console, mensagens e a sintaxe da primeira instrução.' },
   variables: { title: 'Armazenar dados com variáveis em C#', url: 'https://learn.microsoft.com/pt-br/training/modules/csharp-literals-variables/', use: 'Reveja a diferença entre o nome de uma variável e seu valor.' },
   boolean: { title: 'Avaliar expressões boolianas em C#', url: 'https://learn.microsoft.com/pt-br/training/modules/csharp-evaluate-boolean-expressions/', use: 'Consulte mais exemplos de comparações, “e” e “ou”.' },
@@ -58,16 +63,17 @@ export type GuidedLesson = {
 export const setupLesson = {
   id: 'I07',
   title: 'Faça seu primeiro programa rodar',
-  goal: 'Rode uma instrução no seu computador e explique o que mudou depois de editá-la.',
+  goal: 'Entenda como um programa sai do arquivo e chega à tela. Você pode praticar com ou sem instalação.',
   code: 'Console.WriteLine("Meu primeiro programa");\nConsole.WriteLine(6 + 2);',
   output: 'Meu primeiro programa\n8',
 };
 
-const conceptLessons = [...introduction, ...decisions, ...collections] as GuidedLesson[];
+const conceptLessons = [...introduction, ...decisions, ...collections, ...bridgeLessons] as GuidedLesson[];
 export const guidedGroups = [
   { title: 'Começar do zero', description: 'Leia suas primeiras instruções e aprenda a executar um programa.', ids: [...introduction.map(lesson => lesson.id), setupLesson.id] },
   { title: 'Decisões e dados', description: 'Leia condições e monte um classificador de tempo de espera.', ids: decisions.map(lesson => lesson.id) },
   { title: 'Repetições e coleções', description: 'Acompanhe uma fila item por item e construa um relatório que continue correto quando a fila mudar.', ids: collections.map(lesson => lesson.id) },
+  { title: 'Funções e objetos', description: 'Separe uma regra, leia uma ficha e filtre uma fila de chamados.', ids: bridgeLessons.map(lesson => lesson.id) },
 ];
 
 export const guidedIds = guidedGroups.flatMap(group => group.ids);

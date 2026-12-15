@@ -117,6 +117,7 @@ export default function Home() {
   const active = selected === null ? null : modules[selected];
   const quickItems = useMemo(() => [
     { id:"home", title:"Hoje: minha próxima prática", detail:"Página inicial", action: () => openModule(null) },
+    { id:"zero", title:"Começar do zero", detail:"Primeira mensagem no painel · C#", action: () => goTo("?visao=formacao&inicio=1") },
     { id:"plantao", title:"Plantão de APIs", detail:"Investigar chamados, reunir evidências e exportar a spike", action: () => openLaboratory("plantao") },
     { id:"formacao", title:"Formação em C#", detail:"Trilha e práticas de programação", action: () => goTo("?visao=formacao") },
     { id:"projeto", title:"Meu projeto", detail:"Mesa de atendimento, explicações e investigações", action: () => goTo("?visao=projeto") },

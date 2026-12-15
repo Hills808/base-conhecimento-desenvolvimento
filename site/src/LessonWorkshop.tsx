@@ -1,28 +1,47 @@
-import { useId, useState } from 'react';
+import { useId, useState, type Ref } from 'react';
 import { predictionFeedback, sameOutput, type Workshop } from './data/guidedWorkshops';
 import type { GuidedAttempt } from './formationProgress';
 import StudyCode from './StudyCode';
 
-export function FirstMessageExperiment() {
-  const [message, setMessage] = useState('Biblioteca aberta');
-  const [display, setDisplay] = useState<string | null>(null);
+export function FirstMessageExperiment({ attempt, change, heading }: WorkshopProps & { heading: Ref<HTMLHeadingElement> }) {
+  const { first, display, message } = attempt.panel ?? { first: '', display: '', message: 'Biblioteca fechada' };
   const inputId = useId();
   const literal = JSON.stringify(message).replace(/\u0085/g, '\\u0085').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-  return (
-    <details className="course-disclosure">
-      <summary>Experimente mudar a mensagem do painel</summary>
-      <p>Você cuida do aviso na porta da biblioteca. Escreva uma mensagem e mande mostrá-la. Depois edite uma palavra e observe a tela antes de apertar o botão outra vez.</p>
+  const changed = first && display.trim() !== first.trim();
+  const draft = display !== message;
+  return <section className="message-lab">
+    <div className="message-entry">
+      <h2 ref={heading} tabIndex={-1}>Um aviso na biblioteca</h2>
+      <p>{!first ? 'Você cuida do painel da entrada. Comece mostrando o aviso que já está escrito.' : changed ? 'Compare o texto do campo com o que está no painel.' : first === 'Biblioteca fechada' ? 'A biblioteca abriu. Troque “fechada” por “aberta” e observe o painel.' : 'Troque uma palavra e observe o painel.'}</p>
       <label className="formation-note" htmlFor={inputId}>Mensagem da biblioteca</label>
-      <input className="course-message-input" id={inputId} type="text" maxLength={80} value={message} onChange={event => setMessage(event.target.value)} />
-      <StudyCode code={'Console.WriteLine(' + literal + ');'} label="Instrução com a sua mensagem" />
-      <button type="button" onClick={() => setDisplay(message)}>Mostrar no painel</button>
-      <div className="course-sample" role="status" aria-live="polite">
-        <p><strong>Painel da biblioteca</strong></p>
-        {display === null ? <p>Aguardando a primeira execução.</p> : display === '' ? <p>Apareceu uma linha vazia.</p> : <pre><code>{display}</code></pre>}
+      <input className="course-message-input" id={inputId} type="text" maxLength={80} value={message}
+        onChange={event => change({ panel: { first, display, message: event.target.value } })} />
+      <button className={display && !draft ? undefined : 'formation-primary'} type="button" disabled={!message.trim()}
+        onClick={() => change({ panel: { first: first || message, message, display: message } })}>
+        {display ? 'Mostrar de novo' : 'Mostrar no painel'}
+      </button>
+      <div className="message-sign" role="status" aria-live="polite">
+        <span>Painel da entrada</span>
+        <strong>{display || 'Aguardando o aviso'}</strong>
       </div>
-      <p className="course-meta">Esta simulação mostra o efeito de uma instrução. Na aula 7 você vai executar o C# no seu computador.</p>
-    </details>
-  );
+    </div>
+    <div className="message-guide" aria-live="polite">
+      {!first ? <>
+        <h3>O que é um programa?</h3>
+        <p>É um conjunto de instruções para o computador. Aqui você vai dar só uma ordem. Quando apertar o botão, veja o que aparece no painel.</p>
+      </> : <>
+        <h3>{draft ? 'O painel ainda mostra o aviso anterior' : changed ? 'Você mudou o resultado' : 'Agora troque uma palavra'}</h3>
+        <p>{draft ? message.trim() ? 'O texto da instrução mudou. Aperte “Mostrar de novo” para executar a nova versão.' : 'Escreva um aviso para poder mostrá-lo.' : changed ?
+          'Antes aparecia “' + first + '”. A nova mensagem só apareceu depois de executar a instrução outra vez.' :
+          first === 'Biblioteca fechada' ? 'O painel muda assim que você edita o texto ou só depois de apertar o botão? Veja o que acontece.' :
+          'Edite uma palavra no campo da mensagem. O painel muda na mesma hora ou só depois de apertar o botão?'}</p>
+        <p><strong>Sua instrução em C#</strong> (lê-se “C sharp”)</p>
+        <StudyCode code={'Console.WriteLine(' + literal + ');'} label="Instrução com a sua mensagem" />
+        <p>Leia <code>Console.WriteLine</code> como “mostre uma linha”. O texto entre aspas vira a mensagem. Chamamos o que aparece de <strong>saída</strong>.</p>
+      </>}
+      <p className="course-meta">Esta é uma simulação. Na aula 7 você pode rodar o programa no computador.</p>
+    </div>
+  </section>;
 }
 
 export function CodeWalkthrough({ code, trace }: { code: string; trace: Workshop['trace'] }) {

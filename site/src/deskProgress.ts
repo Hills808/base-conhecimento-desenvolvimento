@@ -1,3 +1,4 @@
+import { requests } from './data/guidedRequests';
 import contract from '../public/lab/api/openapi.json';
 import { cases, type Case } from './data/deskCases';
 import { isRecord, readStored, validDate, writeStored } from './studyStorage';
@@ -51,7 +52,7 @@ export type RecordData = {
   note: string;
   completedAt?: string;
 };
-export type Desk = { firstNote?: string; last?: string; records: Record<string, RecordData> };
+export type Desk = { requests?: string[]; firstNote?: string; last?: string; records: Record<string, RecordData> };
 export const fresh = (c: Case): RecordData => ({
   prediction: null, input: c.id === 'prioridade' ? '/chamados' : c.pair[0], history: [], review: null, note: '',
 });
@@ -99,7 +100,12 @@ export function parseDesk(value: unknown, strict = false): Desk {
   const desk: Desk = { records: {} };
   const invalid = () => { if (strict) throw new Error('Há registros inválidos no plantão de APIs. Confira o backup.'); };
   if (!isRecord(value) || !isRecord(value.records)) { invalid(); return desk; }
-  if (Object.keys(value).some(k => !['firstNote','last','records'].includes(k))) invalid();
+  if (Object.keys(value).some(k => !['firstNote','last','records','requests'].includes(k))) invalid();
+  if (Object.hasOwn(value, 'requests')) {
+    const ids = value.requests;
+    if (Array.isArray(ids) && new Set(ids).size === ids.length && ids.every(id => requests.some(task => task.id === id))) desk.requests = ids;
+    else invalid();
+  }
   if (typeof value.firstNote === 'string' && value.firstNote.length <= 2400) desk.firstNote = value.firstNote;
   else if (Object.hasOwn(value, 'firstNote')) invalid();
   for (const [key, item] of Object.entries(value.records)) {
@@ -134,6 +140,7 @@ export function mergeDesk(current: unknown, incoming: unknown, preferIncoming: b
   const a = parseDesk(preferIncoming ? current : incoming);
   const b = parseDesk(preferIncoming ? incoming : current);
   const merged = { ...a, ...b, records: { ...a.records, ...b.records } };
+  if (a.requests || b.requests) merged.requests = [...new Set([...(a.requests ?? []), ...(b.requests ?? [])])];
   if (!b.firstNote?.trim() && a.firstNote?.trim()) merged.firstNote = a.firstNote;
   return merged;
 }

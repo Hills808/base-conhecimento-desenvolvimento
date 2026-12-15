@@ -1,6 +1,10 @@
+import { outputLines, sameOutput } from '../sameOutput';
+import { bridgeWorkshops } from './guidedBridge';
 import introduction from './beginner-workshops.json';
 import decisions from './decision-workshops.json';
 import collections from './collection-workshops.json';
+
+export { outputLines, sameOutput };
 
 export type Workshop = {
   trace: { line: number; observation: string }[];
@@ -23,15 +27,7 @@ export type Workshop = {
   };
 };
 
-export const guidedWorkshops: Record<string, Workshop> = { ...introduction, ...decisions, ...collections };
-
-export function outputLines(value: string): string[] {
-  return value.trim().replace(/\r\n?/g, '\n').split('\n').map(line => line.trimEnd());
-}
-
-export function sameOutput(actual: string, expected: string): boolean {
-  return outputLines(actual).join('\n') === outputLines(expected).join('\n');
-}
+export const guidedWorkshops: Record<string, Workshop> = { ...introduction, ...decisions, ...collections, ...bridgeWorkshops };
 
 export function predictionFeedback(task: Workshop['task'], prediction: string): string {
   if (sameOutput(prediction, task.output)) return task.explain;

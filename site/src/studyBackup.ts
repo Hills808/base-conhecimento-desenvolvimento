@@ -1,3 +1,4 @@
+import { combineProofs } from './lessonReview';
 import { deskKey, mergeDesk, parseDesk, readDesk } from './deskProgress';
 import { formationKey, parseFormation, readFormation } from './formationProgress';
 import { autonomyKey, parseAutonomy, readAutonomy, verifiedEvidence } from './autonomyProgress';
@@ -54,7 +55,18 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
   if (key === formationKey) {
     merged.attempts = { ...first.attempts, ...second.attempts };
     merged.diagnostic = { ...first.diagnostic, ...second.diagnostic };
-    merged.lessons = { ...first.lessons, ...second.lessons };
+    const lessons = { ...first.lessons, ...second.lessons };
+    for (const id of Object.keys(lessons)) {
+      const a = first.lessons?.[id], b = second.lessons?.[id];
+      if (!a || !b) continue;
+      // A backup made before the review feature must not discard newer evidence.
+      const review = b.review ?? a.review;
+      const draft = b.build ?? a.build;
+      const build = draft ? { ...draft, passedCode: b.build?.passedCode ?? a.build?.passedCode } : undefined;
+      lessons[id] = { ...a, ...b, ...(build ? { build } : {}), ...(review ? { review: { ...review,
+        proofs: combineProofs([...(a.review?.proofs ?? []), ...(b.review?.proofs ?? [])]) } } : {}) };
+    }
+    merged.lessons = lessons;
   }
   if (key === autonomyKey) merged.records = { ...first.records, ...second.records };
   if (key === moduleProgressKey || key === labKey) {

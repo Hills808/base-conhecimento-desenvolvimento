@@ -151,3 +151,21 @@ test('editar uma conclusão sem espaço local mantém o texto e as evidências n
     writeDesk({ records: {} });
   }
 });
+
+test('a oficina usa o contrato e preserva as consultas resolvidas ao combinar cópias', () => {
+  const { requests } = load('data/guidedRequests');
+  assert.deepEqual(requests.map(r => r.ids), [[103], [102], []]);
+  requests.forEach(task => assert.deepEqual(ids(task.path), task.ids));
+  disk.clear();
+  const a = { records: {}, requests: [requests[0].id] };
+  const b = { records: {}, requests: [requests[1].id] };
+  assert(writeDesk(a));
+  const saved = parseBackup(JSON.stringify(makeBackup()));
+  assert.deepEqual(saved.data[deskKey], a);
+  assert(writeDesk(b));
+  assert(restoreBackup(saved, false));
+  assert.deepEqual(new Set(readDesk().requests), new Set([...a.requests, ...b.requests]));
+  assert.deepEqual(mergeDesk(a, { records: {} }, true), a);
+  assert.throws(() => parseDesk({ records: {}, requests: ['unknown'] }, true));
+  assert.throws(() => parseDesk({ records: {}, requests: [...a.requests, ...a.requests] }, true));
+});

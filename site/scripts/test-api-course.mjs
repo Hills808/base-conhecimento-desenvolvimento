@@ -9,6 +9,7 @@ import { loadTypeScript } from './load-typescript.mjs';
 const site = path.resolve(import.meta.dirname, '..');
 const api = path.join(site, 'public/lab/api');
 const { firstProgram, oneFilter } = loadTypeScript(path.join(site, 'src/data/apiExamples.ts'));
+const { requests } = loadTypeScript(path.join(site, 'src/data/guidedRequests.ts'));
 const { cases: deskCases } = loadTypeScript(path.join(site, 'src/data/deskCases.ts'));
 const { resultFor } = loadTypeScript(path.join(site, 'src/deskProgress.ts'));
 const finalProgram = fs.readFileSync(path.join(api, 'Chamados.cs'), 'utf8');
@@ -68,6 +69,7 @@ try {
     ['?status=pausado', 400, operation.responses['400'].content['application/json'].example],
     ['?categoria=outra', 400, { erro: 'Use rede ou acesso em categoria.' }],
     ['?prioridade=alta', 200, all],
+    ...requests.map(task => [task.path.slice('/chamados'.length), 200, selected(...task.ids)]),
     ...deskCases.flatMap(item => item.pair.map(request => {
       const result = resultFor(request);
       return [request.slice('/chamados'.length), result.status, result.body];

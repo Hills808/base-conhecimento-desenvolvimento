@@ -12,8 +12,8 @@ const groups = [
     { id: 'biblioteca', label: 'Biblioteca', path: '?visao=biblioteca', icon: LibraryBig },
   ] },
   { label: 'Prática', links: [
-    { id: 'plantao', label: 'Plantão de APIs', path: '?laboratorio=plantao', icon: Headset },
     { id: 'apis', label: 'APIs do zero', path: '?laboratorio=apis', icon: Terminal },
+    { id: 'plantao', label: 'Plantão de APIs', path: '?laboratorio=plantao', icon: Headset },
     { id: 'lab', label: 'APIs e MCP', path: '?modulo=09', icon: Boxes },
     { id: 'autonomia', label: 'Autonomia', path: '?laboratorio=autonomia', icon: Compass },
   ] },
@@ -51,7 +51,7 @@ export default function StudyNav({ active, openSearch, compact, toggleCompact, g
         <span className="station-crumb"><BookOpen size={17}/> Sala de estudos <ChevronRight size={15}/><b>{label}</b></span>
       </div>
       <div className="station-tools">
-        <button type="button" className="station-search" aria-label="Abrir atalhos do site" title="Atalhos do site (Ctrl+K)" onClick={() => { setOpen(false); openSearch(); }}><Search size={17} /><span>Buscar</span><kbd>Ctrl K</kbd></button>
+        <button type="button" className="station-search" aria-keyshortcuts="Control+k Meta+k" title="Buscar (Ctrl+K)" onClick={() => { setOpen(false); openSearch(); }}><Search size={17} /><span>Buscar</span> <kbd aria-hidden="true">Ctrl K</kbd></button>
         <ThemePicker />
       </div>
     </div>

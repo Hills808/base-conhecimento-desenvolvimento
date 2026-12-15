@@ -1,5 +1,5 @@
 // Decorative drawing. All route names and case information are available as live text.
-export default function DeskArt({ label }: { label: string }) {
+export default function DeskArt({ label, tag = 'GET' }: { label: string; tag?: string }) {
   return <svg className="desk-art" viewBox="0 0 500 320" fill="none" aria-hidden="true">
     <defs>
       <pattern id="mesh" width="70" height="40" patternUnits="userSpaceOnUse">
@@ -58,7 +58,7 @@ export default function DeskArt({ label }: { label: string }) {
     <g transform="translate(380 128) skewY(-29)">
       <rect x="-4" y="-5" width="71" height="40" rx="9" fill="#176055" stroke="#66dcb9"/>
       <rect width="71" height="40" rx="9" fill="#0e3f39" stroke="#a1f6d5" strokeWidth="1.35"/>
-      <text x="15" y="27" fontFamily="var(--station-code)" fontSize="22" fill="#abeed0">GET</text>
+      <text x="15" y="27" fontFamily="var(--station-code)" fontSize="22" fill="#abeed0">{tag}</text>
     </g>
     <g stroke="#dcf895" strokeWidth="1.75" strokeLinecap="round">
       <path d="M196 46h12m-6-6v12M444 255h12m-6-6v12M112 263h7m-3.5-3.5v7M363 75h9m-4.5-4.5v9"/>

@@ -6,9 +6,15 @@ O Curva Aberta é uma sala de estudos em português. Você pode resolver chamado
 
 ## Comece por aqui
 
-1. Se ainda não fez uma consulta, abra [APIs do zero](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=apis). Busque a lista de chamados, aplique um filtro e veja o que mudou.
-2. No [Plantão de APIs](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=plantao), investigue por que um chamado sumiu. Registre uma hipótese, compare duas consultas e escreva uma conclusão. Baixe seu relatório em Markdown. Para repetir a investigação no computador, siga o [guia do kit Bruno e .NET](site/public/lab/api/LEIA-ME.md).
-3. Na [Formação C#](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=formacao), percorra as 19 aulas ou retome a que aparece em **Hoje**. Abra a **Biblioteca** para explorar outros assuntos. Use **Ctrl+K** ou **⌘K** para ir a uma aula, um caso ou um módulo.
+1. [Comece pela primeira aula](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=formacao&inicio=1). Mostre um aviso na entrada da biblioteca. Troque uma palavra e veja quando o painel muda. Você pode fazer isso no celular, sem instalar nada.
+2. Continue na [Formação C#](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=formacao). Das aulas 2 a 6, escreva um painel de senhas em cinco etapas. A sétima mostra como executar um programa no computador. Nas aulas seguintes, use condições, listas, funções e objetos para trabalhar com uma fila de chamados.
+3. Ao registrar a prática, tente outra versão sem pista. **Hoje** sugere o próximo passo entre 24 aulas e lembra as revisões. Em [Meu projeto](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=projeto), veja o que conseguiu escrever e o que vale repetir.
+4. Em [APIs do zero](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=apis), busque uma lista, combine filtros e [escreva três consultas](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=apis&parte=escrever) a partir do contrato. Crie a API em C#, repita os testes no Bruno e documente o resultado.
+5. No [Plantão de APIs](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=plantao), investigue por que um chamado sumiu. Registre uma hipótese, compare consultas e baixe o relatório em Markdown. Para repetir a investigação no computador, siga o [guia do kit Bruno e .NET](site/public/lab/api/LEIA-ME.md).
+
+O painel usa uma simulação das instruções apresentadas em aula. Para testar outras formas de resolver, rode o C# no computador. As revisões conferem a saída prevista. Em **Meu projeto**, “sem pista” indica um acerto na primeira conferência daquela tentativa sem ajuda do site. Explique o motivo da resposta com suas palavras e compare com o comentário do exercício.
+
+A **Biblioteca** reúne outros assuntos. Use **Ctrl+K** ou **⌘K** para ir a uma aula, caso ou módulo.
 
 O progresso é local. Em **Meu projeto**, releia seus registros. Use **Guardar meu estudo** para exportar uma cópia antes de trocar de navegador ou limpar os dados. As anotações compartilhadas e seus anexos são públicos e ficam fora dessa cópia. Use apenas dados fictícios nos exercícios.
 

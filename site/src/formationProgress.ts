@@ -1,3 +1,5 @@
+import { builds, checkBuild, type Draft } from './data/guidedBuild';
+import { parseReview, type Review } from './lessonReview';
 import { getGuidedLesson, guidedIds } from './data/guidedCourse';
 import { missions, diagnostic } from './data/formation';
 import { isRecord, mapValues, readStored, validDate, writeStored } from './studyStorage';
@@ -13,6 +15,10 @@ export type GuidedAttempt = {
   prediction: string;
   predictionChecked: boolean;
   repairCode?: string;
+  review?: Review;
+  build?: Draft;
+  panel?: { message: string; first: string; display: string };
+  setupMode?: 'read' | 'run';
   completedAt?: string;
 };
 export type FormationProgress = {
@@ -38,6 +44,18 @@ function parseGuidedAttempt(id: string, value: unknown): GuidedAttempt | undefin
     prediction: typeof value.prediction === 'string' ? value.prediction.slice(0, 2000) : '',
     predictionChecked: typeof value.prediction === 'string' && Boolean(value.prediction.trim()) && value.predictionChecked === true,
   };
+  const build = value.build;
+  if (Object.hasOwn(builds, id) && isRecord(build) && typeof build.code === 'string') {
+    result.build = { code: build.code.slice(0, 1000), checked: build.checked === true, solution: build.solution === true };
+    if (typeof build.passedCode === 'string' && checkBuild(id, build.passedCode).ok) result.build.passedCode = build.passedCode;
+  }
+  const review = parseReview(id, value.review);
+  if (review) result.review = review;
+  if (id === 'I07' && (value.setupMode === 'run' || value.setupMode === 'read')) result.setupMode = value.setupMode;
+  const panel = value.panel;
+  if (id === 'I01' && isRecord(panel) && ['first','display','message'].every(key => typeof panel[key] === 'string')) {
+    result.panel = { first: panel.first.slice(0, 80), message: panel.message.slice(0, 80), display: panel.display.slice(0, 80) };
+  }
   if (typeof value.repairCode === 'string') result.repairCode = value.repairCode.slice(0, 8000);
   if (validDate(value.completedAt)) result.completedAt = value.completedAt;
   return result;
@@ -45,7 +63,7 @@ function parseGuidedAttempt(id: string, value: unknown): GuidedAttempt | undefin
 
 export function hasGuidedWork(attempt?: GuidedAttempt): boolean {
   return Boolean(attempt && (attempt.answer !== null || attempt.note.trim() || attempt.prediction.trim()
-    || attempt.repairCode !== undefined || attempt.completedAt));
+    || attempt.panel || attempt.build || attempt.review || attempt.setupMode || attempt.repairCode !== undefined || attempt.completedAt));
 }
 
 export function recommendedLesson({ lastLesson, lessons }: FormationProgress) {

@@ -1,3 +1,4 @@
+import RequestLab from './RequestLab';
 import { useState } from 'react';
 import useDesk, { useStorageWarning } from './useDesk';
 import { readDesk, writeDesk } from './deskProgress';
@@ -14,6 +15,7 @@ const files = base + 'lab/api/';
 const parts = [
   { id: 'inicio', label: 'Primeiro pedido' },
   { id: 'consultar', label: 'Combinar filtros' },
+  { id: 'escrever', label: 'Escrever a consulta' },
   { id: 'criar', label: 'Criar em C#' },
   { id: 'documentar', label: 'Documentar' }
 ] as const;
@@ -42,7 +44,7 @@ function FirstRequest() {
   const open = tickets.filter(t => t.status === 'aberto');
   return <section className="api-experiment">
     <h2>Busque sua primeira lista de chamados</h2>
-    <p>Imagine que você começou o turno no suporte. Um chamado é um pedido de ajuda. Você quer descobrir quais pedidos ainda precisam de atenção. Comece pedindo a lista completa.</p>
+    <p>Uma API é uma forma de um programa fazer pedidos a outro e receber respostas. Aqui, você vai fazer o papel de quem pede. Um chamado é um pedido de ajuda. Você quer descobrir quais ainda precisam de atenção. Comece pedindo a lista completa.</p>
     <button className="api-action" onClick={() => setFetched(true)}>Buscar todos os chamados</button>
     <p><small>Simulação no navegador, com quatro chamados fictícios.</small></p>
     {fetched && <>
@@ -166,7 +168,7 @@ function Consult() {
     </details>
     <h3>Tente sem o exemplo</h3>
     <p>Troque para <b>fechado + acesso</b>. Antes de rodar, explique por que o 102 e o 103, juntos, ainda podem produzir uma lista vazia. Depois compare a sua explicação com a tabela.</p>
-    <a className="api-next" href={partHref('criar')}>Continuar para a criação da API →</a>
+    <a className="api-next" href={partHref('escrever')}>Escrever uma consulta sem os menus →</a>
   </>;
 }
 
@@ -242,10 +244,10 @@ function Document() {
 export default function ApiCourse() {
   const [part] = useUrlFilter('parte', 'inicio', parts.map(p => p.id));
   return <article className="api-course">
-    <a className="api-back" href={base + '?modulo=09'}><ArrowLeft size={16} aria-hidden="true" /> Laboratório de APIs e MCP</a>
+    <a className="api-back" href={base}><ArrowLeft size={16} aria-hidden="true" /> Voltar para Hoje</a>
     <header><h1>APIs na prática</h1><p>Do primeiro pedido no navegador a uma rota em C# que outra pessoa consegue usar pela sua documentação.</p></header>
     <nav aria-label="Partes da oficina">{parts.map((p, i) => <a key={p.id} href={partHref(p.id)} aria-current={part === p.id ? 'step' : undefined}>{i + 1}. {p.label}</a>)}</nav>
+    <div className="api-lesson">{part === 'escrever' ? <RequestLab /> : part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
     <a className="workshop-bridge" href={base + '?laboratorio=plantao'}>Investigar um caso na bancada de APIs <ArrowRight size={17} /></a>
-    <div className="api-lesson">{part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
   </article>;
 }
