@@ -2,13 +2,15 @@
 
 **[Acessar a plataforma de estudos →](https://hills808.github.io/base-conhecimento-desenvolvimento/)** · [Explorar os guias no GitHub](#base-e-desenvolvimento)
 
-Uma biblioteca de cursos, vídeos, documentação, ferramentas e projetos, organizada em **10 módulos**. Nove áreas têm cinco níveis com explicações em português, exemplos guiados, exercícios, perguntas com feedback e um projeto para revisão. O laboratório reúne APIs, agentes, .NET e MCP em 14 etapas.
+O Curva Aberta é uma sala de estudos em português. Você pode resolver chamados de uma equipe fictícia, aprender a programar em C# e registrar o que descobriu. A biblioteca reúne **10 módulos**, com exercícios e projetos em nove trilhas de cinco níveis e um laboratório de APIs, .NET, agentes e MCP em 14 etapas.
 
 ## Comece por aqui
 
-1. [Abra o site](https://hills808.github.io/base-conhecimento-desenvolvimento/) e escolha uma área. Se você ainda não conhece o assunto, entre no **nível 0**; se já pratica, leia os pré-requisitos e tente o desafio do nível adequado.
-2. Estude um material principal, acompanhe o exemplo e faça uma variação por conta própria. A pergunta explica cada resposta; confira também os critérios na entrega que você produziu.
-3. Retome pelo painel **Continue daqui**. O progresso e os rascunhos ficam somente no seu navegador. A conclusão registrada é uma autoavaliação, então peça revisão do projeto e teste uma situação nova.
+1. Se ainda não fez uma consulta, abra [APIs do zero](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=apis). Busque a lista de chamados, aplique um filtro e veja o que mudou.
+2. No [Plantão de APIs](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=plantao), investigue por que um chamado sumiu. Registre uma hipótese, compare duas consultas e escreva uma conclusão. Baixe seu relatório em Markdown. Para repetir a investigação no computador, siga o [guia do kit Bruno e .NET](site/public/lab/api/LEIA-ME.md).
+3. Na [Formação C#](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=formacao), percorra as 19 aulas ou retome a que aparece em **Hoje**. Abra a **Biblioteca** para explorar outros assuntos. Use **Ctrl+K** ou **⌘K** para ir a uma aula, um caso ou um módulo.
+
+O progresso é local. Em **Meu projeto**, releia seus registros. Use **Guardar meu estudo** para exportar uma cópia antes de trocar de navegador ou limpar os dados. As anotações compartilhadas e seus anexos são públicos e ficam fora dessa cópia. Use apenas dados fictícios nos exercícios.
 
 Prefere ler pelo GitHub? Cada módulo abaixo oferece o catálogo de recursos e uma [trilha completa de cinco níveis](guias/trilhas/00-comecando.md), com exemplos, desafios e respostas comentadas. Para integrar APIs, agentes e MCP, [comece pelo laboratório](site/public/lab/guia-laboratorio.md).
 

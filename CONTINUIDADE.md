@@ -1,6 +1,6 @@
 # Curva Aberta — registro de continuidade
 
-Atualizado em 26/10/2026 (São Paulo). Este arquivo distingue decisões, código verificado e pendências; pedidos anteriores não comprovam execução.
+Atualizado em 15/12/2026 (São Paulo). Cada seção registra o estado verificado na data da respectiva revisão. Consulte a seção mais recente para retomar o trabalho.
 
 ## Fonte e estrutura
 
@@ -352,3 +352,13 @@ O teste `node site/scripts/test-api-course.mjs` compila os dois exemplos progres
 ### Primeiro contato com uma API
 
 A entrada da oficina agora oferece quatro partes. “Primeiro pedido” começa pela busca simulada de todos os chamados, apresenta o vocabulário depois da resposta e só então propõe um filtro, com previsão, pista e conferência. O registro escrito neste exercício reaparece em “Documentar” no mesmo navegador. A parte “Combinar filtros” mantém seu endereço anterior. Em C#, a leitura guiada acompanha dois registros pela mesma condição em sete passos. As 11 chamadas HTTP e as interações de previsão, rascunho e navegação foram testadas.
+
+## 15/12/2026 — Sala de estudos e Plantão de APIs
+
+A [auditoria de dezembro](docs/AUDITORIA-2026-12-15.md) compara o trabalho com a revisão `8e9baa798e4409115bc57e08e318269ac2f369d7` da principal. O endereço público e o fluxo de publicação pelo GitHub Pages foram mantidos. Para confirmar a versão publicada, consulte o resultado da execução de “Publicar Curva Aberta” associada ao commit.
+
+- **Hoje** recomenda um chamado e recupera a aula de C#. A navegação inclui Formação C#, Meu projeto, Biblioteca, Plantão de APIs, APIs do zero, APIs e MCP e Autonomia. As URLs antigas de módulos, filtros da biblioteca, aulas e oficinas continuam disponíveis. A busca de atalhos reconhece casos e aulas. Em telas pequenas a Furina abre a pedido e recebe o contexto da etapa.
+- Use `?laboratorio=plantao` para retomar ou acrescente `&caso=rede`, `&caso=vazio` ou `&caso=prioridade`. Os três casos de `site/src/data/deskCases.ts` comparam consultas ao contrato da oficina. A explicação do estudante faz parte do relatório. O site verifica os passos e a revisão de múltipla escolha, sem avaliar o significado do texto livre.
+- A chave local `curva-aberta-plantao-v1` contém o último caso, registros e a primeira anotação. A leitura aceita a anotação anterior em `curva-aberta-api-primeira-consulta`. O backup mantém a versão 1 e combina cada caso inteiro. A preferência de menu usa `curva-aberta-menu-compacto`. As notas coletivas e os anexos seguem no serviço existente, fora do backup local.
+- O [guia da bancada](site/public/lab/api/LEIA-ME.md) lista as fontes consultadas e explica a coleção. Ao editar a API, o contrato ou as requisições, execute `python3 site/scripts/package-desk.py`, depois confira com `--check`. Publique o ZIP junto com os fontes. Mantenha o teste de equivalência do simulador com o servidor .NET em `site/scripts/test-api-course.mjs`.
+- Os testes locais da interface, armazenamento, modo offline, exemplos C#, HTTP, Bruno e serviço de notas passaram. A auditoria detalha o alcance. Para os endereços externos, confira também a execução de “Validar conteúdo”. Os testes locais de rede tiveram falhas de conexão. Permanecem pendentes a avaliação com estudantes, aparelhos físicos e leitores de tela.

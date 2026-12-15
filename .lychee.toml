@@ -5,7 +5,19 @@ retry_wait_time = 5
 timeout = 45
 accept = [200, 206, 429]
 exclude_loopback = true
+
+# The documented API base requires a scope. Check service health, not the
+# contents of a shared note. The route itself is covered by worker.test.mjs.
+remap = [
+  '^https://curva-aberta-notes[.]henrique-2013ale[.]workers[.]dev(/rest/v1/shared_study_notes|/)?$ https://curva-aberta-notes.henrique-2013ale.workers.dev/health',
+]
 exclude = [
+  # Checked individually over HTTP/1.1 in site/scripts/catalog-links.mjs.
+  # The regular runner received HTTP/2 errors or 403 on these four URLs.
+  '^https://www[.]ets[.]org/toefl/test-takers/ibt/about[.]html$',
+  '^https://www[.]youtube[.]com/@brunoapi$',
+  '^https://www[.]youtube[.]com/playlist[?]list=PLk6PnAig6xXKg988f8Ewq1iFm4_ZH9nA5$',
+  '^https://support[.]khanacademy[.]org/hc/en-us/articles/115002552631-What-are-Course-and-Unit-Mastery$',
   # Página conferida em 30/09/2026; runner recebe HTTP 403.
   '^https://www[.]open[.]edu/openlearn/education-development/learning-how-learn/content-section-0$',
   '^https://leetcode[.]com/$',

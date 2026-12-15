@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import useDesk, { useStorageWarning } from './useDesk';
+import { readDesk, writeDesk } from './deskProgress';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import contract from '../public/lab/api/openapi.json';
 import { firstProgram, oneFilter } from './data/apiExamples';
 import useUrlFilter from './useUrlFilter';
@@ -21,20 +23,15 @@ const tickets = contract.paths['/chamados'].get.responses['200'].content['applic
 const command = 'dotnet run --file Chamados.cs -- --urls http://127.0.0.1:5081';
 const localUrl = 'http://127.0.0.1:5081/chamados';
 
-const noteKey = 'curva-aberta-api-primeira-consulta';
 function FirstNote() {
-  const [note, setNote] = useState(() => {
-    try { return localStorage.getItem(noteKey) ?? ''; } catch { return ''; }
-  });
-  const [canSave, setCanSave] = useState(true);
+  const { firstNote = '' } = useDesk();
+  const failed = useStorageWarning();
   return <div className="api-first-note">
     <label htmlFor="api-note"><b>Meu registro da primeira consulta</b></label>
-    <textarea id="api-note" rows={4} maxLength={2400} value={note} placeholder={'Pedi…\nEsperava… porque…\nRecebi…'} onChange={event => {
-      const value = event.target.value;
-      setNote(value);
-      try { localStorage.setItem(noteKey, value); setCanSave(true); } catch { setCanSave(false); }
+    <textarea id="api-note" rows={4} maxLength={2400} value={firstNote} placeholder={'Pedi…\nEsperava… porque…\nRecebi…'} onChange={event => {
+      writeDesk({ ...readDesk(), firstNote: event.target.value });
     }} />
-    <small>{canSave ? 'Seu rascunho fica neste navegador e reaparece na parte Documentar.' : 'O navegador bloqueou o salvamento. Copie o texto antes de sair.'}</small>
+    <small>{failed ? 'Há dados apenas nesta visita. Exporte o estudo antes de sair.' : 'Este rascunho fica neste navegador e no seu backup. Releia em Documentar ou Meu projeto.'}</small>
   </div>;
 }
 
@@ -176,6 +173,7 @@ function Consult() {
 function Create() {
   return <>
     <h2>Faça uma rota responder no seu computador</h2>
+    <details><summary>Quero repetir o plantão no Bruno</summary><p>O kit reúne a API completa, seis requisições com testes, o contrato e o caderno. Extraia o arquivo e siga o LEIA-ME. Para construir a API desde o primeiro passo, continue abaixo.</p><a className="api-next" download href={files + 'plantao-bruno.zip'}>Baixar o kit do plantão (.zip)</a></details>
     <p>Agora você controla o servidor. A meta é acompanhar um valor que saiu da URL, entrou no C# e decidiu se um chamado seria devolvido.</p>
     <h3>Comece com uma resposta de uma linha</h3>
     <p>Crie uma pasta de estudo vazia no VS Code. Dentro dela, crie <code>Chamados.cs</code> e digite as cinco linhas abaixo. No menu Terminal, abra um novo terminal nessa pasta. Execute <code>dotnet --version</code> para conferir se tem o SDK .NET 10 ou posterior. <a href="https://dotnet.microsoft.com/pt-br/download/dotnet/10.0">Obter o SDK .NET 10</a>.</p>
@@ -247,6 +245,7 @@ export default function ApiCourse() {
     <a className="api-back" href={base + '?modulo=09'}><ArrowLeft size={16} aria-hidden="true" /> Laboratório de APIs e MCP</a>
     <header><h1>APIs na prática</h1><p>Do primeiro pedido no navegador a uma rota em C# que outra pessoa consegue usar pela sua documentação.</p></header>
     <nav aria-label="Partes da oficina">{parts.map((p, i) => <a key={p.id} href={partHref(p.id)} aria-current={part === p.id ? 'step' : undefined}>{i + 1}. {p.label}</a>)}</nav>
+    <a className="workshop-bridge" href={base + '?laboratorio=plantao'}>Investigar um caso na bancada de APIs <ArrowRight size={17} /></a>
     <div className="api-lesson">{part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
   </article>;
 }

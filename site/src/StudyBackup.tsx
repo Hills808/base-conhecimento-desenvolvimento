@@ -18,11 +18,20 @@ export default function StudyBackup() {
     };
     window.addEventListener(storageEvent, update); setFailed(failedStorageKeys()); return () => window.removeEventListener(storageEvent, update);
   }, []);
+  useEffect(() => {
+    if (!failed.length) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [failed.length]);
   const summary = incoming ? backupSummary(incoming) : null;
   return <section id="guardar-estudo" tabIndex={-1} className="study-backup" aria-label="Guardar e recuperar meu estudo">
-    {failed.length > 0 && <p className="storage-warning" role="status">O navegador não permitiu salvar parte do seu estudo. Seu trabalho continua nesta visita; exporte uma cópia antes de fechar.</p>}
+    {failed.length > 0 && <p className="storage-warning" role="status">O navegador não permitiu salvar parte do seu estudo. Exporte uma cópia antes de mudar de página ou fechar esta aba.</p>}
     <details><summary>Guardar e recuperar meu estudo</summary>
-      <p>Baixe uma cópia do progresso, evidências, tentativas, rascunhos e sessão de foco. Guarde o arquivo em um lugar seu. Ele pode conter o texto que você escreveu.</p>
+      <p>Baixe uma cópia do progresso, das investigações de API, da primeira consulta, dos rascunhos e da sessão de foco. As anotações compartilhadas e seus anexos ficam fora desta cópia. Guarde o arquivo em um lugar seu. Ele pode conter o texto que você escreveu.</p>
       <button onClick={() => download(makeBackup(), 'curva-aberta-meu-estudo.json')}>Exportar meu estudo</button>
       <label htmlFor={inputId}>Importar uma cópia JSON</label><input id={inputId} type="file" accept=".json,application/json" onChange={async event => {
         const file = event.target.files?.[0]; setIncoming(null); setNotice(''); if (!file) return;
@@ -31,8 +40,8 @@ export default function StudyBackup() {
         event.target.value = '';
       }}/>
       {incoming && summary && <div className="backup-preview"><h3>Confira antes de combinar</h3><p>Cópia de {new Date(incoming.exportedAt).toLocaleDateString('pt-BR')}: {summary.deliveries} entregas, {summary.evidence} registros de prática, {summary.attempts} treinos e {summary.drafts} rascunhos.</p>
-        <p>Registros novos serão acrescentados. Em conflito, os textos atuais são preservados. A sessão de foco importada fica pausada.</p>
-        <label><input type="checkbox" checked={preferIncoming} onChange={event => setPreferIncoming(event.target.checked)}/>Em conflitos, usar os textos e escolhas da cópia importada</label>
+        <p>Registros novos serão acrescentados. Em conflito, os registros atuais são preservados. Cada caso do plantão é combinado como uma unidade. A sessão de foco importada fica pausada.</p>
+        <label><input type="checkbox" checked={preferIncoming} onChange={event => setPreferIncoming(event.target.checked)}/>Em conflitos, usar os registros da cópia importada</label>
         <button onClick={() => { try { const saved = restoreBackup(incoming, preferIncoming); setIncoming(null); setNotice(saved ? 'Cópia combinada. Seus registros atuais ficaram guardados em uma cópia de recuperação.' : 'Cópia disponível nesta visita. Parte dos registros não pôde ser gravada; exporte antes de sair.'); } catch (error) { setNotice(error instanceof Error ? error.message : 'Não foi possível importar.'); } }}>Combinar com meu estudo</button>
         <button onClick={() => setIncoming(null)}>Cancelar importação</button></div>}
       <button onClick={() => { const value = readStored('curva-aberta-backup-recovery-v1'); if (value) download(value, 'curva-aberta-antes-da-importacao.json'); else setNotice('Ainda não há uma importação anterior para recuperar.'); }}>Baixar cópia anterior à importação</button>

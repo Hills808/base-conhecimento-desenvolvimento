@@ -130,6 +130,7 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
       else setLab(detail);
     };
     window.addEventListener("curva-aberta-study-context", onContext);
+    window.dispatchEvent(new Event("curva-aberta-request-context"));
     return () => window.removeEventListener("curva-aberta-study-context", onContext);
   }, []);
 

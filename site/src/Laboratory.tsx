@@ -72,7 +72,8 @@ export default function Laboratory() {
     const publish = () => window.dispatchEvent(new CustomEvent("curva-aberta-study-context", { detail: { step: current, title: step.title, tip: guide.tip, attention: guide.attention, curiosity: guide.curiosity, question: guide.question, answer: guide.answer } }));
     publish();
     const deferred = window.setTimeout(publish, 0);
-    return () => window.clearTimeout(deferred);
+    window.addEventListener('curva-aberta-request-context', publish);
+    return () => { window.clearTimeout(deferred); window.removeEventListener('curva-aberta-request-context', publish); };
   }, [current, step.title, guide]);
 
   useEffect(() => {

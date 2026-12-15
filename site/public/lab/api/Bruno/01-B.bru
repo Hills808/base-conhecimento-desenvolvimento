@@ -1,0 +1,27 @@
+meta {
+  name: 01-B Abertos de rede
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://127.0.0.1:5081/chamados?status=aberto&categoria=rede
+  body: none
+  auth: none
+}
+
+params:query {
+  status: aberto
+  categoria: rede
+}
+
+tests {
+  test("Status HTTP do contrato", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("01-B Abertos de rede", function () {
+    const body = res.getBody();
+    expect(body.map(item => item.id)).to.deep.equal([101, 104]);
+  });
+}

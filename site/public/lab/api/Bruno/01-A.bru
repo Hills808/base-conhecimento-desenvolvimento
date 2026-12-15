@@ -1,0 +1,26 @@
+meta {
+  name: 01-A Abertos
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://127.0.0.1:5081/chamados?status=aberto
+  body: none
+  auth: none
+}
+
+params:query {
+  status: aberto
+}
+
+tests {
+  test("Status HTTP do contrato", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("01-A Abertos", function () {
+    const body = res.getBody();
+    expect(body.map(item => item.id)).to.deep.equal([101, 102, 104]);
+  });
+}

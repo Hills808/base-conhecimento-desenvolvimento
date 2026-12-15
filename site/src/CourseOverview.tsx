@@ -1,10 +1,10 @@
-import { useId, useState, type ReactNode } from 'react';
-import { ArrowUpRight, Check, ChevronRight } from 'lucide-react';
-import { getGuidedGoal, getGuidedLesson, getGuidedTitle, guidedGroups, guidedIds, setupLesson } from './data/guidedCourse';
+import type { ReactNode } from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
+import { getGuidedTitle, guidedGroups, guidedIds } from './data/guidedCourse';
 import { missions } from './data/formation';
-import { dueMissions, hasGuidedWork, recommendedLesson, type FormationProgress } from './formationProgress';
-import { guidedHref, guidedStepLabels, pathHref } from './GuidedCourse';
-import StudyCode from './StudyCode';
+import { recommendedLesson, type FormationProgress } from './formationProgress';
+import { guidedHref, pathHref } from './GuidedCourse';
+import StudyDesk, { ProjectCases } from './StudyDesk';
 
 const missionHref = (id: string) => pathHref + '&missao=' + id;
 const base = import.meta.env.BASE_URL;
@@ -16,84 +16,6 @@ function GroupProgress({ ids, title, progress }: { ids: string[]; title: string;
       <span>{practiced} de {ids.length} praticadas</span>
       <progress aria-label={'Aulas praticadas em ' + title} value={practiced} max={ids.length} />
     </span>
-  );
-}
-
-function LessonPreview({ example }: { example: { code: string; output: string; input?: string } }) {
-  const [open, setOpen] = useState(false);
-  const outputId = useId();
-
-  return (
-    <figure className="study-console course-preview">
-      <figcaption><span className="study-file">Program.cs</span><span>Exemplo da aula</span></figcaption>
-      {example.input !== undefined && <p className="study-console-input">Entrada digitada <code>{JSON.stringify(example.input)}</code></p>}
-      <StudyCode code={example.code} label="Código da próxima aula" />
-      <div className="study-console-output">
-        <button type="button" aria-controls={outputId} aria-expanded={open} onClick={() => setOpen(value => !value)}>
-          {open ? 'Ocultar saída' : 'Ver saída esperada'}
-        </button>
-        <div role="status" id={outputId}>
-          {open && <pre aria-label="Saída esperada"><code>{example.output}</code></pre>}
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-function Today({ progress }: { progress: FormationProgress }) {
-  const recommended = recommendedLesson(progress);
-  const group = guidedGroups.find(item => recommended && item.ids.includes(recommended));
-  const reviews = dueMissions(progress);
-  const lastMission = missions.find(item => item.id === progress.last);
-  const hasMissionInProgress = lastMission && progress.attempts[lastMission.id] && !progress.attempts[lastMission.id].completedAt;
-  const nextMission = hasMissionInProgress ? lastMission : missions.find(item => !progress.attempts[item.id]?.completedAt);
-  const hasStarted = Object.values(progress.lessons).some(hasGuidedWork);
-  const primary = recommended ? guidedHref(recommended) : nextMission ? missionHref(nextMission.id) : pathHref;
-  const attempt = recommended ? progress.lessons[recommended] : undefined;
-  const resumeStep = hasGuidedWork(attempt) && guidedStepLabels.find(item => item.id === attempt?.step);
-  const example = recommended && (recommended === setupLesson.id ? setupLesson : getGuidedLesson(recommended));
-
-  return (
-    <section className="formation course-overview course-today">
-      <div className={'course-next-lesson' + (example ? ' has-preview' : '')}>
-        <div className="course-next-copy">
-          <h1>{hasStarted ? 'Continue seu estudo' : 'Aprenda a programar em C#'}</h1>
-          {!hasStarted && <p className="course-today-lead">Comece com uma mensagem e aprenda a ler, escrever e explicar um programa.</p>}
-          <div className="course-next-detail">
-            {recommended && group && <p className="course-meta">{group.title} · Aula {group.ids.indexOf(recommended) + 1} de {group.ids.length}</p>}
-            <h2>{recommended ? getGuidedTitle(recommended) : nextMission?.title ?? 'Escolha uma aula para revisar'}</h2>
-            <p>{recommended ? getGuidedGoal(recommended) : nextMission?.outcome ?? 'Tente um exercício e explique o raciocínio.'}</p>
-            {resumeStep && resumeStep.id !== 'exemplo' && <p className="course-meta">Você parou em <strong>{resumeStep.title}</strong>.</p>}
-          </div>
-          <a className="formation-primary" href={primary}>{recommended ? hasStarted ? 'Continuar aula' : 'Começar do zero' : nextMission ? 'Abrir prática' : 'Rever trilha'}</a>
-          {recommended && recommended !== guidedIds[0] && !progress.lessons[guidedIds[0]]?.completedAt && (
-            <p><a className="course-text-link" href={guidedHref(guidedIds[0])}>Começar pela primeira aula</a></p>
-          )}
-        </div>
-        {example && <LessonPreview key={recommended} example={example} />}
-      </div>
-
-      <section className="course-home-progress" aria-labelledby="course-overview-title">
-        <header className="course-section-heading">
-          <h2 id="course-overview-title">Seu percurso</h2>
-          <a className="course-text-link" href={pathHref}>Ver a trilha <ChevronRight size={16} aria-hidden="true" /></a>
-        </header>
-        {guidedGroups.map(item => (
-          <div key={item.title} className="course-unit-row">
-            <div><strong>{item.title}</strong><p>{item.description}</p></div>
-            <GroupProgress title={item.title} ids={item.ids} progress={progress} />
-          </div>
-        ))}
-      </section>
-
-      {(hasMissionInProgress || reviews.length > 0) && (
-        <details className="course-disclosure">
-          <summary>Práticas para retomar</summary>
-          {hasMissionInProgress && <p><a href={missionHref(lastMission.id)}>Retomar “{lastMission.title}”</a></p>}
-          {reviews.length > 0 && <p><a href={missionHref(reviews[0].id)}>Revisar “{reviews[0].title}”</a></p>}
-        </details>
-      )}
-    </section>
   );
 }
 
@@ -142,6 +64,7 @@ function Path({ progress }: { progress: FormationProgress }) {
         ))}</ul>
         <p><a href={base + '?visao=diagnostico'}>Fazer o diagnóstico de C# e HTTP</a></p>
       </details>
+      <a className="course-text-link" href={base + '?laboratorio=plantao'}>Aplicar condições e coleções na API de chamados <ArrowUpRight size={16} /></a>
       <details className="course-disclosure">
         <summary>O que vem depois</summary>
         <p>Depois das coleções, o percurso planejado passa por métodos, objetos e depuração. Essas etapas preparam a leitura de uma requisição que atravessa uma API, aplica uma regra e chega ao banco de dados. As aulas guiadas dessas etapas ainda estão em preparação.</p>
@@ -160,6 +83,7 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
         <h1>Mesa de atendimento</h1>
         <p>Seu projeto de estudo reúne programas e explicações que mostram o que você aprendeu.</p>
       </header>
+      <ProjectCases />
       <section className="course-project-practice">
         <div>
           <h2>Classificador de espera</h2>
@@ -208,5 +132,5 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
 }
 
 export default function CourseOverview({ view, progress }: { view: string; progress: FormationProgress }) {
-  return view === 'formacao' ? <Path progress={progress} /> : <Today progress={progress} />;
+  return view === 'formacao' ? <Path progress={progress} /> : <StudyDesk progress={progress} />;
 }

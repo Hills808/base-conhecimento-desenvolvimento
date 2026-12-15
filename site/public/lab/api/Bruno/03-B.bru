@@ -1,0 +1,29 @@
+meta {
+  name: 03-B Prioridade alta
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://127.0.0.1:5081/chamados?status=aberto&categoria=rede&prioridade=alta
+  body: none
+  auth: none
+}
+
+params:query {
+  status: aberto
+  categoria: rede
+  prioridade: alta
+}
+
+tests {
+  test("Status HTTP do contrato", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("03-B Prioridade alta", function () {
+    const body = res.getBody();
+    expect(body.map(item => item.id)).to.deep.equal([101, 104]);
+    expect(body.find(item => item.id === 101).prioridade).to.equal("normal");
+  });
+}

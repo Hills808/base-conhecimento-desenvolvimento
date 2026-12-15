@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Curva Aberta · Plantão de APIs",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

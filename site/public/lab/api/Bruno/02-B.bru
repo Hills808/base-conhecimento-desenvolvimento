@@ -1,0 +1,27 @@
+meta {
+  name: 02-B Categoria inválida
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://127.0.0.1:5081/chamados?status=fechado&categoria=acessos
+  body: none
+  auth: none
+}
+
+params:query {
+  status: fechado
+  categoria: acessos
+}
+
+tests {
+  test("Status HTTP do contrato", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("02-B Categoria inválida", function () {
+    const body = res.getBody();
+    expect(body.erro).to.equal("Use rede ou acesso em categoria.");
+  });
+}

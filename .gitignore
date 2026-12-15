@@ -10,3 +10,6 @@ backend/cloudflare/migration-data/
 
 site/public/lab/kit-local/**/bin/
 site/public/lab/kit-local/**/obj/
+
+.lycheecache
+site/catalog-links.txt

@@ -49,7 +49,12 @@ export default function ModuleJourney({ module }: { module: Module }) {
     const timer = window.setTimeout(publish, 0);
     const pop = () => setActiveStage(readLevel());
     window.addEventListener('popstate', pop);
-    return () => { window.clearTimeout(timer); window.removeEventListener('popstate', pop); };
+    window.addEventListener('curva-aberta-request-context', publish);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('popstate', pop);
+      window.removeEventListener('curva-aberta-request-context', publish);
+    };
   }, [module.id, activeStage]);
   useEffect(() => {
     const refresh = () => setProgress(readModuleProgress());

@@ -1,0 +1,27 @@
+meta {
+  name: 02-A Lista vazia
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://127.0.0.1:5081/chamados?status=fechado&categoria=acesso
+  body: none
+  auth: none
+}
+
+params:query {
+  status: fechado
+  categoria: acesso
+}
+
+tests {
+  test("Status HTTP do contrato", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("02-A Lista vazia", function () {
+    const body = res.getBody();
+    expect(body.map(item => item.id)).to.deep.equal([]);
+  });
+}

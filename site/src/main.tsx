@@ -10,5 +10,6 @@ import "./theme.css";
 import "./study-polish.css";
 import "./academy.css";
 import "./brand.css";
+import "./station.css";
 
 createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);

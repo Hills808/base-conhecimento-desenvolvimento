@@ -1,3 +1,4 @@
+import { deskKey, mergeDesk, parseDesk, readDesk } from './deskProgress';
 import { formationKey, parseFormation, readFormation } from './formationProgress';
 import { autonomyKey, parseAutonomy, readAutonomy, verifiedEvidence } from './autonomyProgress';
 import { moduleProgressKey, parseModuleProgress, readModuleProgress } from './moduleProgress';
@@ -9,13 +10,13 @@ import { isRecord, validDate, writeStored } from './studyStorage';
 
 export type Backup = { format: 'curva-aberta'; version: 1; exportedAt: string; data: Record<string, unknown> };
 const parsers: Record<string, (value: unknown) => unknown> = {
-  [formationKey]: parseFormation, [autonomyKey]: parseAutonomy,
+  [deskKey]: value => parseDesk(value, true), [formationKey]: parseFormation, [autonomyKey]: parseAutonomy,
   [moduleProgressKey]: parseModuleProgress, [labKey]: parseLabProgress,
   [practiceKey]: parsePractice, [draftKey]: parseDrafts, [focusKey]: parseFocus
 };
 export function makeBackup(): Backup {
   return { format: 'curva-aberta', version: 1, exportedAt: new Date().toISOString(), data: {
-    [formationKey]: readFormation(), [autonomyKey]: readAutonomy(), [moduleProgressKey]: readModuleProgress(), [labKey]: readLabProgress(),
+    [deskKey]: readDesk(), [formationKey]: readFormation(), [autonomyKey]: readAutonomy(), [moduleProgressKey]: readModuleProgress(), [labKey]: readLabProgress(),
     [practiceKey]: readPractice(), [draftKey]: readDrafts(), [focusKey]: readFocus()
   } };
 }
@@ -24,7 +25,7 @@ export function parseBackup(text: string): Backup {
   const value: unknown = JSON.parse(text);
   if (!isRecord(value) || value.format !== 'curva-aberta' || value.version !== 1 || !validDate(value.exportedAt) || !isRecord(value.data)) throw new Error('Este arquivo não é um backup compatível da Curva Aberta.');
   const entries = Object.entries(value.data);
-  if (!entries.length || entries.some(([key, item]) => !parsers[key] || (key === focusKey ? item !== null && !parseFocus(item) : !isRecord(item)))) throw new Error('O backup contém uma seção desconhecida ou inválida.');
+  if (!entries.length || entries.some(([key, item]) => !Object.hasOwn(parsers, key) || (key === focusKey ? item !== null && !parseFocus(item) : !isRecord(item)))) throw new Error('O backup contém uma seção desconhecida ou inválida.');
   const data = Object.fromEntries(entries.map(([key, item]) => [key, parsers[key](item)]));
   // Reject malformed values instead of silently discarding evidence from an import.
   for (const [key, raw] of entries) {
@@ -42,6 +43,7 @@ export function parseBackup(text: string): Backup {
   return { format: 'curva-aberta', version: 1, exportedAt: value.exportedAt, data };
 }
 export function mergeSection(key: string, current: unknown, incoming: unknown, preferIncoming: boolean): unknown {
+  if (key === deskKey) return mergeDesk(current, incoming, preferIncoming);
   if (key === focusKey) {
     const value = parseFocus(preferIncoming ? incoming ?? current : current ?? incoming);
     return value ? { ...value, remaining: value.endsAt === null ? value.remaining : Math.max(0, Math.ceil((value.endsAt - Date.now()) / 1000)), endsAt: null } : null;
@@ -71,7 +73,9 @@ export function backupSummary(backup: Backup) {
   const autonomy = Object.values(parseAutonomy(backup.data[autonomyKey]).records);
   const { attempts, lessons } = parseFormation(backup.data[formationKey]);
   const formation = [...Object.values(attempts), ...Object.values(lessons)];
-  return { deliveries: formation.filter(a=>a.completedAt).length + module.done.length + lab.done.length + autonomy.filter(verifiedEvidence).length, evidence: formation.filter(a=>a.note.trim()).length + Object.keys(module.drafts).length + Object.keys(lab.drafts).length + autonomy.filter(r => r.build.trim()).length, attempts: Object.keys(parsePractice(backup.data[practiceKey])).length, drafts: Object.keys(parseDrafts(backup.data[draftKey])).length };
+  const desk = parseDesk(backup.data[deskKey]);
+  const cases = Object.values(desk.records);
+  return { deliveries: cases.filter(c => c.completedAt).length + formation.filter(a=>a.completedAt).length + module.done.length + lab.done.length + autonomy.filter(verifiedEvidence).length, evidence: Number(Boolean(desk.firstNote?.trim())) + cases.filter(c => c.note.trim()).length + formation.filter(a=>a.note.trim()).length + Object.keys(module.drafts).length + Object.keys(lab.drafts).length + autonomy.filter(r => r.build.trim()).length, attempts: Object.keys(parsePractice(backup.data[practiceKey])).length, drafts: Object.keys(parseDrafts(backup.data[draftKey])).length };
 }
 export function restoreBackup(backup: Backup, preferIncoming: boolean) {
   const before = makeBackup();

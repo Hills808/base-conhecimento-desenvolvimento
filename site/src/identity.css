@@ -1,5 +1,4 @@
 /* Curva Aberta: capa, índice e páginas de percurso como uma publicação de estudo. */
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap');
 
 :root{--ink:#152e2a;--paper:#f4f0e6;--white:#fffdf6;--line:#b9b8aa;--blue:#b94d32;--muted:#4d5d52}
 body{background:var(--paper)}

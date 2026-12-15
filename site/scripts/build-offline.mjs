@@ -12,7 +12,8 @@ function visit(dir) {
   }
 }
 visit(root); files.sort();
-const hash = crypto.createHash('sha256'); files.forEach(file => hash.update(fs.readFileSync(file)));
+const hash = crypto.createHash('sha256').update('static-v2');
+files.forEach(file => hash.update(path.relative(root, file).replaceAll(path.sep, '/')).update(fs.readFileSync(file)));
 const version = hash.digest('hex').slice(0, 16);
 const urls = files.map(file => base + path.relative(root, file).replaceAll(path.sep, '/'));
 urls.push(base);
@@ -21,6 +22,7 @@ const BASE = ${JSON.stringify(base)};
 const PREFIX = 'curva-aberta-base-conhecimento-offline-';
 const CACHE = PREFIX + ${JSON.stringify(version)};
 const URLS = ${JSON.stringify(urls)};
+const PUBLIC_FILES = new Set(URLS.map(name => new URL(name, self.location.origin).pathname));
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(URLS))));
 self.addEventListener('activate', event => event.waitUntil(Promise.all([
   caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)))),
@@ -30,10 +32,15 @@ self.addEventListener('message', event => { if (event.data === 'APPLY_STUDY_UPDA
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
-  if (event.request.mode === 'navigate') {
-    // The shell and its assets always come from the same build version.
-    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(BASE)) || fetch(event.request)));
-  } else event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(event.request, { ignoreSearch: true })) || fetch(event.request)));
+  // The public manifest contains only immutable study files. A module or font request
+  // can have a different Origin header from cache.addAll, even on the same site.
+  // Never use the shell for an unknown download or a service endpoint.
+  const key = url.pathname === BASE + 'index.html' ? BASE : url.pathname;
+  if (!PUBLIC_FILES.has(key)) return;
+  event.respondWith(caches.open(CACHE).then(async cache =>
+    (await cache.match(key, { ignoreVary: true })) || fetch(event.request)
+  ));
 });
+
 `);
 console.log(`Offline version ${version}: ${urls.length} public files. Updates wait for explicit activation.`);
