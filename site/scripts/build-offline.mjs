@@ -7,7 +7,10 @@ const files = [];
 function visit(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
-    if (entry.isDirectory()) visit(file);
+    if (entry.isDirectory()) {
+      // The optional .NET bundle has its own cache on first use.
+      if (dir !== root || entry.name !== 'csharp') visit(file);
+    }
     else if (entry.name !== 'sw.js' && !['furina-buddy.png', 'furina-idle.webp', 'furina-dance.webp'].includes(entry.name)) files.push(file);
   }
 }

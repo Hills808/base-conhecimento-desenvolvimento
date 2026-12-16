@@ -83,7 +83,11 @@ function Exercise({ index, advance }: { index: number; advance: () => void }) {
 
 export default function RequestLab() {
   const { requests: completed = [] } = useDesk();
-  const [index, setIndex] = useState(() => Math.max(0, requests.findIndex(task => !completed.includes(task.id))));
+  const [index, setIndex] = useState(() => {
+    const requested = new URLSearchParams(location.search).get('pedido');
+    const selected = requests.findIndex(task => task.id === requested);
+    return selected >= 0 ? selected : Math.max(0, requests.findIndex(task => !completed.includes(task.id)));
+  });
   const ref = useRef<HTMLDivElement>(null);
   function select(value: number) {
     setIndex(value);

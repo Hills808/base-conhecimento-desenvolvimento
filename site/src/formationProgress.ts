@@ -18,6 +18,7 @@ export type GuidedAttempt = {
   review?: Review;
   build?: Draft;
   panel?: { message: string; first: string; display: string };
+  lastCheckedAt?: string;
   setupMode?: 'read' | 'run';
   completedAt?: string;
 };
@@ -57,6 +58,7 @@ function parseGuidedAttempt(id: string, value: unknown): GuidedAttempt | undefin
     result.panel = { first: panel.first.slice(0, 80), message: panel.message.slice(0, 80), display: panel.display.slice(0, 80) };
   }
   if (typeof value.repairCode === 'string') result.repairCode = value.repairCode.slice(0, 8000);
+  if (validDate(value.lastCheckedAt)) result.lastCheckedAt = value.lastCheckedAt;
   if (validDate(value.completedAt)) result.completedAt = value.completedAt;
   return result;
 }

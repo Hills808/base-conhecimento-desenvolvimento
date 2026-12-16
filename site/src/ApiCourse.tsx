@@ -111,7 +111,13 @@ function QueryPractice() {
   return <section className="api-experiment">
     <h3>Quem deveria voltar?</h3>
     <p>Esta mesa simula quatro chamados fictícios. Primeiro consulte todos. Depois aplique só <b>aberto</b>. Por último mantenha <b>aberto</b> e acrescente <b>rede</b>. A cada mudança, use a tabela para prever os IDs.</p>
-    <form onSubmit={e => { e.preventDefault(); setSent(true); }}>
+    <form onSubmit={e => {
+      e.preventDefault();
+      setSent(true);
+      if (status && category && !extra.length && !missing.length) {
+        writeDesk({ ...readDesk(), filtersChecked: true });
+      }
+    }}>
       <div className="api-filters">
         <label>Status<select value={status} onChange={e => { setStatus(e.target.value); changeQuery(); }}>
           <option value="">Todos</option><option>aberto</option><option>fechado</option>
@@ -141,6 +147,8 @@ function QueryPractice() {
       <h4>HTTP 200 · {matches.length} {matches.length === 1 ? 'chamado' : 'chamados'}</h4>
       <pre tabIndex={0} aria-label="Corpo da resposta JSON"><code>{matches.length ? '[\n' + matches.map(t => '  ' + JSON.stringify(t)).join(',\n') + '\n]' : '[]'}</code></pre>
       {!extra.length && !missing.length && <p>Sua previsão coincidiu com a resposta. {matches.length ? 'Troque apenas uma condição e tente explicar qual ID deve sair ou entrar.' : 'Os valores dos filtros são válidos. Nenhum chamado desta base atende à combinação.'}</p>}
+      {status && category && !extra.length && !missing.length &&
+        <a className="api-next" href={base + '?visao=plano'}>Dois filtros conferidos · ver plano de hoje →</a>}
       {extra.map(t => <p key={t.id}>Você incluiu <b>{t.id}</b>. Ele tem {status && status !== t.status ? <>status <b>{t.status}</b>, e a consulta pede <b>{status}</b></> : <>categoria <b>{t.categoria}</b>, e a consulta pede <b>{category}</b></>}.</p>)}
       {!!missing.length && <p>Faltou prever {missing.map(t => t.id).join(', ')}. Releia essas linhas. Elas atendem a todas as condições enviadas.</p>}
     </div>}</div>
@@ -248,6 +256,8 @@ export default function ApiCourse() {
     <header><h1>APIs na prática</h1><p>Do primeiro pedido no navegador a uma rota em C# que outra pessoa consegue usar pela sua documentação.</p></header>
     <nav aria-label="Partes da oficina">{parts.map((p, i) => <a key={p.id} href={partHref(p.id)} aria-current={part === p.id ? 'step' : undefined}>{i + 1}. {p.label}</a>)}</nav>
     <div className="api-lesson">{part === 'escrever' ? <RequestLab /> : part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
+    {part !== 'consultar' && <p><a className="api-next" href={base + '?visao=plano'}>Voltar ao plano de hoje</a></p>}
+    {part === 'documentar' && <a className="workshop-bridge" href={base + '?visao=simulador'}>Simular uma demanda e entregar o relatório <ArrowRight size={17} /></a>}
     <a className="workshop-bridge" href={base + '?laboratorio=plantao'}>Investigar um caso na bancada de APIs <ArrowRight size={17} /></a>
   </article>;
 }

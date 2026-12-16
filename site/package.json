@@ -10,7 +10,9 @@
     "check:learning": "node scripts/validate-learning-method.mjs",
     "check:lab": "node scripts/validate-lab-workshops.mjs && node scripts/lab-workshop-guide.mjs --check",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/test-desk.mjs scripts/test-study.mjs scripts/test-attachment-refresh.mjs && node scripts/test-shared-notes.mjs"
+    "test": "node --test scripts/test-desk.mjs scripts/test-adaptive.mjs scripts/test-professional.mjs scripts/test-studio.mjs scripts/test-expansion-backup.mjs scripts/test-plan.mjs scripts/test-study.mjs scripts/test-attachment-refresh.mjs && node scripts/test-shared-notes.mjs",
+    "compiler": "node scripts/build-compiler.mjs",
+    "prebuild": "npm run compiler"
   },
   "dependencies": {
     "lucide-react": "1.31.0",

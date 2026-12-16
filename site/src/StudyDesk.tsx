@@ -11,6 +11,9 @@ import { cases } from './data/deskCases';
 import { suggestedCase, type Desk } from './deskProgress';
 import { apiHref, caseHref, caseNumber } from './deskLinks';
 import useDesk from './useDesk';
+import { recommendations } from './adaptiveStudy';
+import { describe, finished, planForToday, readStudy } from './dailyPlan';
+import { readPlan } from './planStorage';
 import DeskArt from './DeskArt';
 import './desk.css';
 
@@ -102,8 +105,18 @@ export function ProjectCases() {
 export default function StudyDesk({ progress }: {progress: FormationProgress}) {
   const desk = useDesk();
   const lesson = recommendedLesson(progress);
-  const activity = nextActivity(lesson, progress, desk);
-  const pending = reviewQueue(progress)[0];
+  const study = readStudy(progress);
+  const difficulty = recommendations(progress,study.adaptive)[0];
+  const saved = readPlan();
+  const plan = saved.day ? planForToday(study, saved) : undefined;
+  const current = plan?.items.find(item => !finished(item,study));
+  const nextStep = current && describe(current,study);
+  const activity = nextStep && current.kind !== 'panel'
+    ? { first:false, label: 'Plano de hoje · ' + (plan?.focus === 'apis' ? 'APIs no trabalho' : 'C# do zero'),
+        title:nextStep.heading, description:nextStep.description, href:nextStep.href, action:nextStep.action }
+    : nextActivity(lesson, progress, desk);
+  const gap = current?.kind === 'reinforce' || (current && plan?.focus === 'apis') ? undefined : difficulty;
+  const pending = current ? undefined : reviewQueue(progress)[0];
   const review = pending && progress.lessons[pending.id]?.review;
   const reviews = dueMissions(progress);
   const resumeCase = lesson && desk.last && cases.find(item => item.id === desk.last && !desk.records[item.id]?.completedAt);
@@ -117,19 +130,25 @@ export default function StudyDesk({ progress }: {progress: FormationProgress}) {
           <svg viewBox="0 0 100 12" aria-hidden="true"><path d="M3 10Q39 -3 95 3Q103 5 96 7Q47 5 5 12Q0 12 3 10Z"/></svg></span></h1>
           : <h1>{activity.title}</h1>}
         <p>{activity.description}</p>
-        <a className="begin-study" href={activity.href}>{activity.action}<ArrowRight size={21}/></a>
+        <div className="desk-start">
+          <a className="begin-study" href={activity.href}>{activity.action}<ArrowRight size={21}/></a>
+          <a className="desk-link" href={import.meta.env.BASE_URL + '?visao=plano'}>{plan ? 'Ver plano de hoje' : 'Planejar meu estudo'}</a>
+        </div>
       </div>
       <DeskArt />
     </section>
-    {(pending || next || resumeCase || reviews.length > 0) && <section className="study-reminders" aria-label="Para retomar">
-      {pending && <a href={reviewHref(pending.id, Boolean(review && solved(pending.id, review)))}>
+    {(gap || pending || next || resumeCase || reviews.length > 0) && <section className="study-reminders" aria-label="Para retomar">
+      {gap && <a href={import.meta.env.BASE_URL + '?visao=reforco&inicio=' + (guidedIds.indexOf(gap.id) + 1)}>
+        Reforçar · {gap.skill} <ArrowRight size={17}/>
+      </a>}
+      {!gap && pending && <a href={reviewHref(pending.id, Boolean(review && solved(pending.id, review)))}>
         {pending.reason} · {reviewFor(pending.id, 0).skill} <ArrowRight size={17}/>
       </a>}
       {resumeCase && <a href={caseHref(resumeCase)}>Retomar investigação · {resumeCase.title}</a>}
       {next && <a href={pathHref + '&missao=' + next.id}>{mission ? 'Retomar' : 'Praticar'} · {next.title}</a>}
       {reviews.length > 0 && <a href={pathHref + '&missao=' + reviews[0].id}>Revisar · {reviews[0].title}</a>}
     </section>}
-    {lesson ? <LessonPreview progress={progress} current={lesson}/> :
+    {lesson && plan?.focus !== 'apis' ? <LessonPreview progress={progress} current={lesson}/> :
       <section className="lesson-preview">
         <header><h2>Plantão de APIs</h2><a href={apiHref}>Aulas de API <ChevronRight size={17}/></a></header>
         <ol role="list">{cases.map(item => <li key={item.id}><a href={caseHref(item)}>

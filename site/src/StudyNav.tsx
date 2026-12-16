@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Archive, Boxes, ChevronDown, CircleHelp, Compass, Headset, LibraryBig, Menu, Search, Sparkles, Terminal, X } from 'lucide-react';
+import { Archive, Boxes, BriefcaseBusiness, CodeXml, Dumbbell, ChevronDown, CircleHelp, Compass, Headset, LibraryBig, Menu, Search, Sparkles, Terminal, X } from 'lucide-react';
 import ThemePicker from './ThemePicker';
 
 const base = import.meta.env.BASE_URL;
 const main = [
   { id: 'hoje', label: 'Início', path: '' },
+  { id: 'plano', label: 'Plano de hoje', path: '?visao=plano' },
   { id: 'formacao', label: 'Minha trilha', path: '?visao=formacao' },
   { id: 'projeto', label: 'Meu projeto', path: '?visao=projeto' },
 ];
 const more = [
+  { id: 'editor', label: 'Editor de C#', path: '?visao=editor', icon: CodeXml },
+  { id: 'reforco', label: 'Treino de reforço', path: '?visao=reforco', icon: Dumbbell },
+  { id: 'simulador', label: 'Simulador de trabalho', path: '?visao=simulador', icon: BriefcaseBusiness },
   { id: 'biblioteca', label: 'Biblioteca', path: '?visao=biblioteca', icon: LibraryBig },
   { id: 'apis', label: 'APIs do zero', path: '?laboratorio=apis', icon: Terminal },
   { id: 'plantao', label: 'Plantão de APIs', path: '?laboratorio=plantao', icon: Headset },

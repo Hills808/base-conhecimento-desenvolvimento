@@ -1,0 +1,78 @@
+.daily {
+  width:min(100%,69rem); margin-inline:auto; padding:clamp(2.5rem,6.5vw,5.5rem) var(--academy-inset) 3rem;
+  color:var(--brand-text); font: 500 1rem/1.55 "DM Sans", system-ui, sans-serif;
+  overflow-wrap:anywhere;
+}
+.daily :is(h1,h2,p,ol,fieldset,legend) { margin:0; padding:0; border:0; }
+.daily :is(h1,h2) { font-family:var(--station-display); font-weight:800; letter-spacing:-.05em; line-height:1.15; }
+.daily :is(button,select,a) { cursor:pointer; font:inherit; color:inherit; background:transparent; border:none; text-decoration:none; }
+.daily :focus-visible { outline:3px solid var(--brand-focus); outline-offset:3px; }
+.daily svg { flex:none; }
+.daily-heading, .daily-progress, .daily-footer { display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center; justify-content:space-between; }
+.daily-heading { align-items:flex-end; margin-bottom:clamp(1.7rem,4.5vw,3rem); }
+.daily time, .daily-kicker, .daily-action, .daily-support a, .daily-footer button, .daily a.daily-collection {
+  display:inline-flex; align-items:center; gap:.55rem; font-weight:700; color:var(--brand-accent);
+}
+.daily time, .daily-kicker { font-size:.93rem; }
+.daily h1 { font-size:clamp(2.45rem,4.6vw,3.65rem); letter-spacing:-.065em; }
+.daily-options { display:flex; gap:1rem; align-items:flex-end; color:var(--brand-muted); font-size:.87rem; font-weight:600; }
+.daily-options label { display:grid; gap:.35rem; }
+.daily-options select, .daily-options fieldset div {
+  border:1px solid var(--brand-border); background:var(--brand-surface); border-radius:.8rem;
+  padding:.2rem; color:var(--brand-text); font-size:.935rem; display:flex;
+}
+.daily-options select { min-height:52px; padding-inline:.85rem; max-width:100%; }
+.daily-options fieldset { min-width:0; }
+.daily-options legend { margin-bottom:.35rem; }
+.daily-options button { min-height:44px; border-radius:.6rem; padding-inline:.8rem; font-weight:650; }
+.daily-options button[aria-pressed=true] { background:var(--brand-tint); color:var(--brand-accent); }
+.daily-options button:hover { text-decoration:underline; text-underline-offset:.25em; }
+.daily-content { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:clamp(1.75rem,5vw,4rem); align-items:start; }
+.daily-current { background:var(--brand-tint); border-radius:1.6rem; padding:clamp(1.65rem,3.4vw,3rem); }
+.daily-current h2 { font-size:clamp(1.85rem,3.1vw,2.5rem); margin:1rem 0; text-wrap:balance; }
+.daily-current p { font-size:1.095rem; font-weight:450; }
+.daily-current .daily-action {
+  background:#006857; color:white; min-height:3.45rem; margin-top:2rem; padding:.8rem 1.35rem;
+  border-radius:.85rem; text-align:left; justify-content:space-between; font-weight:700; gap:1.25rem;
+}
+.daily-current .daily-action:hover { background:#004f42; }
+.daily-support { border-top:1px solid color-mix(in srgb,currentColor 20%,transparent); margin-top:1.6rem; padding-top:1rem; }
+.daily-support p { font-size:.98rem; }
+.daily-support a, .daily a.daily-collection { min-height:44px; }
+.daily-support a:hover, .daily-footer button:hover, .daily a.daily-collection:hover, .daily-agenda li a:hover span:nth-child(2) {
+  text-decoration:underline; text-underline-offset:.22em;
+}
+.daily-agenda { padding:.35rem 0; }
+.daily-progress { gap:.25rem .6rem; margin-bottom:.65rem; }
+.daily-progress h2 { font-size:1.38rem; letter-spacing:-.04em; }
+.daily-progress span, .daily-total, .daily-footer { font-size:.92rem; color:var(--brand-muted); }
+.daily-agenda ol { list-style:none; }
+.daily-agenda li { position:relative; }
+.daily-agenda li:not(:last-child)::before { content:""; position:absolute; width:2px; left:1rem; background:var(--brand-border); top:50%; height:100%; }
+.daily-agenda li a { position:relative; display:grid; align-items:center; grid-template-columns:auto 1fr auto; gap:1rem; min-height:3.7rem; padding-block:.55rem; line-height:1.35; font-weight:620; }
+.daily-agenda li small { font-size:.83rem; color:var(--brand-muted); font-weight:500; }
+.daily-dot { width:2.1rem; height:2.1rem; border-radius:50%; display:grid; place-items:center; font-size:.9rem; background:var(--brand-surface); border:1px solid var(--brand-border); }
+.daily-agenda [data-done=true] { color:var(--brand-muted); }
+.daily-agenda [data-done=true] .daily-dot { background:var(--brand-tint); color:var(--brand-accent); border-color:transparent; }
+.daily-agenda [aria-current] a { color:var(--brand-accent); font-weight:750; }
+.daily-agenda [aria-current] .daily-dot { color:white; background:#006857; border-color:transparent; }
+.daily .daily-total { margin:1rem 0 .45rem; }
+.daily-footer { padding-top:1rem; border-top:1px solid var(--brand-border); margin-top:clamp(1.3rem,4vw,3rem); gap:.2rem 1.25rem; }
+.daily-footer button { min-height:44px; padding:0; }
+@media(max-width:51rem) {
+  .daily { max-width:42rem; padding-top:2rem; }
+  .daily-content { grid-template-columns:1fr; }
+  .daily-heading { margin-bottom:1.4rem; }
+  .daily-current h2 { margin:.8rem 0; }
+  .daily-current .daily-action { margin-top:1.3rem; }
+  .daily-current p { font-size:1.025rem; }
+}
+@media(max-width:29rem) {
+  .daily-options { flex-wrap:wrap; gap:.9rem; width:100%; }
+  .daily-options :is(fieldset,label) { flex:1 0 100%; }
+  .daily-options select { min-height:46px; }
+  .daily-options fieldset button { flex:1; padding-inline:.2rem; }
+  .daily-current { padding:1.35rem; border-radius:1.2rem; }
+  .daily-current .daily-action { width:100%; padding-inline:1rem; }
+  .daily-agenda li a { gap:.65rem; }
+}

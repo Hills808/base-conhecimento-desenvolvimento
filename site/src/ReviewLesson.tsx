@@ -77,7 +77,8 @@ export default function ReviewLesson({ id, attempt, change }: {
       <div className="course-actions">
         {(done || r.help > 0) && <button className={r.help || r.repeat ? 'formation-primary' : undefined} onClick={another}>Tentar outra versão</button>}
         {done && <a className={!r.help && !r.repeat ? 'formation-primary' : 'course-text-link'} href={next}>{!attempt.completedAt ? 'Continuar a aula' : nextId ? 'Próxima aula · ' + getGuidedTitle(nextId) : 'Começar APIs do zero'}</a>}
-        <a className="course-text-link" href={import.meta.env.BASE_URL}>Voltar ao início</a>
+        {r.checked && (!done || r.help > 0) && <a className="course-text-link" href={import.meta.env.BASE_URL + '?visao=reforco&inicio=' + (guidedIds.indexOf(id) + 1)}>Praticar com outro exemplo</a>}
+        <a className="course-text-link" href={import.meta.env.BASE_URL + '?visao=plano'}>Voltar ao plano de hoje</a>
       </div>
     </section>
   </article>;

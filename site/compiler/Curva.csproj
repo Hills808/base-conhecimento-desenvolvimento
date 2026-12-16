@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>false</PublishTrimmed>
+    <WasmEnableWebcil>true</WasmEnableWebcil>
+    <CompressionEnabled>false</CompressionEnabled>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+  </ItemGroup>
+  <Target Name="EmbedConsoleReferences" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <CorePack Include="@(KnownFrameworkReference)" Condition="'%(Identity)' == 'Microsoft.NETCore.App' and '%(TargetFramework)' == '$(TargetFramework)'" />
+      <ConsoleLib Include="System.Runtime;System.Console;System.Collections;System.Linq;System.Linq.Expressions;System.Memory;System.Runtime.Extensions;System.ObjectModel;System.Text.RegularExpressions" />
+    </ItemGroup>
+    <PropertyGroup>
+      <RefVersion>@(CorePack->'%(TargetingPackVersion)')</RefVersion>
+    </PropertyGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Ref/$(RefVersion)/ref/$(TargetFramework)/%(ConsoleLib.Identity).dll">
+        <LogicalName>refs.%(ConsoleLib.Identity).dll</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+</Project>

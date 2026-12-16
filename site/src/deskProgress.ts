@@ -52,7 +52,7 @@ export type RecordData = {
   note: string;
   completedAt?: string;
 };
-export type Desk = { requests?: string[]; firstNote?: string; last?: string; records: Record<string, RecordData> };
+export type Desk = { filtersChecked?: true; requests?: string[]; firstNote?: string; last?: string; records: Record<string, RecordData> };
 export const fresh = (c: Case): RecordData => ({
   prediction: null, input: c.id === 'prioridade' ? '/chamados' : c.pair[0], history: [], review: null, note: '',
 });
@@ -100,7 +100,9 @@ export function parseDesk(value: unknown, strict = false): Desk {
   const desk: Desk = { records: {} };
   const invalid = () => { if (strict) throw new Error('Há registros inválidos no plantão de APIs. Confira o backup.'); };
   if (!isRecord(value) || !isRecord(value.records)) { invalid(); return desk; }
-  if (Object.keys(value).some(k => !['firstNote','last','records','requests'].includes(k))) invalid();
+  if (Object.keys(value).some(k => !['firstNote','last','records','requests','filtersChecked'].includes(k))) invalid();
+  if (value.filtersChecked === true) desk.filtersChecked = true;
+  else if (Object.hasOwn(value, 'filtersChecked')) invalid();
   if (Object.hasOwn(value, 'requests')) {
     const ids = value.requests;
     if (Array.isArray(ids) && new Set(ids).size === ids.length && ids.every(id => requests.some(task => task.id === id))) desk.requests = ids;

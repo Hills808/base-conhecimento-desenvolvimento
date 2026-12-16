@@ -6,13 +6,19 @@ O Curva Aberta é uma sala de estudos em português. Você pode resolver chamado
 
 ## Comece por aqui
 
+No [Plano de hoje](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=plano), escolha **C# do zero** ou **APIs no trabalho** e indique se tem 10, 25 ou 45 minutos. O roteiro se mantém ao longo do dia. A primeira atividade mostra o próximo passo e o restante fica disponível para consulta.
+
 1. [Comece pela primeira aula](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=formacao&inicio=1). Mostre um aviso na entrada da biblioteca. Troque uma palavra e veja quando o painel muda. Você pode fazer isso no celular, sem instalar nada.
 2. Continue em [Minha trilha](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=formacao). Das aulas 2 a 6, escreva um painel de senhas em cinco etapas. A sétima mostra como executar um programa no computador. Nas aulas seguintes, use condições, listas, funções e objetos para trabalhar com uma fila de chamados.
 3. Ao registrar a prática, tente outra versão sem pista. **Início** sugere o próximo passo entre 24 aulas e lembra as revisões. Em [Meu projeto](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=projeto), veja o que conseguiu escrever e o que vale repetir.
 4. Em **Explorar**, abra [APIs do zero](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=apis) e busque uma lista, combine filtros e [escreva três consultas](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=apis&parte=escrever) a partir do contrato. Crie a API em C#, repita os testes no Bruno e documente o resultado.
 5. No [Plantão de APIs](https://hills808.github.io/base-conhecimento-desenvolvimento/?laboratorio=plantao), investigue por que um chamado sumiu. Registre uma hipótese, compare consultas e baixe o relatório em Markdown. Para repetir a investigação no computador, siga o [guia do kit Bruno e .NET](site/public/lab/api/LEIA-ME.md).
 
-O painel usa uma simulação das instruções apresentadas em aula. Para testar outras formas de resolver, rode o C# no computador. As revisões conferem a saída prevista. Em **Meu projeto**, “sem pista” indica um acerto na primeira conferência daquela tentativa sem ajuda do site. Explique o motivo da resposta com suas palavras e compare com o comentário do exercício.
+No [Editor de C#](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=editor), altere um exemplo e execute no navegador. O modo de desafio confere a saída. O modo livre permite experimentar outras ideias. A primeira execução baixa cerca de 13 MB. Os painéis guiados continuam usando simulações.
+
+O [Treino de reforço](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=reforco) oferece duas variações por aula. Ele sugere o que praticar a partir de tentativas conferidas, pistas e pedidos de revisão. As revisões conferem a saída prevista. Em **Meu projeto**, “sem pista” indica um acerto na primeira conferência daquela tentativa sem ajuda do site. Explique o motivo da resposta com suas palavras e compare com o comentário do exercício.
+
+Para aplicar os filtros em uma tarefa, abra o [Simulador de trabalho](https://hills808.github.io/base-conhecimento-desenvolvimento/?visao=simulador). Leia o pedido e o contrato, compare quatro consultas e entregue um relatório em Markdown. Use o roteiro do relatório para repetir as consultas no Bruno com a API local.
 
 A **Biblioteca** reúne outros assuntos. Use **Ctrl+K** ou **⌘K** para ir a uma aula, caso ou módulo.
 

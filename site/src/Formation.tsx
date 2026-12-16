@@ -1,7 +1,9 @@
 import ReviewLesson from './ReviewLesson';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { missions, diagnostic, type Question } from './data/formation';
-import { canComplete, completeMission, emptyGuidedAttempt, formationEvent, freshAttempt, readFormation, saveFormation, suggestedMission, type Attempt, type FormationProgress, type GuidedAttempt } from './formationProgress';
+import { canComplete, completeMission, emptyGuidedAttempt, formationEvent, freshAttempt, readFormation, saveFormation, recommendedLesson, suggestedMission, type Attempt, type FormationProgress, type GuidedAttempt } from './formationProgress';
+import { readStudio } from './studioProgress';
+import { recommendations } from './adaptiveStudy';
 import { recordGuidedPractice } from './guidedPractice';
 import GuidedCourse, { guidedHref } from './GuidedCourse';
 import CourseOverview, { StudyProject } from './CourseOverview';
@@ -12,6 +14,10 @@ import StudyResume from './StudyResume';
 import './formation.css';
 import './guided-course.css';
 import './learning.css';
+const CodeStudio = lazy(() => import('./CodeStudio'));
+const Reinforcement = lazy(() => import('./Reinforcement'));
+const ProfessionalLab = lazy(() => import('./ProfessionalLab.tsx'));
+const DailyPlan = lazy(() => import('./DailyPlan'));
 const base = import.meta.env.BASE_URL;
 const href = (view: string, id?: string) => `${base}?visao=${view}${id ? `&missao=${id}` : ''}`;
 const sections = ['Ler o código', 'Prever e conferir', 'Executar e modificar', 'Explicar'];
@@ -50,20 +56,30 @@ export default function Formation({view}:{view:string}) {
   const lessonId = view === 'formacao' && search.has('inicio') ? guidedIds[lessonIndex] ?? guidedIds[0] : undefined;
   const mission=missions.find(m=>m.id===id);
   const record=mission ? progress.attempts[mission.id]||freshAttempt() : freshAttempt();
-  useEffect(()=>{const refresh=()=>setProgress(readFormation());window.addEventListener('storage',refresh);window.addEventListener('curva-aberta-backup-restored',refresh);window.addEventListener(formationEvent,refresh);return()=>{window.removeEventListener('storage',refresh);window.removeEventListener('curva-aberta-backup-restored',refresh);window.removeEventListener(formationEvent,refresh);};},[]);
+  useEffect(()=>{const refresh=()=>setProgress(readFormation());window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);window.addEventListener('curva-aberta-backup-restored',refresh);window.addEventListener(formationEvent,refresh);return()=>{window.removeEventListener('pageshow',refresh);window.removeEventListener('storage',refresh);window.removeEventListener('curva-aberta-backup-restored',refresh);window.removeEventListener(formationEvent,refresh);};},[]);
   useEffect(()=>{if(mission){const p=readFormation();if(p.last!==mission.id)saveFormation({...p,last:mission.id});}},[mission?.id]);
 
   function persist(p:FormationProgress) {setProgress(p); const ok=saveFormation(p);setNotice(ok?'Salvo neste navegador.':'Disponível apenas nesta visita: o armazenamento está bloqueado. Exporte seu estudo antes de sair.');return ok;}
   function change(patch:Partial<Attempt>) {if(mission)persist({...progress,last:mission.id,attempts:{...progress.attempts,[mission.id]:{...record,...patch}}});}
   function step(n:number) {change({step:n});setShowHint(false);setShowExpected(false);setTimeout(()=>title.current?.focus(),0);}
   const legacy=<details className="formation-legacy"><summary>Meus estudos anteriores</summary><p>Seus registros continuam intactos. As entregas anteriores não viram automaticamente competências novas.</p><StudyResume onOpenModule={id=>{location.href=`${base}?modulo=${id}`;}} onOpenLabStep={index=>{location.href=`${base}?modulo=09&etapa=${index+1}`;}} onOpenAutonomy={()=>{location.href=`${base}?laboratorio=autonomia`;}}/></details>;
+  if (view === 'plano') return <DailyPlan progress={progress} />;
+  if (view === 'simulador') return <ProfessionalLab />;
+  if (view === 'reforco') return <Reinforcement progress={progress} lessonId={guidedIds[lessonIndex]} />;
+  if (view === 'editor') return <CodeStudio lessonId={guidedIds[lessonIndex] ?? readStudio().lastLesson ?? recommendedLesson(progress) ?? guidedIds[0]} />;
   if (lessonId) {
+    const issue = recommendations(progress).find(item => item.id === lessonId);
     const updateLesson = (patch: Partial<GuidedAttempt>) => {
       const current = readFormation();
+      const prior = current.lessons[lessonId];
+      const checked = patch.checked || patch.predictionChecked
+        || (patch.build?.checked && !prior?.build?.checked)
+        || (patch.review?.checked && !prior?.review?.checked);
+      const checkTime = checked ? { lastCheckedAt: new Date().toISOString() } : {};
       persist({
         ...current,
         lastLesson: lessonId,
-        lessons: { ...current.lessons, [lessonId]: { ...emptyGuidedAttempt, ...current.lessons[lessonId], ...patch } },
+        lessons: { ...current.lessons, [lessonId]: { ...emptyGuidedAttempt, ...prior, ...patch, ...checkTime } },
       });
     };
     if (search.get('revisao') === '1') return <ReviewLesson key={lessonId} id={lessonId}
@@ -71,6 +87,7 @@ export default function Formation({view}:{view:string}) {
     return (
       <GuidedCourse
         key={lessonId}
+        issue={issue}
         id={lessonId}
         attempt={progress.lessons[lessonId] ?? emptyGuidedAttempt}
         change={updateLesson}

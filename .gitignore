@@ -13,3 +13,7 @@ site/public/lab/kit-local/**/obj/
 
 .lycheecache
 site/catalog-links.txt
+
+site/compiler/bin/
+site/compiler/obj/
+site/public/csharp/

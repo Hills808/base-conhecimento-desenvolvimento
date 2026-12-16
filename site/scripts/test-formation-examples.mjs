@@ -88,19 +88,23 @@ try {
   }
  }
  console.log('Painel de senhas conferido.');
- // Batch independent drills into one build. Nested classes keep the 72 examples isolated.
+ // Batch independent drills into one build. Nested classes keep the examples isolated.
  const { reviewFor, variantCount } = data('guidedReview');
+ const { reinforcementFor, reinforcementVariants } = data('reinforcement');
  const calls = [], definitions = [], expected = [];
- for (const id of guidedIds) {
-  for (let v = 0; v < variantCount; v++) {
-   const { code, input, output } = reviewFor(id, v);
-   const name = 'Review' + id + '_' + v;
+ for (const [prefix, count, getExercise] of [
+  ['Review', variantCount, reviewFor],
+  ['Refresh', reinforcementVariants, reinforcementFor],
+ ]) for (const id of guidedIds) {
+  for (let v = 0; v < count; v++) {
+   const { code, input, output } = getExercise(id, v);
+   const name = prefix + id + '_' + v;
    const body = code.replace(/\nclass /, '\n}\nclass ');
    calls.push('Console.WriteLine("' + name + '");', 'Console.SetIn(new StringReader(' + JSON.stringify(input === undefined ? '' : input + '\n') + '));', name + '.Run();');
    definitions.push('static class ' + name + ' {\npublic static void Run() {\n' + body + (body === code ? '\n}' : '') + '\n}');
    expected.push(name, output);
   }
  }
- verify([...calls, ...definitions].join('\n'), expected.join('\n'), 'Revisões de C#');
- console.log(definitions.length + ' programas de revisão conferidos.');
+ verify([...calls, ...definitions].join('\n'), expected.join('\n'), 'Revisões e reforços de C#');
+ console.log(definitions.length + ' programas de revisão e reforço conferidos.');
 } finally {fs.rmSync(root,{recursive:true,force:true});}

@@ -8,6 +8,9 @@ import { getGuidedTitle, guidedGroups, guidedIds } from './data/guidedCourse';
 import { missions } from './data/formation';
 import { recommendedLesson, type FormationProgress } from './formationProgress';
 import { guidedHref, pathHref, reviewHref } from './GuidedCourse';
+import { readStudio } from './studioProgress';
+import { readAdaptive, recommendations } from './adaptiveStudy';
+import { assignments, readProfessional } from './professionalLab';
 import StudyDesk, { ProjectCases } from './StudyDesk';
 
 const missionHref = (id: string) => pathHref + '&missao=' + id;
@@ -91,6 +94,12 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
   const solo = practiced.filter(id => evidence(progress.lessons[id]?.review).solo).length;
   const later = practiced.filter(id => evidence(progress.lessons[id]?.review).later).length;
   const notes = guidedIds.filter(id => progress.lessons[id]?.note.trim());
+  const studio = readStudio();
+  const adaptive = readAdaptive();
+  const professional = readProfessional();
+  const savedCode = guidedIds.filter(id => studio.lessons[id]);
+  const drills = guidedIds.filter(id => adaptive[id]?.proof);
+  const gaps = recommendations(progress, adaptive);
   const repairs = guidedIds.filter(id => progress.lessons[id]?.repairCode !== undefined);
   return (
     <section className="formation course-overview course-project">
@@ -179,6 +188,31 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
             </li>
           );
         })}</ul>
+      </details>
+      <details className="course-disclosure">
+        <summary>Editor de C# · {savedCode.filter(id => studio.lessons[id].completedAt).length} de {guidedIds.length} desafios resolvidos</summary>
+        <p>Os testes conferem o resultado do programa. Você pode continuar a editar um rascunho depois de resolver o desafio.</p>
+        <ul className="course-links" role="list">{savedCode.map(id => <li key={id}>
+          <a href={base + '?visao=editor&inicio=' + (guidedIds.indexOf(id) + 1)}>{getGuidedTitle(id)}</a>
+          <small> · {studio.lessons[id].completedAt ? 'Desafio resolvido' : 'Rascunho'}</small>
+        </li>)}</ul>
+        <a className="course-text-link" href={base + '?visao=editor'}>Abrir o editor</a>
+      </details>
+      <details className="course-disclosure">
+        <summary>Treinos de reforço · {drills.length} aulas praticadas</summary>
+        {gaps.length > 0 && <p>Vale retomar “{gaps[0].skill}”. {gaps[0].reason}</p>}
+        <ul className="course-links" role="list">{drills.map(id => <li key={id}>
+          <a href={base + '?visao=reforco&inicio=' + (guidedIds.indexOf(id) + 1)}>{reviewFor(id, 0).skill}</a>
+          <small> · {adaptive[id].proof?.helped ? 'Com ajuda' : 'Sem pista'}</small>
+        </li>)}</ul>
+        <a className="course-text-link" href={base + '?visao=reforco'}>Abrir o reforço</a>
+      </details>
+      <details className="course-disclosure">
+        <summary>Relatórios do simulador de trabalho</summary>
+        <ul className="course-links" role="list">{assignments.map(a => <li key={a.id}>
+          <a href={base + '?visao=simulador&demanda=' + a.id}>{a.name}</a>
+          <small> · {professional.records[a.id]?.completedAt ? 'Abrir relatório e baixar Markdown' : professional.records[a.id] ? 'Continuar investigação' : 'Começar investigação'}</small>
+        </li>)}</ul>
       </details>
       <ProjectCases />
       {children}

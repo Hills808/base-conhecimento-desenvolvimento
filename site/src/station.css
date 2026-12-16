@@ -93,7 +93,7 @@
 .study-backup summary::-webkit-details-marker { display:none; }
 .study-credits a { display:inline-flex; align-items:center; gap:.2rem; min-height:44px; color:inherit; }
 .study-credits a:hover, .study-backup summary:hover { color:var(--brand-accent); text-decoration:underline; }
-@media(max-width:49rem) {
+@media(max-width:58rem) {
   .station-bar { min-height:4.25rem; }
   .station-bar .station-logo { font-size:1.18rem; gap:.45rem; }
   .station-logo img { width:31px; height:31px; }

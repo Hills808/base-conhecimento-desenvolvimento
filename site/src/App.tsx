@@ -12,7 +12,7 @@ import { guidedIds, getGuidedTitle } from "./data/guidedCourse";
 import { cases } from "./data/deskCases";
 import useUrlFilter from "./useUrlFilter";
 import RouteBoundary from "./RouteBoundary";
-import StudyBackup from "./StudyBackup.tsx";
+const StudyBackup = lazy(() => import("./StudyBackup.tsx"));
 const Formation = lazy(() => import("./Formation"));
 const AnimatedMascot = lazy(() => import("./AnimatedMascot"));
 import StudyNav from "./StudyNav";
@@ -29,7 +29,7 @@ export default function Home() {
   const isCase = laboratoryView === "plantao";
   const isAutonomy = laboratoryView === "autonomia";
   const isApiCourse = laboratoryView === "apis";
-  const [rawView] = useUrlFilter("visao", "hoje", ["hoje", "formacao", "projeto", "biblioteca", "diagnostico"]);
+  const [rawView] = useUrlFilter("visao", "hoje", ["hoje", "formacao", "projeto", "biblioteca", "diagnostico", "plano", "editor", "reforco", "simulador"]);
   const legacyFilter = ['busca','area','formato','idioma','tempo','certificado','faixa'].some(key=>query.has(key));
   const view = rawView === 'hoje' && !query.has('visao') && legacyFilter ? 'biblioteca' : rawView;
   const moduleId = query.get("modulo");
@@ -99,6 +99,10 @@ export default function Home() {
   const quickItems = useMemo(() => [
     { id:"home", title:"Início · Minha próxima prática", detail:"Página inicial", action: () => openModule(null) },
     { id:"zero", title:"Começar do zero", detail:"Primeira mensagem no painel · C#", action: () => goTo("?visao=formacao&inicio=1") },
+    { id:"plano", title:"Plano de hoje", detail:"Organizar meu tempo e retomar a prática", action: () => goTo("?visao=plano") },
+    { id:"editor", title:"Editor de C#", detail:"Escrever e executar código no navegador", action: () => goTo("?visao=editor") },
+    { id:"reforco", title:"Treino de reforço", detail:"Rever dificuldades com novos exercícios", action: () => goTo("?visao=reforco") },
+    { id:"simulador", title:"Simulador de trabalho", detail:"APIs, filtros, evidências e relatório", action: () => goTo("?visao=simulador") },
     { id:"plantao", title:"Plantão de APIs", detail:"Investigar chamados, reunir evidências e exportar a spike", action: () => openLaboratory("plantao") },
     { id:"formacao", title:"Minha trilha de C#", detail:"Trilha e práticas de programação", action: () => goTo("?visao=formacao") },
     { id:"projeto", title:"Meu projeto", detail:"Mesa de atendimento, explicações e investigações", action: () => goTo("?visao=projeto") },
@@ -137,7 +141,7 @@ export default function Home() {
       </section>
     </div>}
     <footer className="study-footer">
-      <StudyBackup />
+      <Suspense fallback={null}><StudyBackup /></Suspense>
       <div className="study-credits">
         <span>Henrique Alexandre · <a href="https://github.com/Hills808/base-conhecimento-desenvolvimento/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span>
         <a href="https://github.com/Hills808/base-conhecimento-desenvolvimento" target="_blank" rel="noopener noreferrer">GitHub <ExternalLink size={14} aria-hidden="true" /></a>

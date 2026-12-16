@@ -7,20 +7,39 @@ import { labKey, parseLabProgress, readLabProgress } from './labProgress';
 import { practiceKey, parsePractice, readPractice } from './learningPractice';
 import { draftKey, parseDrafts, readDrafts } from './practiceDrafts';
 import { focusKey, parseFocus, readFocus } from './focusSession';
+import { adaptiveKey, parseAdaptive, readAdaptive } from './adaptiveStudy';
+import { mergeProfessional, parseProfessional, professionalKey, readProfessional } from './professionalLab';
+import { parseStudio, readStudio, studioKey } from './studioProgress';
+import { parsePlan, planKey, readPlan } from './planStorage';
 import { isRecord, validDate, writeStored } from './studyStorage';
 
 export type Backup = { format: 'curva-aberta'; version: 1; exportedAt: string; data: Record<string, unknown> };
 const parsers: Record<string, (value: unknown) => unknown> = {
+  [adaptiveKey]: parseAdaptive, [professionalKey]: value => parseProfessional(value, true),
+  [studioKey]: parseStudio, [planKey]: parsePlan,
   [deskKey]: value => parseDesk(value, true), [formationKey]: parseFormation, [autonomyKey]: parseAutonomy,
   [moduleProgressKey]: parseModuleProgress, [labKey]: parseLabProgress,
   [practiceKey]: parsePractice, [draftKey]: parseDrafts, [focusKey]: parseFocus
 };
 export function makeBackup(): Backup {
   return { format: 'curva-aberta', version: 1, exportedAt: new Date().toISOString(), data: {
+    [adaptiveKey]: readAdaptive(), [professionalKey]: readProfessional(), [studioKey]: readStudio(), [planKey]: readPlan(),
     [deskKey]: readDesk(), [formationKey]: readFormation(), [autonomyKey]: readAutonomy(), [moduleProgressKey]: readModuleProgress(), [labKey]: readLabProgress(),
     [practiceKey]: readPractice(), [draftKey]: readDrafts(), [focusKey]: readFocus()
   } };
 }
+
+// Local readers tolerate old or damaged data. During import, ensure that none of
+// the selected plan, exercise proofs or saved programs would be silently lost.
+function sameFields(raw: unknown, parsed: unknown): boolean {
+  if (raw === parsed) return true;
+  if (Array.isArray(raw)) return Array.isArray(parsed) && raw.length === parsed.length &&
+    raw.every((item, i) => sameFields(item, parsed[i]));
+  if (!isRecord(raw) || !isRecord(parsed)) return false;
+  return Object.keys(raw).length === Object.keys(parsed).filter(key => parsed[key] !== undefined).length &&
+    Object.keys(raw).every(key => Object.hasOwn(parsed, key) && sameFields(raw[key], parsed[key]));
+}
+
 export function parseBackup(text: string): Backup {
   if (text.length > 2_000_000) throw new Error('O arquivo supera o limite de 2 MB.');
   const value: unknown = JSON.parse(text);
@@ -32,7 +51,9 @@ export function parseBackup(text: string): Backup {
   for (const [key, raw] of entries) {
     if (raw === null) continue;
     const cleaned = data[key] as Record<string, unknown>;
-    if (key === practiceKey || key === draftKey) {
+    if (key === studioKey || key === adaptiveKey || key === planKey) {
+      if (!sameFields(raw, cleaned)) throw new Error('Há dados inválidos no plano, no editor ou no reforço. Nenhum dado foi alterado.');
+    } else if (key === practiceKey || key === draftKey) {
       if (Object.keys(raw as object).length !== Object.keys(cleaned).length) throw new Error('Há registros inválidos no backup. Nenhum dado foi alterado.');
     } else if (key !== focusKey) {
       for (const [field, values] of Object.entries(raw as object)) {
@@ -45,11 +66,37 @@ export function parseBackup(text: string): Backup {
 }
 export function mergeSection(key: string, current: unknown, incoming: unknown, preferIncoming: boolean): unknown {
   if (key === deskKey) return mergeDesk(current, incoming, preferIncoming);
+  if (key === professionalKey) return mergeProfessional(current, incoming, preferIncoming);
   if (key === focusKey) {
     const value = parseFocus(preferIncoming ? incoming ?? current : current ?? incoming);
     return value ? { ...value, remaining: value.endsAt === null ? value.remaining : Math.max(0, Math.ceil((value.endsAt - Date.now()) / 1000)), endsAt: null } : null;
   }
   const firstValue = preferIncoming ? current : incoming; const secondValue = preferIncoming ? incoming : current;
+  if (key === planKey) {
+    const preferred = parsePlan(secondValue);
+    return preferred.day ? preferred : parsePlan(firstValue);
+  }
+  if (key === studioKey) {
+    const previous = parseStudio(firstValue);
+    const preferred = parseStudio(secondValue);
+    const lessons = { ...previous.lessons, ...preferred.lessons };
+    for (const [id, draft] of Object.entries(previous.lessons)) {
+      if (draft.completedAt && !lessons[id].completedAt) lessons[id] = { ...lessons[id], completedAt: draft.completedAt };
+    }
+    return { ...previous, ...preferred, lessons };
+  }
+  if (key === adaptiveKey) {
+    const previous = parseAdaptive(firstValue);
+    const preferred = parseAdaptive(secondValue);
+    const entries = { ...previous, ...preferred };
+    for (const [id, { solvedAt, proof }] of Object.entries(previous)) {
+      const selected = preferred[id];
+      if (selected && proof && solvedAt && (!selected.solvedAt || Date.parse(solvedAt) > Date.parse(selected.solvedAt))) {
+        entries[id] = { ...selected, solvedAt, proof };
+      }
+    }
+    return entries;
+  }
   const first = isRecord(firstValue) ? firstValue : {}; const second = isRecord(secondValue) ? secondValue : {};
   const merged: Record<string, unknown> = { ...first, ...second };
   if (key === formationKey) {
@@ -87,7 +134,21 @@ export function backupSummary(backup: Backup) {
   const formation = [...Object.values(attempts), ...Object.values(lessons)];
   const desk = parseDesk(backup.data[deskKey]);
   const cases = Object.values(desk.records);
-  return { deliveries: cases.filter(c => c.completedAt).length + formation.filter(a=>a.completedAt).length + module.done.length + lab.done.length + autonomy.filter(verifiedEvidence).length, evidence: Number(Boolean(desk.firstNote?.trim())) + cases.filter(c => c.note.trim()).length + formation.filter(a=>a.note.trim()).length + Object.keys(module.drafts).length + Object.keys(lab.drafts).length + autonomy.filter(r => r.build.trim()).length, attempts: Object.keys(parsePractice(backup.data[practiceKey])).length, drafts: Object.keys(parseDrafts(backup.data[draftKey])).length };
+  const reports = Object.values(parseProfessional(backup.data[professionalKey]).records);
+  const programs = Object.values(parseStudio(backup.data[studioKey]).lessons);
+  const drills = Object.values(parseAdaptive(backup.data[adaptiveKey]));
+  return {
+    deliveries: [...cases, ...formation, ...reports, ...programs].filter(item => item.completedAt).length +
+      module.done.length + lab.done.length + autonomy.filter(verifiedEvidence).length,
+    evidence: Number(Boolean(desk.firstNote?.trim())) + cases.filter(c => c.note.trim()).length +
+      formation.filter(a => a.note.trim()).length + Object.keys(module.drafts).length +
+      Object.keys(lab.drafts).length + autonomy.filter(r => r.build.trim()).length +
+      reports.filter(r => r.conclusion.trim()).length + drills.filter(d => d.proof).length,
+    attempts: Object.keys(parsePractice(backup.data[practiceKey])).length + drills.length,
+    drafts: Object.keys(parseDrafts(backup.data[draftKey])).length + programs.length +
+      reports.filter(r => !r.completedAt).length,
+    plan: parsePlan(backup.data[planKey]).day,
+  };
 }
 export function restoreBackup(backup: Backup, preferIncoming: boolean) {
   const before = makeBackup();

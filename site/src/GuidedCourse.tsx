@@ -220,7 +220,8 @@ function Setup({ step, heading }: { step: GuidedStep; heading: Ref<HTMLHeadingEl
   );
 }
 
-export default function GuidedCourse({ id, attempt, change, record }: {
+export default function GuidedCourse({ id, attempt, change, record, issue }: {
+  issue?: import('./adaptiveStudy').Recommendation;
   id: string;
   attempt: GuidedAttempt;
   change: (patch: Partial<GuidedAttempt>) => void;
@@ -235,15 +236,29 @@ export default function GuidedCourse({ id, attempt, change, record }: {
   const workshop = guidedWorkshops[id];
   const [previewStep, setPreviewStep] = useState<GuidedStep>('exemplo');
   const studying = hasGuidedWork(attempt);
-  const step = studying ? attempt.step : previewStep;
+  const [requested, setRequested] = useState<GuidedStep | undefined>(() => {
+    const part = new URLSearchParams(location.search).get('parte');
+    if (part === 'explicacao' && (attempt.completedAt || canRecordGuidedPractice(id, attempt))) return part;
+    if (part === 'exemplo' || part === 'pratica') return part;
+  });
+  const step = requested ?? (studying ? attempt.step : previewStep);
+  function clearRequest() {
+    if (!requested) return;
+    const url = new URL(location.href);
+    url.searchParams.delete('parte');
+    history.replaceState(history.state, '', url);
+    setRequested(undefined);
+  }
 
   function moveTo(next: GuidedStep) {
+    clearRequest();
     setPreviewStep(next);
     if (studying) change({ step: next });
     requestAnimationFrame(() => heading.current?.focus());
   }
 
   function saveWork(patch: Partial<GuidedAttempt>) {
+    clearRequest();
     change({ step, ...patch });
   }
 
@@ -312,8 +327,11 @@ export default function GuidedCourse({ id, attempt, change, record }: {
           </details>
         </> : <Explain lesson={lesson} heading={heading} />)}
 
+        {issue && ((step === 'pratica' && ['question','prediction'].includes(issue.source)) || (step === 'explicacao' && issue.source === 'build')) &&
+          <p><a className="course-text-link" href={base + '?visao=reforco&inicio=' + position}>Treinar com outro exemplo · {issue.skill}</a></p>}
         {step === 'explicacao' && (
           <>
+            <p><a className="course-text-link" href={base + '?visao=editor&inicio=' + position}>Editar e executar o C# desta aula no navegador</a></p>
             <RepairPractice lessonId={id} repair={workshop.repair} attempt={attempt} change={saveWork} />
             <details className="course-disclosure" open={showNote} onToggle={event => setShowNote(event.currentTarget.open)}>
               <summary>{attempt.note ? 'Minha anotação' : 'Minha anotação (opcional)'}</summary>
@@ -342,6 +360,7 @@ export default function GuidedCourse({ id, attempt, change, record }: {
             : <button onClick={() => moveTo('pratica')}>{lesson ? 'Voltar e conferir a questão e a previsão' : 'Voltar e conferir a previsão'}</button>
         )}
         {step === 'explicacao' && attempt.completedAt && <>
+          <a href={base + '?visao=plano'} className="course-text-link">Plano de hoje</a>
           <a href={reviewHref(id, reviewing)} className={reviewing ? 'course-text-link' : 'formation-primary'}>
             {reviewing ? 'Testar outra versão' : attempt.review ? 'Retomar o teste' : 'Tentar sem pistas'}
           </a>

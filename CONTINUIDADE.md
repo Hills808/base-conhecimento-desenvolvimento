@@ -1,6 +1,6 @@
 # Curva Aberta — registro de continuidade
 
-Atualizado em 15/12/2026 (São Paulo). Cada seção registra o estado verificado na data da respectiva revisão. Consulte a seção mais recente para retomar o trabalho.
+Atualizado em 16/12/2026 (São Paulo). Cada seção registra o estado verificado na data da respectiva revisão. Consulte a seção mais recente para retomar o trabalho.
 
 ## Fonte e estrutura
 
@@ -382,3 +382,11 @@ A [primeira aula](https://hills808.github.io/base-conhecimento-desenvolvimento/?
 - Na primeira aula, o computador da ilustração mostra o aviso. Alterar a mensagem e executar novamente libera o atalho para a prática. Os três passos continuam acessíveis pela navegação da aula. A simulação mantém os dados locais e o formato da cópia de estudo.
 - As duas ilustrações 3D originais ficam em `site/src/images`. O Vite inclui as versões WebP na compilação e na cópia offline.
 - Verificação em Chromium com dados de teste. Conferidos os três passos das 24 aulas em 320, 390, 820 e 1366 px, a navegação pelo teclado, os temas, a retomada da aula 1, a anotação no projeto, a revisão e a reabertura sem rede após ativar o modo offline.
+
+## 16/12/2026 — Plano, editor, reforço e simulador
+
+- Em `?visao=plano`, o roteiro diário oferece C# ou APIs e usa 10, 25 ou 45 minutos como limite estimado. Mantém as etapas até a virada do dia local ou até o aluno pedir uma reorganização. A conclusão usa os registros das atividades.
+- Em `?visao=editor`, o aluno pode alterar e executar programas de console das 24 aulas. O compilador Roslyn roda no navegador com .NET WebAssembly. O editor tem rascunho por aula, código livre e desafios com 29 casos de teste. O arquivo de cerca de 13 MB só é baixado ao executar.
+- Em `?visao=reforco`, 48 variações retomam erros, dúvidas e pedidos de revisão. Um acerto no treino não conclui automaticamente a aula.
+- Em `?visao=simulador`, duas demandas fictícias incluem quatro consultas cada, análise de evidências e relatório em Markdown. A validação confere os exemplos e campos objetivos. O aluno revisa a clareza do texto.
+- As novas seções entram na cópia local do estudo. Os anexos públicos continuam separados. A geração do pacote e as verificações do editor estão em `site/DEPLOY.md`.

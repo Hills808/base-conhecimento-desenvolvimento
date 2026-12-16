@@ -46,6 +46,7 @@
   max-width:38ch; margin:1.45rem 0 1.8rem; font-size:clamp(1.05rem,1.5vw,1.23rem);
   line-height:1.55; letter-spacing:-.01em; text-wrap:pretty;
 }
+.desk-start { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem 1.45rem; }
 .desk-welcome a.begin-study {
   display:inline-flex; align-items:center; justify-content:center; min-height:3.625rem; gap:1.65rem;
   background:var(--brand-accent); color:var(--brand-on-accent); text-decoration:none; border-radius:.95rem;
@@ -100,6 +101,7 @@
   .desk-hero { grid-template-columns:1fr; text-align:center; padding-block:.5rem 2.3rem; }
   .desk-art { grid-row:1; width:min(86%, 21rem, 40svh); margin:0 auto; }
   .desk-welcome { justify-items:center; }
+  .desk-start { width:min(100%,21rem); justify-content:center; }
   .lesson-label { margin-bottom:.65rem; font-size:.89rem; justify-content:center; }
   .station .desk-hero h1 { margin-inline:auto; font-size:clamp(1.85rem,7.8vw,2.45rem); }
   .station .desk-hero .first-program { font-size:clamp(2rem,9.6vw,3rem); }
