@@ -12,7 +12,7 @@ import { suggestedCase, type Desk } from './deskProgress';
 import { apiHref, caseHref, caseNumber } from './deskLinks';
 import useDesk from './useDesk';
 import { recommendations } from './adaptiveStudy';
-import { describe, finished, planForToday, readStudy } from './dailyPlan';
+import { describe, finished, planForToday, readStudy } from './planSteps';
 import { readPlan } from './planStorage';
 import DeskArt from './DeskArt';
 import './desk.css';

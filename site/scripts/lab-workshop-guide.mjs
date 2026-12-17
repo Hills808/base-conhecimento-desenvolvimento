@@ -21,6 +21,6 @@ for(const [i,s] of lab.steps.entries()){
 }
 const output='public/lab/guia-primeira-integracao.md';
 if(process.argv.includes('--check')){
- if(read(output)!==text)throw new Error('Oficinas offline fora de sincronia: node scripts/lab-workshop-guide.mjs');
- if(read('public/lab/guia-laboratorio.md')!==text)throw new Error('Guia principal fora de sincronia.');
+ if(read(output).replace(/\r\n/g,'\n')!==text)throw new Error('Oficinas offline fora de sincronia: node scripts/lab-workshop-guide.mjs');
+ if(read('public/lab/guia-laboratorio.md').replace(/\r\n/g,'\n')!==text)throw new Error('Guia principal fora de sincronia.');
 }else {writeFileSync(new URL('../'+output,import.meta.url),text);writeFileSync(new URL('../public/lab/guia-laboratorio.md',import.meta.url),text);}

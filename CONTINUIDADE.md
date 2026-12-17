@@ -390,3 +390,10 @@ A [primeira aula](https://hills808.github.io/base-conhecimento-desenvolvimento/?
 - Em `?visao=reforco`, 48 variações retomam erros, dúvidas e pedidos de revisão. Um acerto no treino não conclui automaticamente a aula.
 - Em `?visao=simulador`, duas demandas fictícias incluem quatro consultas cada, análise de evidências e relatório em Markdown. A validação confere os exemplos e campos objetivos. O aluno revisa a clareza do texto.
 - As novas seções entram na cópia local do estudo. Os anexos públicos continuam separados. A geração do pacote e as verificações do editor estão em `site/DEPLOY.md`.
+
+## 17/12/2026 — Retomada auditada e correções locais
+
+- Auditoria detalhada em [docs/AUDITORIA-RETOMADA-2026-12-17.md](docs/AUDITORIA-RETOMADA-2026-12-17.md). A `main` publicada verificada é `3ad8c4f`; os quatro workflows associados passaram. Plano, editor, reforço e simulador abriram em produção num navegador isolado; o exemplo C# da primeira aula executou.
+- O clone anterior `curva-formacao` segue em `8e9baa7`, limpo. `curva-anexos` segue intacta; um teste de anexos só existe ali, e os demais arquivos da pasta diferem do Git atual. Não foi inferido histórico interno da sessão antiga.
+- Branch local `auditoria-2026-12-16`, na cópia `curva-auditoria`: elimina a colisão de nomes de `DailyPlan.tsx`/`dailyPlan.ts` no Windows, aceita CRLF na conferência dos guias e atualiza Vite de 8.0.13 para 8.4.4 após aviso crítico de `npm audit` ligado ao servidor de desenvolvimento. `npm audit` agora informa zero avisos.
+- Tipos, 76 testes e build completo com compilador C# e offline passaram após as correções. O diff foi revisto e o head remoto reconfirmado em `3ad8c4f`. Nada nesta branch foi publicado. Próximo checkpoint: propor a integração; após eventual publicação, repetir a conferência no site publicado. Aparelho físico, leitor de tela e uso sem conexão real continuam fora desta rodada.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Check, CheckCheck, ChevronRight, Clock3, RotateCw } from 'lucide-react';
-import { buildPlan, describe, finished, planForToday, readStudy } from './dailyPlan';
+import { buildPlan, describe, finished, planForToday, readStudy } from './planSteps';
 import { budgets, localDay, minutesFor, planEvent, readPlan, savePlan, type Focus } from './planStorage';
 import { recommendations, adaptiveEvent } from './adaptiveStudy';
 import { guidedIds } from './data/guidedCourse';

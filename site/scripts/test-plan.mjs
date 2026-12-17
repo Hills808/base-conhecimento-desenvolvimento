@@ -5,7 +5,7 @@ import { loadTypeScript } from './load-typescript.mjs';
 const src = name => loadTypeScript(path.resolve('src', name + '.ts'));
 const { parseFormation } = src('formationProgress');
 const { parsePlan, localDay, minutesFor, budgets } = src('planStorage');
-const { buildPlan, planForToday, finished, describe } = src('dailyPlan');
+const { buildPlan, planForToday, finished, describe } = src('planSteps');
 const { getGuidedLesson, guidedIds } = src('data/guidedCourse');
 const { guidedWorkshops } = src('data/guidedWorkshops');
 const { requests } = src('data/guidedRequests');
