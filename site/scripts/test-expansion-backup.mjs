@@ -198,3 +198,29 @@ test('a dificuldade acompanha tentativas alteradas e não volta após aprovaçã
   old.data[studioKey].lessons.I01.difficulty.count = -1;
   assert.throws(() => parseBackup(JSON.stringify(old)));
 });
+
+test('restaurar treino preserva as duas edições, aprovação, ajuda e histórico independente', () => {
+  const { practiceStorageKey, readPractices, savePractice, checkedPractice } = src('editorPractice');
+  const { resumeExercise } = src('editorExercises');
+  saveStudio('I01', draft, true);
+  saveStudio('I01', {code:'livre',input:''}, false,'free');
+  saveStudio('I01', {code:'rascunho',input:''}, false,'challenge','compiler','CS1002: ; expected');
+  const entry = resumeExercise('I01',readStudio().lessons.I01.difficulty);
+  savePractice('I01',{...entry,help:1,text:'rascunho de treino'});
+  const backup = parseBackup(JSON.stringify(makeBackup()));
+  disk.clear();
+  assert.ok(restoreBackup(backup,false));
+  assert.equal(readPractices().I01.text,'rascunho de treino');
+  assert.equal(readPractices().I01.help,1);
+  assert.equal(readStudio().lessons.I01.code,'rascunho');
+  assert.equal(readStudio().lessons.I01.approved.code,draft.code);
+  assert.equal(readStudio().lessons.I01.freeDraft.code,'livre');
+  const solved = checkedPractice(readPractices().I01,true);
+  assert.equal(solved.solo,false);
+  const fake = {...solved,solo:true,proof:{...solved.proof,solo:true}};
+  assert.throws(()=>copy({[practiceStorageKey]:{I01:fake}}));
+  assert.throws(()=>copy({[practiceStorageKey]:{I01:{...entry,text:'x'.repeat(1501)}}}));
+  delete backup.data[practiceStorageKey];
+  assert.ok(restoreBackup(backup,true));
+  assert.equal(readPractices().I01.text,'rascunho de treino');
+});

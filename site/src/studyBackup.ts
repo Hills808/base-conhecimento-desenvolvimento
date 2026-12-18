@@ -10,11 +10,13 @@ import { focusKey, parseFocus, readFocus } from './focusSession';
 import { adaptiveKey, parseAdaptive, readAdaptive } from './adaptiveStudy';
 import { mergeProfessional, parseProfessional, professionalKey, readProfessional } from './professionalLab';
 import { parseStudio, readStudio, studioKey } from './studioProgress';
+import { practiceStorageKey, parsePractices, readPractices, mergePractices } from './editorPractice';
 import { parsePlan, planKey, readPlan } from './planStorage';
 import { isRecord, validDate, writeStored } from './studyStorage';
 
 export type Backup = { format: 'curva-aberta'; version: 1; exportedAt: string; data: Record<string, unknown> };
 const parsers: Record<string, (value: unknown) => unknown> = {
+  [practiceStorageKey]: parsePractices,
   [adaptiveKey]: parseAdaptive, [professionalKey]: value => parseProfessional(value, true),
   [studioKey]: parseStudio, [planKey]: parsePlan,
   [deskKey]: value => parseDesk(value, true), [formationKey]: parseFormation, [autonomyKey]: parseAutonomy,
@@ -23,6 +25,7 @@ const parsers: Record<string, (value: unknown) => unknown> = {
 };
 export function makeBackup(): Backup {
   return { format: 'curva-aberta', version: 1, exportedAt: new Date().toISOString(), data: {
+    [practiceStorageKey]: readPractices(),
     [adaptiveKey]: readAdaptive(), [professionalKey]: readProfessional(), [studioKey]: readStudio(), [planKey]: readPlan(),
     [deskKey]: readDesk(), [formationKey]: readFormation(), [autonomyKey]: readAutonomy(), [moduleProgressKey]: readModuleProgress(), [labKey]: readLabProgress(),
     [practiceKey]: readPractice(), [draftKey]: readDrafts(), [focusKey]: readFocus()
@@ -51,7 +54,7 @@ export function parseBackup(text: string): Backup {
   for (const [key, raw] of entries) {
     if (raw === null) continue;
     const cleaned = data[key] as Record<string, unknown>;
-    if (key === studioKey || key === adaptiveKey || key === planKey) {
+    if (key === studioKey || key === adaptiveKey || key === planKey || key === practiceStorageKey) {
       if (!sameFields(raw, cleaned)) throw new Error('Há dados inválidos no plano, no editor ou no reforço. Nenhum dado foi alterado.');
     } else if (key === practiceKey || key === draftKey) {
       if (Object.keys(raw as object).length !== Object.keys(cleaned).length) throw new Error('Há registros inválidos no backup. Nenhum dado foi alterado.');
@@ -72,6 +75,7 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
     return value ? { ...value, remaining: value.endsAt === null ? value.remaining : Math.max(0, Math.ceil((value.endsAt - Date.now()) / 1000)), endsAt: null } : null;
   }
   const firstValue = preferIncoming ? current : incoming; const secondValue = preferIncoming ? incoming : current;
+  if (key === practiceStorageKey) return mergePractices(firstValue, secondValue);
   if (key === planKey) {
     const preferred = parsePlan(secondValue);
     return preferred.day ? preferred : parsePlan(firstValue);
@@ -150,6 +154,7 @@ export function backupSummary(backup: Backup) {
   const reports = Object.values(parseProfessional(backup.data[professionalKey]).records);
   const programs = Object.values(parseStudio(backup.data[studioKey]).lessons);
   const drills = Object.values(parseAdaptive(backup.data[adaptiveKey]));
+  const repairs = Object.values(parsePractices(backup.data[practiceStorageKey]));
   return {
     deliveries: [...cases, ...formation, ...reports, ...programs].filter(item => item.completedAt).length +
       module.done.length + lab.done.length + autonomy.filter(verifiedEvidence).length,
@@ -157,7 +162,7 @@ export function backupSummary(backup: Backup) {
       formation.filter(a => a.note.trim()).length + Object.keys(module.drafts).length +
       Object.keys(lab.drafts).length + autonomy.filter(r => r.build.trim()).length +
       reports.filter(r => r.conclusion.trim()).length + drills.filter(d => d.proof).length,
-    attempts: Object.keys(parsePractice(backup.data[practiceKey])).length + drills.length,
+    attempts: Object.keys(parsePractice(backup.data[practiceKey])).length + drills.length + repairs.length,
     drafts: Object.keys(parseDrafts(backup.data[draftKey])).length + programs.length +
       reports.filter(r => !r.completedAt).length,
     plan: parsePlan(backup.data[planKey]).day,

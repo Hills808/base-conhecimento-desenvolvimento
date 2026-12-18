@@ -430,3 +430,15 @@ Na branch fase-2-autonomia passaram tipos, 85 testes com .NET, seis do serviço,
 ## 18/12/2026 — publicação e revisão da fase 2
 
 Produção em 504670c. Pages 50365709303 e interface 50365709117 aprovados. Conteúdo 50365709379 passou na segunda execução. O Chrome oficial aprovou as 24 soluções em 37 casos, as práticas, o painel, as demandas, as missões, o backup e o editor offline. NHK ainda apresentou erro HTTP/2 no Chrome deste ambiente. A revisão encontrou uma lacuna ao retomar reforço já resolvido após novos erros. Histórico preservado no cenário testado. Próxima proposta é dirigir o treino ao tipo de erro e voltar ao rascunho. Ver [evidências e critérios de aceite](docs/FASE-2-PRODUCAO-2026-12-18.md). Esta proposta ainda não foi implementada.
+
+## 18/12/2026 — fase 2.1 local, retomada pelo editor
+
+Na branch fase-2-1-retomada, os acessos pelo editor e pela dificuldade em Meu projeto usam origem=editor. A formação e a revisão mantêm os destinos anteriores. A retomada guarda uma tentativa de treino por aula, separada do rascunho do desafio e do código livre. O acerto registra se houve pista, libera outro exemplo opcional e oferece voltar ao mesmo programa. Só a aprovação no editor encerra a dificuldade.
+
+Há dois exemplos para cada diagnóstico CS1002, CS1026, CS0103, CS1010 e CS0029. Outros diagnósticos recebem um exercício básico de compilação. Em caso de saída divergente, cinco aulas praticam condições com várias entradas e 19 pedem interpretação. A explicação em palavras continua sendo uma reflexão do aluno. O registro de acerto sem pista significa que a pista do treino não foi aberta.
+
+O QA identificou datas com fuso, provas incompatíveis com ajuda e contagens divergentes. O treino normaliza a data, verifica a coerência da ajuda e combina contadores independentes sem contar duas vezes a mesma cópia. Em conflitos de texto do treino, fica a edição mais recente. O backup de recuperação continua disponível.
+
+Validação local do pacote cce42ddd0486b0f0. Tipos e build passaram, 96 testes do site com .NET, 12 cenários de compilação e correção incluindo fallback, seis testes do serviço e 20 consultas HTTP. No Chrome a 375 px, duas variantes em cada uma das 24 aulas foram testadas a partir de uma cópia sintética com dificuldades. No percurso real da aula 1, um treino anterior concluído não bloqueou a nova correção. Recarga, importação em perfil vazio, versão aprovada, código livre, ajuda, segundo exemplo sem pista, rascunho e volta à revisão conferidos. Os cinco diagnósticos foram praticados sem rede após preparar o navegador. Missões, demandas e aula 24 também passaram.
+
+Produção permanece na fase 2, 504670c. Próximo checkpoint é publicar a fase 2.1 quando autorizada e conferir o percurso no endereço oficial. Avaliação com iniciantes, celular físico e leitor de tela permanecem pendentes.

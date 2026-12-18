@@ -9,6 +9,7 @@ import { missions } from './data/formation';
 import { recommendedLesson, type FormationProgress } from './formationProgress';
 import { guidedHref, pathHref, reviewHref } from './GuidedCourse';
 import { readStudio } from './studioProgress';
+import { readPractices } from './editorPractice';
 import { readAdaptive, recommendations } from './adaptiveStudy';
 import { assignments, readProfessional } from './professionalLab';
 import StudyDesk, { ProjectCases } from './StudyDesk';
@@ -95,6 +96,7 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
   const later = practiced.filter(id => evidence(progress.lessons[id]?.review).later).length;
   const notes = guidedIds.filter(id => progress.lessons[id]?.note.trim());
   const studio = readStudio();
+  const exercises = readPractices();
   const adaptive = readAdaptive();
   const professional = readProfessional();
   const savedCode = guidedIds.filter(id => studio.lessons[id]);
@@ -104,7 +106,10 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
   const pending = savedCode.filter(id => studio.lessons[id].difficulty)
     .sort((a,b) => studio.lessons[b].difficulty!.count - studio.lessons[a].difficulty!.count);
   const nextSkill = pending[0] ?? gaps[0]?.id;
-  const retry = nextSkill && Date.parse(adaptive[nextSkill]?.solvedAt ?? '') > Date.parse(studio.lessons[nextSkill]?.difficulty?.at ?? '');
+  const trained = (id: string) => exercises[id]?.solvedAt && Date.parse(exercises[id].signal) === Date.parse(studio.lessons[id]?.difficulty?.at ?? '');
+  const retry = nextSkill && trained(nextSkill);
+  const trainLink = (id: string) => base + '?visao=reforco&inicio=' + (guidedIds.indexOf(id)+1) + (studio.lessons[id]?.difficulty ? '&origem=editor' : '');
+  const skillName = (id: string) => studio.lessons[id]?.difficulty?.kind === 'compiler' ? 'Corrigir uma falha de compilação' : reviewFor(id,0).skill;
   return (
     <section className="formation course-overview course-project">
       <header className="course-intro">
@@ -114,7 +119,7 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
       <section className="course-project-notes">
         <h2>Competências e autonomia</h2>
         <p>{savedCode.filter(id => studio.lessons[id].approved).length} desafios com código aprovado · {solo} revisões sem pista · {later} acertos repetidos em outro dia.</p>
-        {nextSkill ? <a className="course-text-link" href={base + '?visao=' + (retry ? 'editor' : 'reforco') + '&inicio=' + (guidedIds.indexOf(nextSkill)+1)}>{retry ? 'Aplicar no editor' : 'Treinar agora'} · {reviewFor(nextSkill,0).skill}</a>
+        {nextSkill ? <a className="course-text-link" href={retry ? base + '?visao=editor&inicio=' + (guidedIds.indexOf(nextSkill)+1) : trainLink(nextSkill)}>{retry ? 'Aplicar no editor' : 'Treinar agora'} · {skillName(nextSkill)}</a>
           : <p>Ao conferir seus programas, você verá aqui o que vale praticar novamente.</p>}
         <details className="course-disclosure"><summary>Ver as 24 competências e o próximo exercício</summary>
           <p>Falhas seguidas do mesmo tipo contam quando você altera o programa ou a entrada. Um acerto no editor encerra a sequência. A revisão sem pista é medida separadamente.</p>
@@ -125,7 +130,8 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
             return <li key={id}><div>
               <a href={base + '?visao=editor&inicio=' + (i+1)}>{i+1}. {reviewFor(id,0).skill}</a>
               <small>{lesson?.approved ? 'Código aprovado' : lesson?.completedAt ? 'Conclusão antiga' : lesson && !lesson.challengeUntouched ? 'Em prática' : 'Sem execução registrada'} · {progress.lessons[id]?.review?.proofs.length ? review.label : 'Sem revisão confirmada'}</small>
-              {issue && <p>{issue.count} {issue.kind === 'compiler' ? (issue.count === 1 ? 'falha de compilação' : 'falhas de compilação') : (issue.count === 1 ? 'divergência de saída' : 'divergências de saída')} · <a href={base + '?visao=reforco&inicio=' + (i+1)}>Praticar com outra entrada</a></p>}
+              {exercises[id]?.proof && <small>Último treino do editor · {exercises[id].proof!.solo ? 'Acerto sem pista' : 'Acerto com pista'}</small>}
+              {issue && <p>{issue.count} {issue.kind === 'compiler' ? (issue.count === 1 ? 'falha de compilação' : 'falhas de compilação') : (issue.count === 1 ? 'divergência de saída' : 'divergências de saída')} · <a href={trainLink(id)}>{trained(id) ? 'Rever treino' : 'Praticar em outro exemplo'}</a></p>}
             </div></li>;
           })}</ul>
         </details>

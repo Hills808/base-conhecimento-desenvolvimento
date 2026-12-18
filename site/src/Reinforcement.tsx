@@ -10,6 +10,7 @@ import { reinforcementFor } from './data/reinforcement';
 import { recommendedLesson, type FormationProgress } from './formationProgress';
 import { solved } from './lessonReview';
 import StudyCode from './StudyCode';
+import EditorTraining from './EditorTraining';
 import './formation.css';
 import './guided-course.css';
 import './reinforcement.css';
@@ -142,5 +143,7 @@ export default function Reinforcement({ progress, lessonId }: Props) {
     const id = lessonId && guidedIds.includes(lessonId) ? lessonId : items[0]?.id ?? recommendedLesson(progress) ?? guidedIds[0];
     return { id, issue: items.find(item => item.id === id) };
   });
+  if (lessonId && new URLSearchParams(window.location.search).get('origem') === 'editor')
+    return <EditorTraining key={lessonId} id={lessonId}/>;
   return <Practice key={target.id} progress={progress} {...target} />;
 }
