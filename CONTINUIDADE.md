@@ -1,6 +1,6 @@
 # Curva Aberta — registro de continuidade
 
-Atualizado em 16/12/2026 (São Paulo). Cada seção registra o estado verificado na data da respectiva revisão. Consulte a seção mais recente para retomar o trabalho.
+Atualizado em 18/12/2026 (São Paulo). Cada seção registra o estado verificado na data da respectiva revisão. Consulte a seção mais recente para retomar o trabalho.
 
 ## Fonte e estrutura
 
@@ -413,4 +413,4 @@ A revisão de Astra reproduziu uma perda na combinação de cópias. Editar apen
 
 QA identificou lacunas nas duas missões. Os testes agora conferem cada alternativa, a manutenção de entregas antigas, a exigência de comparação em rascunhos antigos e a conclusão da primeira missão antes de avançar no plano.
 
-Passaram 82 testes do site com .NET habilitado, verificação de tipos e notas, seis testes do serviço e 20 consultas HTTP locais. Pacote offline 0e429bdb57e98d78 com 161 arquivos. A execução offline no navegador foi testada na compilação anterior. A última compilação foi usada no teste de importação no Chrome. A segunda missão segue sem percurso completo no navegador. Próximo passo sugerido é repetir as duas missões desde o início e o teste offline no pacote final antes de integrar e publicar com autorização.
+Passaram 82 testes do site com .NET habilitado, verificação de tipos e notas, seis testes do serviço e 20 consultas HTTP locais. Pacote offline 0e429bdb57e98d78 com 161 arquivos. No pacote final, Chrome com largura de 375 px e perfil descartável, as duas missões passaram do contrato às quatro consultas, análise e relatório. A comparação incorreta manteve o formulário aberto e a correta permitiu concluir. As duas entregas sobreviveram à recarga. Após preparar o modo offline e executar C# conectado, a aula 24 passou nos quatro casos novamente após desligar a rede do navegador e recarregar. Próximo passo é revisar a integração, publicar quando autorizado e repetir as verificações no endereço público. Permanecem pendentes alunos iniciantes, leitor de tela e celular físico.
