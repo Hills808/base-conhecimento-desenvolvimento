@@ -406,3 +406,11 @@ A [primeira aula](https://hills808.github.io/base-conhecimento-desenvolvimento/?
 - Conferência local: tipos, 79 testes do site, seis do serviço e build. No Chromium, a aula 24 rejeitou saída fixa, aprovou os quatro cenários, preservou os dois rascunhos e recuperou a solução aprovada com desfazer. Exportação, importação em perfil vazio e execução offline após preparação também passaram. O plano não concluiu com a previsão errada e uma anotação isolada. A entrega da missão Fila de acesso exigiu a comparação adicional.
 - A revisão independente de QA encontrou dois casos adicionais. A comparação de saída vazia agora rejeita inclusive uma quebra de linha indevida, e o plano conserva a conclusão de registros legados da primeira consulta. Novos registros distinguem explicitamente a previsão ainda pendente da conferida. Os testes de regressão cobrem os dois casos.
 - Próximo checkpoint: revisar e integrar as mudanças locais, publicar quando autorizado e repetir o fluxo no endereço público. Avaliação com alunos, aparelho físico e leitor de tela permanecem pendentes.
+
+## 18/12/2026 — fechamento local da fase 1
+
+A revisão de Astra reproduziu uma perda na combinação de cópias. Editar apenas em Código livre criava um desafio inicial automático que podia prevalecer sobre o código antigo importado. O registro agora distingue esse estado de uma edição intencional, inclusive apagar todo o texto. O Chrome em 375 px confirmou pela interface que a importação padrão e a recarga preservam o desafio legado e o programa livre.
+
+QA identificou lacunas nas duas missões. Os testes agora conferem cada alternativa, a manutenção de entregas antigas, a exigência de comparação em rascunhos antigos e a conclusão da primeira missão antes de avançar no plano.
+
+Passaram 82 testes do site com .NET habilitado, verificação de tipos e notas, seis testes do serviço e 20 consultas HTTP locais. Pacote offline 0e429bdb57e98d78 com 161 arquivos. A execução offline no navegador foi testada na compilação anterior. A última compilação foi usada no teste de importação no Chrome. A segunda missão segue sem percurso completo no navegador. Próximo passo sugerido é repetir as duas missões desde o início e o teste offline no pacote final antes de integrar e publicar com autorização.

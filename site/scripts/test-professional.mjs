@@ -110,6 +110,18 @@ test('somente opções da bancada entram no histórico, sem misturar os cenário
   assert.equal(availableStep(access, latest), 2);
 });
 
+test('as duas missões exigem a comparação correta e preservam entregas antigas', () => {
+  for (const [a, correct] of [[access, 1], [alerts, 2]]) {
+    const { evidenceChoice, ...legacy } = complete(a);
+    assert.equal(evidenceChoice, correct);
+    assert.equal(canComplete(a, legacy), true);
+    const { completedAt, ...draft } = legacy;
+    assert.equal(canComplete(a, draft), false);
+    for (const choice of [null, 0, 1, 2])
+      assert.equal(canComplete(a, { ...draft, evidenceChoice: choice }), choice === correct);
+  }
+});
+
 test('a conclusão cita o chamado exato e separa o próximo teste da observação', () => {
   const a = complete(access);
   assert.equal(canComplete(access, { ...a, evidenceChoice: null }), false);

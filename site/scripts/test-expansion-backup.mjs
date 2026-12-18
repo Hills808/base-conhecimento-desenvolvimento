@@ -36,6 +36,22 @@ const solved = (variant, at) => checkReinforcement('I01', {
 
 beforeEach(() => disk.clear());
 
+test('editar só no modo livre preserva o desafio legado, qualquer que seja a preferência', () => {
+  assert.ok(saveStudio('I01', draft, false, 'free'));
+  const freeOnly = parseBackup(JSON.stringify(makeBackup())).data[studioKey];
+  const legacy = { lessons: { I01: { code: 'meu programa', input: 'minha entrada' } } };
+  for (const prefer of [true, false]) {
+    const merged = mergeSection(studioKey, freeOnly, legacy, prefer);
+    assert.deepEqual(merged.lessons.I01, { ...legacy.lessons.I01, freeDraft: draft });
+  }
+  assert.ok(restoreBackup(copy({ [studioKey]: legacy }), false));
+  assert.equal(readStudio().lessons.I01.code, 'meu programa');
+  disk.clear();
+  assert.ok(saveStudio('I01', draft, false, 'free'));
+  assert.ok(saveStudio('I01', { code: '', input: '' }));
+  assert.equal(mergeSection(studioKey, readStudio(), legacy, false).lessons.I01.code, '');
+});
+
 test('o plano é mantido inteiro e uma cópia sem plano não apaga o plano escolhido', () => {
   const alternative = { ...daily, day: '2026-12-15', items: [{ kind: 'lesson', id: 'I02' }] };
   const backup = copy({ [planKey]: daily });

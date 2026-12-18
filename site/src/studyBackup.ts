@@ -85,7 +85,9 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
       if (!selected) continue;
       const approved = !selected.approved ? old.approved : !old.approved ? selected.approved
         : Date.parse(old.approved.completedAt) > Date.parse(selected.approved.completedAt) ? old.approved : selected.approved;
-      lessons[id] = { ...selected,
+      // A free-only session has no challenge edit to compete with an imported draft.
+      const challenge = selected.challengeUntouched && !old.challengeUntouched ? old : selected;
+      lessons[id] = { ...challenge,
         ...(selected.freeDraft ?? old.freeDraft ? { freeDraft: selected.freeDraft ?? old.freeDraft } : {}),
         ...(selected.completedAt ?? old.completedAt ? { completedAt: selected.completedAt ?? old.completedAt } : {}),
         ...(approved ? { approved } : {}) };

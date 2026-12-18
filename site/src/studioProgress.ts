@@ -7,7 +7,7 @@ export const studioEvent = 'curva-aberta-studio-change';
 export const codeLimit = 8000;
 export const inputLimit = 2000;
 export type StudioDraft = { code: string; input: string; completedAt?: string };
-export type StudioLesson = StudioDraft & { freeDraft?: StudioDraft; approved?: StudioDraft & { completedAt: string } };
+export type StudioLesson = StudioDraft & { challengeUntouched?: true; freeDraft?: StudioDraft; approved?: StudioDraft & { completedAt: string } };
 export type StudioProgress = { lastLesson?: string; lessons: Record<string, StudioLesson> };
 
 function parseDraft(item: unknown): StudioDraft | undefined {
@@ -24,6 +24,7 @@ export function parseStudio(raw: unknown): StudioProgress {
     const approved = parseDraft(item.approved);
     return { ...draft, ...(validDate(item.completedAt) ? { completedAt: item.completedAt } : {}),
       ...(freeDraft ? { freeDraft } : {}),
+      ...(item.challengeUntouched === true && freeDraft && !approved && !item.completedAt ? { challengeUntouched: true as const } : {}),
       ...(approved && isRecord(item.approved) && validDate(item.approved.completedAt)
         ? { approved: { ...approved, completedAt: item.approved.completedAt } } : {}) };
   });
@@ -40,12 +41,13 @@ export function saveStudio(id: string, draft: StudioDraft, passed = false, mode:
   const clean = { code: draft.code, input: draft.input };
   if (mode === 'free') {
     const lesson = getGuidedLesson(id);
-    lessons[id] = { ...(previous ?? { code: studioChallenges[id]?.starterCode ?? (lesson ?? setupLesson).code, input: lesson?.input ?? '' }), freeDraft: clean };
+    lessons[id] = { ...(previous ?? { code: studioChallenges[id]?.starterCode ?? (lesson ?? setupLesson).code, input: lesson?.input ?? '', challengeUntouched: true }), freeDraft: clean };
   } else {
     const at = passed ? new Date().toISOString() : undefined;
     lessons[id] = { ...previous, ...clean,
       ...(previous?.completedAt || at ? { completedAt: previous?.completedAt ?? at } : {}),
       ...(at ? { approved: { ...clean, completedAt: at } } : {}) };
+    delete lessons[id].challengeUntouched;
   }
   return writeStored(studioKey, { lessons, lastLesson: id }, studioEvent);
 }

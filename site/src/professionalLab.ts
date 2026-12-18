@@ -183,7 +183,8 @@ export function analysisHint(a: Assignment, attempt: ProfessionalAttempt) {
 }
 
 export function reportHint(a: Assignment, attempt: ProfessionalAttempt) {
-  if (attempt.evidenceChoice !== undefined && attempt.evidenceChoice !== reportEvidence(a).correct)
+  const legacyDelivery = attempt.evidenceChoice === undefined && validDate(attempt.completedAt);
+  if (!legacyDelivery && attempt.evidenceChoice !== reportEvidence(a).correct)
     return 'Compare as duas respostas e confira o que elas demonstram.';
   const explanation = attempt.conclusion.trim();
   if (!explanation) return 'Conte o que a equipe pode fazer com a API.';
