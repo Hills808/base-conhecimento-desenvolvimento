@@ -142,3 +142,23 @@ test('todos os programas, com entradas e acentos no limite, cabem no arquivo par
   assert.ok(Buffer.byteLength(file) < 2_000_000);
   assert.deepEqual(parseBackup(file).data[studioKey], readStudio());
 });
+
+test('merge do editor combina modos e mantém o snapshot mais recente separado do rascunho', () => {
+  const old = { ...draft, completedAt: earlier };
+  const recent = { code: 'aprovado novo', input: 'novo', completedAt: later };
+  const local = { lessons: { I01: { ...draft, approved: recent } } };
+  const external = { lessons: { I01: { code: 'rascunho externo', input: '', freeDraft: draft, approved: old } } };
+  for (const preference of [true, false]) {
+    const merged = mergeSection(studioKey, local, external, preference);
+    assert.equal(merged.lessons.I01.code, preference ? 'rascunho externo' : draft.code);
+    assert.deepEqual(merged.lessons.I01.freeDraft, draft);
+    assert.deepEqual(merged.lessons.I01.approved, recent);
+    const backup = copy({ [studioKey]: merged });
+    assert.deepEqual(backup.data[studioKey], merged);
+    assert.ok(restoreBackup(backup, preference));
+    assert.deepEqual(readStudio().lessons.I01.approved, recent);
+    assert.ok(parseBackup(disk.get(recoveryKey)));
+  }
+  const invalid = { lessons: { I01: { ...draft, approved: { ...old, input: 'x'.repeat(inputLimit + 1) } } } };
+  assert.throws(() => copy({ [studioKey]: invalid }));
+});

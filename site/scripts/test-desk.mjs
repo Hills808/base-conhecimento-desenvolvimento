@@ -97,6 +97,7 @@ test('a primeira anotação antiga em texto puro entra na cópia e volta junto c
   assert.equal(mergeDesk(desk, { records: {}, firstNote: 'Importada' }, false).firstNote, desk.firstNote);
   assert.equal(mergeDesk(desk, { records: {}, firstNote: 'Importada' }, true).firstNote, 'Importada');
   assert.deepEqual(mergeDesk(desk, { records: {}, firstNote: '' }, true), desk);
+  assert.equal(mergeDesk(desk, { records: {}, firstNote: 'Nova tentativa', firstPredictionChecked: false }, true).firstPredictionChecked, undefined);
   delete backup.data[deskKey];
   assert(restoreBackup(parseBackup(JSON.stringify(backup)), true));
   assert.deepEqual(readDesk(), desk);

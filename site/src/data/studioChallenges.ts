@@ -1,9 +1,9 @@
 import { outputLines, sameOutput } from '../sameOutput';
 
 type Test = { input: string; output: string };
-type Challenge = { task: string; hint: string; check: string; tests: Test[] };
-function challenge(task: string, hint: string, check: string, output: string | Test[]): Challenge {
-  return { task, hint, check, tests: typeof output === 'string' ? [{ input: '', output }] : output };
+type Challenge = { task: string; hint: string; check: string; tests: Test[]; starterCode?: string };
+function challenge(task: string, hint: string, check: string, output: string | Test[], starterCode?: string): Challenge {
+  return { task, hint, check, tests: typeof output === 'string' ? [{ input: '', output }] : output, starterCode };
 }
 
 export const studioChallenges: Record<string, Challenge> = {
@@ -72,25 +72,79 @@ export const studioChallenges: Record<string, Challenge> = {
   M01: challenge('Depois da senha 15, anuncie a senha 18 usando a mesma função.',
     'Faça outra chamada de Anunciar depois das duas primeiras. Mantenha o corpo da função.',
     'Como a mesma função consegue imprimir três senhas diferentes?', 'Senha 12\nSenha 15\nSenha 18'),
-  M02: challenge('A caminhada agora leva 8 minutos. Atualize a função que calcula o total.',
+  M02: challenge('A caminhada agora leva 8 minutos. A entrada contém o tempo de espera em minutos. Atualize a função e mostre o total para cada entrada.',
     'Mude a parcela que a função soma à espera antes de devolver o resultado.',
-    'Qual é a diferença entre devolver o total e mostrar o total?', '18'),
-  M03: challenge('Considere atrasos a partir de 29 minutos. Confira as duas chamadas da função.',
-    'Altere apenas o limite da comparação dentro da função. As duas chamadas usam a mesma regra.',
-    'Como uma mudança em um só lugar afetou os dois testes?', 'Revisar\nTrue'),
+    'Qual é a diferença entre devolver o total e mostrar o total?', [
+      { input: '10', output: '18' }, { input: '0', output: '8' }, { input: '27', output: '35' },
+    ], `int espera = int.Parse(Console.ReadLine()!);
+int total = ComCaminho(espera);
+Console.WriteLine(total);
+
+int ComCaminho(int espera)
+{
+    return espera + 5;
+}`),
+  M03: challenge('Considere atrasos a partir de 29 minutos. A entrada contém um tempo de espera. Mostre True ou False conforme a regra da função.',
+    'Altere apenas o limite da comparação dentro da função. Preveja o resultado para 28, 29 e 30 antes de executar.',
+    'Por que testar o número exato do limite ajuda a descobrir erros na comparação?', [
+      { input: '29', output: 'True' }, { input: '28', output: 'False' },
+      { input: '30', output: 'True' }, { input: '0', output: 'False' },
+    ], `int espera = int.Parse(Console.ReadLine()!);
+Console.WriteLine(Atrasou(espera));
+
+bool Atrasou(int minutos)
+{
+    return minutos >= 30;
+}`),
   M04: challenge('Mostre o número do primeiro chamado e a situação do segundo.',
     'Use primeiro antes de .Id e segundo antes de .Aberto nas linhas que mostram os valores.',
     'Por que os dois chamados podem ter estados diferentes mesmo com a mesma classe?', '101\nFalse'),
-  M05: challenge('Reabra o chamado 102. Mantenha o filtro de chamados abertos com espera de pelo menos 30 minutos.',
-    'Localize a ficha do segundo chamado. Mude o valor de Aberto e mantenha a função Incluir.',
-    'Que mudança na espera faria o segundo chamado sair do resultado de novo?', '101\n102'),
+  M05: challenge('Corrija o relatório para mostrar somente os IDs de chamados abertos com espera de pelo menos 30 minutos, na ordem recebida, um por linha. Cada linha da entrada tem ID, estado (true ou false) e minutos, separados por espaços. A leitura das fichas já está preparada. Se ninguém atender à regra, a saída fica vazia.',
+    'Revise a função Incluir. O && exige as duas condições. Confira uma ficha aberta de 29 minutos, outra de 30 e uma fechada de 31.',
+    'Por que um chamado fechado de 31 minutos e uma fila vazia não devem gerar nenhuma linha?', [
+      { input: '207 false 31\n102 true 30\n509 true 29\n304 true 31', output: '102\n304' },
+      { input: '83 true 45\n12 true 30\n47 true 60', output: '83\n12\n47' },
+      { input: '91 false 30\n44 true 0\n16 false 29', output: '' },
+      { input: '', output: '' },
+    ], `// Cada linha cria uma ficha: ID, estado e minutos.
+List<Chamado> fila = new List<Chamado>();
+while (Console.ReadLine() is string linha)
+{
+    string[] dados = linha.Split(' ');
+    fila.Add(new Chamado
+    {
+        Id = int.Parse(dados[0]),
+        Aberto = bool.Parse(dados[1]),
+        Minutos = int.Parse(dados[2])
+    });
+}
+
+foreach (Chamado item in fila)
+{
+    if (Incluir(item))
+    {
+        Console.WriteLine(item.Id);
+    }
+}
+bool Incluir(Chamado pedido)
+{
+    return pedido.Aberto && pedido.Minutos > 30;
+}
+class Chamado
+{
+    public int Id { get; set; }
+    public bool Aberto { get; set; }
+    public int Minutos { get; set; }
+}`),
 };
 
 export const challengeCases = (id: string) => studioChallenges[id].tests;
 export function firstMismatch(tests: Test[], results: { output: string; error?: string }[]) {
-  return tests.findIndex((test, i) => !results[i] || results[i].error || !sameOutput(results[i].output, test.output));
+  return tests.findIndex((test, i) => !results[i] || results[i].error ||
+    (test.output === '' ? results[i].output !== '' : !sameOutput(results[i].output, test.output)));
 }
 export function explainDifference(actual: string, expected: string) {
+  if (!expected.trim()) return 'Nenhuma linha era esperada. Confira a condição que permite escrever na tela.';
   if (!actual.trim()) return 'O programa não mostrou texto. Confira se a execução chega a Console.WriteLine.';
   const a = outputLines(actual), b = outputLines(expected);
   const index = b.findIndex((line, i) => line !== a[i]);

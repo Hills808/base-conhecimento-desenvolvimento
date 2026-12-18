@@ -8,7 +8,7 @@ const { resultFor, operation, version } = source('deskProgress');
 const { failedStorageKeys } = source('studyStorage');
 const {
   professionalKey, professionalEvent, assignments, beginAttempt, requestPath,
-  rememberTrial, availableStep, analysisHint, reportHint, canComplete, professionalReport,
+  rememberTrial, availableStep, analysisHint, reportHint, reportEvidence, canComplete, professionalReport,
   parseProfessional, readProfessional, saveProfessional, mergeProfessional,
 } = source('professionalLab');
 const [access, alerts] = assignments;
@@ -24,7 +24,7 @@ function complete(a) {
   const next = a === access ? 'Testar a ausência de pedidos em aberto.' :
     'Repetir com o filtro implementado e verificar se o #101 saiu da lista.';
   return { ...withTrials(a), step: 3, decision: a.decision.correct,
-    proof: a.proof, conclusion, next, completedAt: stamp };
+    proof: a.proof, conclusion, next, evidenceChoice: reportEvidence(a).correct, completedAt: stamp };
 }
 
 test('o contrato e os controles oferecem as quatro consultas de cada demanda', () => {
@@ -112,6 +112,8 @@ test('somente opções da bancada entram no histórico, sem misturar os cenário
 
 test('a conclusão cita o chamado exato e separa o próximo teste da observação', () => {
   const a = complete(access);
+  assert.equal(canComplete(access, { ...a, evidenceChoice: null }), false);
+  assert.equal(canComplete(access, { ...a, evidenceChoice: 0 }), false);
   for (const patch of [{ conclusion: 'O chamado 1102 está aberto.' }, { conclusion: '#102' },
     { conclusion: 'a #102' }, { next: ' ' }, { next: '123' }, { next: a.conclusion.toUpperCase() }]) {
     assert.ok(reportHint(access, { ...a, ...patch }));

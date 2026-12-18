@@ -194,7 +194,11 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
         <p>Os testes conferem o resultado do programa. Você pode continuar a editar um rascunho depois de resolver o desafio.</p>
         <ul className="course-links" role="list">{savedCode.map(id => <li key={id}>
           <a href={base + '?visao=editor&inicio=' + (guidedIds.indexOf(id) + 1)}>{getGuidedTitle(id)}</a>
-          <small> · {studio.lessons[id].completedAt ? 'Desafio resolvido' : 'Rascunho'}</small>
+          <small> · {studio.lessons[id].approved ? 'Versão aprovada recuperável · rascunho independente' : studio.lessons[id].completedAt ? 'Conclusão antiga · sem código aprovado' : 'Rascunho'}</small>
+          {studio.lessons[id].approved && <details className="course-disclosure"><summary>Ver última versão aprovada</summary>
+            <StudyCode code={studio.lessons[id].approved!.code} label="Código da última execução aprovada" />
+            <p className="course-meta">Conferida em {new Date(studio.lessons[id].approved!.completedAt).toLocaleDateString('pt-BR')}.</p>
+          </details>}
         </li>)}</ul>
         <a className="course-text-link" href={base + '?visao=editor'}>Abrir o editor</a>
       </details>

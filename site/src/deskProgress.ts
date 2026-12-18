@@ -52,7 +52,7 @@ export type RecordData = {
   note: string;
   completedAt?: string;
 };
-export type Desk = { filtersChecked?: true; requests?: string[]; firstNote?: string; last?: string; records: Record<string, RecordData> };
+export type Desk = { filtersChecked?: true; requests?: string[]; firstNote?: string; firstPredictionChecked?: boolean; last?: string; records: Record<string, RecordData> };
 export const fresh = (c: Case): RecordData => ({
   prediction: null, input: c.id === 'prioridade' ? '/chamados' : c.pair[0], history: [], review: null, note: '',
 });
@@ -100,7 +100,9 @@ export function parseDesk(value: unknown, strict = false): Desk {
   const desk: Desk = { records: {} };
   const invalid = () => { if (strict) throw new Error('Há registros inválidos no plantão de APIs. Confira o backup.'); };
   if (!isRecord(value) || !isRecord(value.records)) { invalid(); return desk; }
-  if (Object.keys(value).some(k => !['firstNote','last','records','requests','filtersChecked'].includes(k))) invalid();
+  if (Object.keys(value).some(k => !['firstNote','firstPredictionChecked','last','records','requests','filtersChecked'].includes(k))) invalid();
+  if (typeof value.firstPredictionChecked === 'boolean') desk.firstPredictionChecked = value.firstPredictionChecked;
+  else if (Object.hasOwn(value, 'firstPredictionChecked')) invalid();
   if (value.filtersChecked === true) desk.filtersChecked = true;
   else if (Object.hasOwn(value, 'filtersChecked')) invalid();
   if (Object.hasOwn(value, 'requests')) {
@@ -143,6 +145,9 @@ export function mergeDesk(current: unknown, incoming: unknown, preferIncoming: b
   const b = parseDesk(preferIncoming ? incoming : current);
   const merged = { ...a, ...b, records: { ...a.records, ...b.records } };
   if (a.requests || b.requests) merged.requests = [...new Set([...(a.requests ?? []), ...(b.requests ?? [])])];
+  if (a.firstPredictionChecked || b.firstPredictionChecked) merged.firstPredictionChecked = true;
+  else if ([a, b].some(d => d.firstPredictionChecked === undefined && d.firstNote?.trim()))
+    delete merged.firstPredictionChecked;
   if (!b.firstNote?.trim() && a.firstNote?.trim()) merged.firstNote = a.firstNote;
   return merged;
 }

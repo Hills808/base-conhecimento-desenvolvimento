@@ -114,7 +114,11 @@ export default function StudyDesk({ progress }: {progress: FormationProgress}) {
   const activity = nextStep && current.kind !== 'panel'
     ? { first:false, label: 'Plano de hoje · ' + (plan?.focus === 'apis' ? 'APIs no trabalho' : 'C# do zero'),
         title:nextStep.heading, description:nextStep.description, href:nextStep.href, action:nextStep.action }
-    : nextActivity(lesson, progress, desk);
+    : plan?.focus === 'apis'
+      ? { first:false, label: 'Plano de hoje · APIs no trabalho', title: 'Seu estudo de APIs',
+          description: 'Veja o que concluiu, escolha outra atividade de APIs ou encerre por hoje.',
+          href: import.meta.env.BASE_URL + '?visao=plano', action: 'Continuar estudo de APIs' }
+      : nextActivity(lesson, progress, desk);
   const gap = current?.kind === 'reinforce' || (current && plan?.focus === 'apis') ? undefined : difficulty;
   const pending = current ? undefined : reviewQueue(progress)[0];
   const review = pending && progress.lessons[pending.id]?.review;
@@ -132,7 +136,7 @@ export default function StudyDesk({ progress }: {progress: FormationProgress}) {
         <p>{activity.description}</p>
         <div className="desk-start">
           <a className="begin-study" href={activity.href}>{activity.action}<ArrowRight size={21}/></a>
-          <a className="desk-link" href={import.meta.env.BASE_URL + '?visao=plano'}>{plan ? 'Ver plano de hoje' : 'Planejar meu estudo'}</a>
+          {activity.href !== import.meta.env.BASE_URL + '?visao=plano' && <a className="desk-link" href={import.meta.env.BASE_URL + '?visao=plano'}>{plan ? 'Ver plano de hoje' : 'Planejar meu estudo'}</a>}
         </div>
       </div>
       <DeskArt />

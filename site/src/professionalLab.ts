@@ -128,13 +128,26 @@ export type ProfessionalAttempt = {
   proof: string;
   conclusion: string;
   next: string;
+  evidenceChoice?: number | null;
   completedAt?: string;
 };
 export type Professional = { last?: string; records: Record<string, ProfessionalAttempt> };
 
 export const beginAttempt = (): ProfessionalAttempt => ({
-  step: 0, contract: null, tests: [], decision: null, proof: '', conclusion: '', next: '',
+  step: 0, contract: null, tests: [], decision: null, proof: '', conclusion: '', next: '', evidenceChoice: null,
 });
+
+export function reportEvidence(a: Assignment) {
+  return a.id === 'acesso'
+    ? { prompt: 'Compare a terceira e a quarta consulta. O que elas comprovam?', options: [
+        'Ambas comprovam que a fila está vazia.',
+        'HTTP 200 com [] é uma busca válida sem registros; HTTP 400 indica pedido inválido.',
+        'HTTP 400 comprova que não há chamados.' ], correct: 1 }
+    : { prompt: 'Compare a terceira e a quarta consulta. O que elas comprovam?', options: [
+        'HTTP 200 garante que o filtro de prioridade funcionou.',
+        'O chamado normal desapareceu quando pedimos alta.',
+        'O chamado normal continuou nas duas respostas; a prioridade não restringiu a lista.' ], correct: 2 };
+}
 
 // Only these synthetic controls can enter the stored study record. The same contract,
 // fixtures and request semantics drive the beginner workshop and the API desk.
@@ -170,6 +183,8 @@ export function analysisHint(a: Assignment, attempt: ProfessionalAttempt) {
 }
 
 export function reportHint(a: Assignment, attempt: ProfessionalAttempt) {
+  if (attempt.evidenceChoice !== undefined && attempt.evidenceChoice !== reportEvidence(a).correct)
+    return 'Compare as duas respostas e confira o que elas demonstram.';
   const explanation = attempt.conclusion.trim();
   if (!explanation) return 'Conte o que a equipe pode fazer com a API.';
   const ids = explanation.match(/\d+/g);
@@ -202,7 +217,8 @@ function validAttempt(a: Assignment, value: unknown): value is ProfessionalAttem
     || typeof value.proof !== 'string' || value.proof.length > 12
     || typeof value.conclusion !== 'string' || value.conclusion.length > 1400
     || typeof value.next !== 'string' || value.next.length > 700
-    || Object.keys(value).some(k => !['step', 'contract', 'tests', 'decision', 'proof', 'conclusion', 'next', 'completedAt'].includes(k))) return false;
+    || (value.evidenceChoice !== undefined && !choice(value.evidenceChoice, { ...reportEvidence(a), feedback: [] }))
+    || Object.keys(value).some(k => !['step', 'contract', 'tests', 'decision', 'proof', 'conclusion', 'next', 'completedAt', 'evidenceChoice'].includes(k))) return false;
   const attempt = value as ProfessionalAttempt;
   return attempt.step <= availableStep(a, attempt) &&
     (!Object.hasOwn(value, 'completedAt') || (value.step === 3 && validDate(value.completedAt) && canComplete(a, attempt)));
@@ -256,6 +272,9 @@ export function professionalReport(a: Assignment, attempt: ProfessionalAttempt) 
     '## Pergunta da equipe', '', a.brief, '', '## Recomendação', '', a.decision.options[a.decision.correct], '',
     '## Análise de quem investigou', '', quoted(attempt.conclusion), '',
     '## Contrato e escopo', '', 'GET /chamados · OpenAPI v' + version + '. ' + a.contract.feedback[a.contract.correct], '',
+    '## Conferência da aprendizagem', '',
+    attempt.evidenceChoice === reportEvidence(a).correct ? 'Comparação objetiva das respostas: ' + reportEvidence(a).options[reportEvidence(a).correct] : 'Investigação registrada antes da etapa de comparação adicional.',
+    'A clareza da análise escrita é autoavaliada.', '',
     '## Reprodução e evidências', '',
     'Simulação local do Curva Aberta com quatro chamados fictícios. Esta investigação não enviou requisições a um servidor.', '',
     'Para reproduzir, abra a pasta da oficina com o SDK .NET 10, inicie a API com o comando abaixo e faça cada pedido no Bruno usando a base http://127.0.0.1:5081.', '',

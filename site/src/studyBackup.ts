@@ -80,8 +80,15 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
     const previous = parseStudio(firstValue);
     const preferred = parseStudio(secondValue);
     const lessons = { ...previous.lessons, ...preferred.lessons };
-    for (const [id, draft] of Object.entries(previous.lessons)) {
-      if (draft.completedAt && !lessons[id].completedAt) lessons[id] = { ...lessons[id], completedAt: draft.completedAt };
+    for (const [id, old] of Object.entries(previous.lessons)) {
+      const selected = preferred.lessons[id];
+      if (!selected) continue;
+      const approved = !selected.approved ? old.approved : !old.approved ? selected.approved
+        : Date.parse(old.approved.completedAt) > Date.parse(selected.approved.completedAt) ? old.approved : selected.approved;
+      lessons[id] = { ...selected,
+        ...(selected.freeDraft ?? old.freeDraft ? { freeDraft: selected.freeDraft ?? old.freeDraft } : {}),
+        ...(selected.completedAt ?? old.completedAt ? { completedAt: selected.completedAt ?? old.completedAt } : {}),
+        ...(approved ? { approved } : {}) };
     }
     return { ...previous, ...preferred, lessons };
   }

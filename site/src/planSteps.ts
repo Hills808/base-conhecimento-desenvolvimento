@@ -33,7 +33,8 @@ export function finished({ kind, id, previous }: Item, study: Study): boolean {
     case 'studio': return Boolean(studio.lessons[id]?.completedAt);
     case 'review': return newer(attempt?.review?.proofs.at(-1)?.at, previous);
     case 'reinforce': return newer(adaptive[id]?.solvedAt, previous);
-    case 'note': return Boolean(desk.firstNote?.trim());
+    // Legacy notes counted as completed before the extra prediction existed.
+    case 'note': return Boolean(desk.firstPredictionChecked !== false && desk.firstNote?.trim());
     case 'filters': return Boolean(desk.filtersChecked || desk.requests?.length);
     case 'request': return Boolean(desk.requests?.includes(id));
     case 'investigation': return Boolean(desk.records[id]?.completedAt);
@@ -131,7 +132,7 @@ export function describe({kind, id}: Item, study: Study) {
     case 'studio': return step('Rode seu código em C#', 'Abra o exemplo “' + title + '”, faça a alteração pedida e execute até passar pelos testes.', '?visao=editor' + n, 'Abrir o editor');
     case 'review': return step('Relembre sem consultar', reviewFor(id, 0).skill + '. Preveja a saída de outro programa. Se travar, peça uma pista e tente de novo.', lesson + '&revisao=1' + (review && solved(id, review) ? '&nova=1' : ''), 'Fazer a revisão');
     case 'reinforce': return step('Pratique de outro jeito', reviewFor(id, 0).skill + '. Resolva uma variação curta e confira onde seu raciocínio mudou.', '?visao=reforco' + n, 'Fazer o reforço');
-    case 'note': return step('Faça seu primeiro pedido a uma API', 'Busque os chamados, filtre os abertos e escreva o que mudou em “Meu registro da primeira consulta”.', '?laboratorio=apis&parte=inicio', 'Buscar os chamados');
+    case 'note': return step('Faça seu primeiro pedido a uma API', 'Busque os chamados, escreva o que mudou e confira a previsão para o pedido dos fechados.', '?laboratorio=apis&parte=inicio', 'Buscar os chamados');
     case 'filters': return step('Combine dois filtros', 'Escolha “aberto” e “rede”. Marque os chamados que atendem às duas condições e execute a consulta para conferir.', '?laboratorio=apis&parte=consultar', 'Experimentar os filtros');
     case 'request': return step(requests.find(r => r.id === id)!.title, 'Combine os dois filtros, preveja quais números devem voltar e confira a consulta.', '?laboratorio=apis&parte=escrever&pedido=' + id, 'Escrever a consulta');
     case 'contract': return step('Leia o pedido · ' + job!.name, 'Descubra no contrato quais filtros você pode enviar. Escolha a resposta e confira sua leitura.', task, 'Abrir a demanda');

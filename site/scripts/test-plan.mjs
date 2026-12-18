@@ -87,6 +87,10 @@ test('APIs do registro à consulta com dois filtros e ao relatório', () => {
   state.desk.firstNote='   ';
   assert.equal(finished(plan.items[0],state),false);
   state.desk.firstNote='Consultei os abertos e o 103 saiu.';
+  state.desk.firstPredictionChecked=false;
+  assert.equal(finished(plan.items[0],state),false);
+  state.desk.firstPredictionChecked=true;
+  assert.equal(finished(plan.items[0],state),true);
   assert.equal(finished(plan.items[1],state),false);
   state.desk.filtersChecked=true;
   assert.equal(finished(plan.items[1],state),true);

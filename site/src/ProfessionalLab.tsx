@@ -7,7 +7,7 @@ import useUrlFilter from './useUrlFilter';
 import { useStorageWarning } from './useDesk';
 import {
   assignments, availableStep, analysisHint, beginAttempt, canComplete, categoryValues, priorityValues,
-  professionalKey, professionalReport, readProfessional, rememberTrial, reportHint, requestPath,
+  professionalKey, professionalReport, readProfessional, rememberTrial, reportEvidence, reportHint, requestPath,
   saveProfessional, statusValues, type Assignment, type ProfessionalAttempt,
 } from './professionalLab';
 import './professional-lab.css';
@@ -186,15 +186,20 @@ function Analysis({ item, draft, update, advance }: PanelProps) {
 
 function Report({ item, draft, update, advance }: PanelProps) {
   const [notice, setNotice] = useState('');
+  const evidence = reportEvidence(item);
   return <form onSubmit={event => {
     event.preventDefault();
-    if (!canComplete(item, draft)) setNotice(reportHint(item, draft) || 'Revise suas consultas e a análise.');
+    if (draft.evidenceChoice !== evidence.correct) setNotice('Compare as duas respostas e confira o que elas demonstram.');
+    else if (!canComplete(item, draft)) setNotice(reportHint(item, draft) || 'Revise suas consultas e a análise.');
     else advance();
   }}>
     <div className="pro-instruction"><strong>Análise conferida</strong><p>{item.decision.feedback[item.decision.correct]}</p></div>
     <h2>Escreva sua spike</h2>
     <p>Uma spike é uma investigação curta para reduzir uma dúvida técnica. As consultas e respostas entram no relatório automaticamente. Escreva a decisão e o que ainda precisa de teste.</p>
     <details className="pro-extra"><summary>Consultar as evidências</summary><Evidence item={item} draft={draft}/></details>
+    <fieldset><legend>{evidence.prompt}</legend>{evidence.options.map((option, i) =>
+      <label className="pro-field" key={option}><span><input type="radio" name="report-evidence" checked={draft.evidenceChoice === i}
+        onChange={() => { update({ evidenceChoice: i }); setNotice(''); }} /> {option}</span></label>)}</fieldset>
     <label className="pro-field" htmlFor="pro-conclusion">Que decisão você recomenda e o que o chamado #{item.proof} demonstra?</label>
     <textarea id="pro-conclusion" rows={3} value={draft.conclusion} maxLength={1400}
       placeholder="Recomendo… Na consulta… o chamado…"
@@ -202,7 +207,7 @@ function Report({ item, draft, update, advance }: PanelProps) {
     <label className="pro-field" htmlFor="pro-next">{item.nextPrompt}</label>
     <textarea id="pro-next" rows={3} value={draft.next} maxLength={700} placeholder="Ainda precisamos verificar…"
       onChange={event => { setNotice(''); update({ next: event.target.value }); }}/>
-    <p className="pro-caption">Use apenas dados fictícios. O site confere os testes, a decisão e o número do chamado. Você avalia a clareza da explicação.</p>
+    <p className="pro-caption">Use apenas dados fictícios. O site confere as consultas, a decisão e a comparação das respostas. Sua explicação é uma autoavaliação.</p>
     <details className="pro-extra"><summary>Como revisar meu relatório?</summary>
       <ul>
         <li>Quem fez o pedido saberia o que pode fazer agora?</li>

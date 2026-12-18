@@ -31,16 +31,21 @@ function FirstNote() {
   return <div className="api-first-note">
     <label htmlFor="api-note"><b>Meu registro da primeira consulta</b></label>
     <textarea id="api-note" rows={4} maxLength={2400} value={firstNote} placeholder={'Pedi…\nEsperava… porque…\nRecebi…'} onChange={event => {
-      writeDesk({ ...readDesk(), firstNote: event.target.value });
+      const previous = readDesk();
+      writeDesk({ ...previous, firstNote: event.target.value,
+        ...(!previous.firstNote?.trim() && previous.firstPredictionChecked === undefined ? { firstPredictionChecked: false } : {}) });
     }} />
     <small>{failed ? 'Há dados apenas nesta visita. Exporte o estudo antes de sair.' : 'Este rascunho fica neste navegador e no seu backup. Releia em Documentar ou Meu projeto.'}</small>
   </div>;
 }
 
 function FirstRequest() {
+  const desk = useDesk();
   const [fetched, setFetched] = useState(false);
   const [guess, setGuess] = useState<number | null>(null);
   const [tested, setTested] = useState(false);
+  const [transfer, setTransfer] = useState<number | null>(null);
+  const [transferChecked, setTransferChecked] = useState(false);
   const open = tickets.filter(t => t.status === 'aberto');
   return <section className="api-experiment">
     <h2>Busque sua primeira lista de chamados</h2>
@@ -63,6 +68,15 @@ function FirstRequest() {
         <details><summary>Ver o pedido na linguagem da API</summary><pre><code>GET /chamados?status=aberto</code></pre><p>Leia da esquerda para a direita. <code>GET</code> pede para ler, <code>/chamados</code> escolhe a lista e <code>status=aberto</code> indica a condição. No Bruno, você poderá fazer esse mesmo pedido.</p></details>
         <h3>Conte o que aconteceu</h3><p>Como você provaria para alguém que o filtro fez diferença? Escreva o pedido, sua previsão e um número que ajude a conferir o resultado.</p>
         <FirstNote />
+        <h3>Confira com outro pedido</h3>
+        <p>Se o cliente pedir somente os chamados fechados, qual número deve aparecer?</p>
+        <fieldset><legend>Minha nova previsão</legend>{tickets.map(t => <label className="api-choice" key={t.id}><input type="radio" name="segunda-previsao" checked={transfer === t.id} onChange={() => { setTransfer(t.id); setTransferChecked(false); }} />{t.id}</label>)}</fieldset>
+        <button className="api-action" disabled={transfer === null} onClick={() => {
+          setTransferChecked(true);
+          if (transfer === 103) writeDesk({ ...readDesk(), firstPredictionChecked: true });
+        }}>Conferir nova previsão</button>
+        {transferChecked && <p role="status">{transfer === 103 ? 'Correto! O 103 é o único fechado nesta lista.' : 'Confira a situação de cada chamado e tente novamente.'}</p>}
+        {desk.firstPredictionChecked && <p>Nova previsão conferida. Seu registro escrito é uma reflexão pessoal.</p>}
         <details><summary>Comparar com um registro de exemplo</summary><p>Pedi apenas os chamados abertos. Eu esperava que o 103 saísse porque estava fechado. Recebi 101, 102 e 104. Nesta base, o resultado bateu com a previsão.</p></details>
         <a className="api-next" href={partHref('consultar')}>Experimentar um segundo filtro →</a>
       </>}
