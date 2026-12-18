@@ -10,6 +10,29 @@ type Props = { lessonId: string; embedded?: boolean };
 type Outcome = { output: string; error?: string; line?: number; passed?: boolean; expected?: string; test?: number };
 const base = import.meta.env.BASE_URL;
 
+function QueuePractice({ test, output }: { test: number; output: string }) {
+  const [answer, choose] = useState('');
+  const ids = output.trim().split(/\s+/);
+  const hint = test === 3 ? 'Sem fichas, o que poderia estar escrevendo uma linha?'
+    : test === 2 ? 'Confira cada ficha. Alguma atende às duas condições ao mesmo tempo?'
+    : test === 1 ? 'Confira a sequência 83, 12 e 47. Você manteve a ordem e incluiu a espera de 30 minutos?'
+    : ids.includes('207') ? 'O 207 está fechado. A espera de 31 minutos basta para incluí-lo?'
+    : ids.includes('509') ? 'O 509 está aberto há 29 minutos. Já atingiu o limite?'
+    : !ids.includes('102') ? 'O 102 está aberto há exatamente 30 minutos. O que significa “pelo menos”?'
+    : 'Compare os IDs impressos com as fichas da entrada, na ordem em que chegaram.';
+  return <details className="studio-hint">
+    <summary>Praticar com outra fila</summary>
+    <p>{hint}</p>
+    <fieldset><legend>Na nova fila, qual chamado deve aparecer sozinho?</legend>
+      {['731 · aberto há 29 min', '845 · fechado após 30 min', '962 · aberto há 30 min'].map(label =>
+        <div key={label}><button type="button" aria-pressed={answer === label} onClick={() => choose(label)}>{label}</button></div>)}
+    </fieldset>
+    <p role="status">{answer.startsWith('731') ? 'Ainda falta um minuto. Tente outra ficha.'
+      : answer.startsWith('845') ? 'O tempo atingiu o limite, mas o chamado está fechado. Tente de novo.'
+      : answer ? 'Isso! O 962 está aberto e já atingiu 30 minutos. Agora revise seu programa e execute novamente.' : ''}</p>
+  </details>;
+}
+
 function Studio({ lessonId: id, embedded }: Props) {
   const inputId = useId(), codeId = useId();
   const lesson = getGuidedLesson(id);
@@ -183,6 +206,7 @@ function Studio({ lessonId: id, embedded }: Props) {
         {failed && outcome.expected !== undefined && <div className="studio-problem">
           <strong>Resultado esperado</strong><pre>{outcome.expected || 'Sem saída'}</pre>
           <p>{explainDifference(outcome.output, outcome.expected)}</p>
+          {id === 'M05' && outcome.test !== undefined && <QueuePractice test={outcome.test} output={outcome.output}/>}
         </div>}
         {!free && !outcome?.passed && <details className="studio-hint"><summary><Lightbulb size={17}/> Ver uma pista</summary><p>{challenge.hint}</p></details>}
         {outcome?.passed && <div className="studio-success">

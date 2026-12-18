@@ -414,3 +414,9 @@ A revisão de Astra reproduziu uma perda na combinação de cópias. Editar apen
 QA identificou lacunas nas duas missões. Os testes agora conferem cada alternativa, a manutenção de entregas antigas, a exigência de comparação em rascunhos antigos e a conclusão da primeira missão antes de avançar no plano.
 
 Passaram 82 testes do site com .NET habilitado, verificação de tipos e notas, seis testes do serviço e 20 consultas HTTP locais. Pacote offline 0e429bdb57e98d78 com 161 arquivos. No pacote final, Chrome com largura de 375 px e perfil descartável, as duas missões passaram do contrato às quatro consultas, análise e relatório. A comparação incorreta manteve o formulário aberto e a correta permitiu concluir. As duas entregas sobreviveram à recarga. Após preparar o modo offline e executar C# conectado, a aula 24 passou nos quatro casos novamente após desligar a rede do navegador e recarregar. Próximo passo é revisar a integração, publicar quando autorizado e repetir as verificações no endereço público. Permanecem pendentes alunos iniciantes, leitor de tela e celular físico.
+
+## 18/12/2026 — produção da fase 1 e início local da fase 2
+
+Publicado 17b7002, Pages 50363552535, conteúdo 50363552349 e interface 50363552339 aprovados. Em perfis descartáveis no endereço oficial, Chrome a 375 px, conferidos navegação, previsão errada e corrigida, plano de 10 minutos e foco de APIs, duas missões após recarga, importação legada com código livre, rejeição de saída fixa, recuperação, desfazer, exportação e quatro casos da aula 24 com rede e offline. Sem escrita em notas e anexos públicos.
+
+Na branch fase-2-autonomia, a aula 24 oferece prática opcional após divergência de saída. As três respostas foram verificadas localmente no Chrome. Somente a correção do programa aprovou o desafio. Tipos, build e 81 testes padrão passaram. Próximo passo é validar com iniciantes e estender a prática a M02 e M03. Não há histórico individual de erros nesta etapa.
