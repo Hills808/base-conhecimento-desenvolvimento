@@ -139,3 +139,10 @@
   .pro-brief { display: block; }
   .pro-brief .desk-avatar { margin-right: .65rem; float: left; }
 }
+
+.pro-orders { margin-block: 1.6rem; }
+.pro-orders summary { cursor:pointer; font-weight:700; padding-block:.8rem; }
+.pro-extra { margin-block:1rem 2rem; min-width:0; }
+.pro-extra fieldset, .studio-hint fieldset { min-inline-size:0; }
+.pro-extra :is(pre,code) { white-space:pre-wrap; overflow-wrap:anywhere; }
+.pro-extra :is(select,input:not([type=radio])) { max-width:100%; display:block; margin-bottom:1rem; }

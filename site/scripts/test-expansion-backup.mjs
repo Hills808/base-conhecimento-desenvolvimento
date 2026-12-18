@@ -178,3 +178,23 @@ test('merge do editor combina modos e mantém o snapshot mais recente separado d
   const invalid = { lessons: { I01: { ...draft, approved: { ...old, input: 'x'.repeat(inputLimit + 1) } } } };
   assert.throws(() => copy({ [studioKey]: invalid }));
 });
+
+test('a dificuldade acompanha tentativas alteradas e não volta após aprovação e importação', () => {
+  const run = (code, kind) => saveStudio('I01', { code, input: '' }, false, 'challenge', kind);
+  const issue = () => readStudio().lessons.I01.difficulty;
+  run('a','compiler'); run('a','compiler');
+  assert.equal(issue().count,1);
+  run('b','output'); run('c','output');
+  assert.equal(issue().count,2);
+  saveStudio('I01',draft,false,'free');
+  assert.equal(issue().count,2);
+  const old = parseBackup(JSON.stringify(makeBackup()));
+  disk.clear();
+  assert.ok(restoreBackup(old,false));
+  assert.equal(issue().count,2);
+  saveStudio('I01',draft,true);
+  assert.ok(restoreBackup(old,true));
+  assert.equal(issue(),undefined);
+  old.data[studioKey].lessons.I01.difficulty.count = -1;
+  assert.throws(() => parseBackup(JSON.stringify(old)));
+});

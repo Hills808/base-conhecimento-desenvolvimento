@@ -91,6 +91,10 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
         ...(selected.freeDraft ?? old.freeDraft ? { freeDraft: selected.freeDraft ?? old.freeDraft } : {}),
         ...(selected.completedAt ?? old.completedAt ? { completedAt: selected.completedAt ?? old.completedAt } : {}),
         ...(approved ? { approved } : {}) };
+      const difficulty = [selected.difficulty, old.difficulty].filter(d => d !== undefined)
+        .sort((a,b) => Date.parse(b.at) - Date.parse(a.at))[0];
+      if (difficulty && (!approved || Date.parse(difficulty.at) > Date.parse(approved.completedAt))) lessons[id].difficulty = difficulty;
+      else delete lessons[id].difficulty;
     }
     return { ...previous, ...preferred, lessons };
   }

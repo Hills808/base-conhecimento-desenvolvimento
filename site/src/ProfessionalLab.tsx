@@ -4,6 +4,7 @@ import { team } from './data/deskCases';
 import { apiHref, Portrait } from './deskLinks';
 import { operation, resultFor, version } from './deskProgress';
 import useUrlFilter from './useUrlFilter';
+import WorkOrders from './WorkOrders.tsx';
 import { useStorageWarning } from './useDesk';
 import {
   assignments, availableStep, analysisHint, beginAttempt, canComplete, categoryValues, priorityValues,
@@ -332,6 +333,7 @@ export default function ProfessionalLab() {
     </ol>
     {complete ? <Delivery key={item.id} item={item} draft={draft} update={update} advance={advance} allDone={allDone}/> :
       <Panel key={item.id} item={item} draft={draft} update={update} advance={advance}/>}
+    <details className="pro-orders"><summary>Prática extra · Estoque e cobrança com C# e APIs</summary><WorkOrders /></details>
     <footer>
       {!complete && draft.step > 0 && <button className="pro-link" onClick={() => update({ step: (draft.step - 1) as ProfessionalAttempt['step'] })}>
         <ArrowLeft size={16}/> Voltar a {stages[draft.step - 1].toLowerCase()}</button>}

@@ -101,12 +101,35 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
   const drills = guidedIds.filter(id => adaptive[id]?.proof);
   const gaps = recommendations(progress, adaptive);
   const repairs = guidedIds.filter(id => progress.lessons[id]?.repairCode !== undefined);
+  const pending = savedCode.filter(id => studio.lessons[id].difficulty)
+    .sort((a,b) => studio.lessons[b].difficulty!.count - studio.lessons[a].difficulty!.count);
+  const nextSkill = pending[0] ?? gaps[0]?.id;
+  const retry = nextSkill && Date.parse(adaptive[nextSkill]?.solvedAt ?? '') > Date.parse(studio.lessons[nextSkill]?.difficulty?.at ?? '');
   return (
     <section className="formation course-overview course-project">
       <header className="course-intro">
         <h1>Meu projeto</h1>
         <p>Aqui ficam os programas que você criou e as suas explicações.</p>
       </header>
+      <section className="course-project-notes">
+        <h2>Competências e autonomia</h2>
+        <p>{savedCode.filter(id => studio.lessons[id].approved).length} desafios com código aprovado · {solo} revisões sem pista · {later} acertos repetidos em outro dia.</p>
+        {nextSkill ? <a className="course-text-link" href={base + '?visao=' + (retry ? 'editor' : 'reforco') + '&inicio=' + (guidedIds.indexOf(nextSkill)+1)}>{retry ? 'Aplicar no editor' : 'Treinar agora'} · {reviewFor(nextSkill,0).skill}</a>
+          : <p>Ao conferir seus programas, você verá aqui o que vale praticar novamente.</p>}
+        <details className="course-disclosure"><summary>Ver as 24 competências e o próximo exercício</summary>
+          <p>Falhas seguidas do mesmo tipo contam quando você altera o programa ou a entrada. Um acerto no editor encerra a sequência. A revisão sem pista é medida separadamente.</p>
+          <ul className="course-links">{guidedIds.map((id,i) => {
+            const lesson = studio.lessons[id];
+            const issue = lesson?.difficulty;
+            const review = evidence(progress.lessons[id]?.review);
+            return <li key={id}><div>
+              <a href={base + '?visao=editor&inicio=' + (i+1)}>{i+1}. {reviewFor(id,0).skill}</a>
+              <small>{lesson?.approved ? 'Código aprovado' : lesson?.completedAt ? 'Conclusão antiga' : lesson && !lesson.challengeUntouched ? 'Em prática' : 'Sem execução registrada'} · {progress.lessons[id]?.review?.proofs.length ? review.label : 'Sem revisão confirmada'}</small>
+              {issue && <p>{issue.count} {issue.kind === 'compiler' ? (issue.count === 1 ? 'falha de compilação' : 'falhas de compilação') : (issue.count === 1 ? 'divergência de saída' : 'divergências de saída')} · <a href={base + '?visao=reforco&inicio=' + (i+1)}>Praticar com outra entrada</a></p>}
+            </div></li>;
+          })}</ul>
+        </details>
+      </section>
       {!practiced.length ? <section className="project-start">
         <div>
           <h2>Painel de senhas</h2>

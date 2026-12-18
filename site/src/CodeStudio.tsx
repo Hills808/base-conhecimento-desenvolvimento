@@ -5,6 +5,8 @@ import { challengeCases, explainCompilerError, explainDifference, firstMismatch,
 import { codeLimit, inputLimit, readStudio, saveStudio, studioKey, type StudioLesson, type StudioDraft } from './studioProgress';
 import { runCSharpCases } from './csharpRunner';
 import './code-studio.css';
+import TransferPractice from './TransferPractice';
+import { readAdaptive } from './adaptiveStudy';
 
 type Props = { lessonId: string; embedded?: boolean };
 type Outcome = { output: string; error?: string; line?: number; passed?: boolean; expected?: string; test?: number };
@@ -57,6 +59,8 @@ function Studio({ lessonId: id, embedded }: Props) {
   const Heading = embedded ? 'h2' : 'h1';
   const hasChanges = draft.code !== initial.code || draft.input !== initial.input;
   const failed = outcome && !outcome.error && outcome.passed === false;
+  const proof = readAdaptive()[id]?.proof;
+  const level = proof && !proof.helped ? 2 : proof || record?.approved ? 1 : 0;
 
   useEffect(() => {
     function reload() {
@@ -120,8 +124,8 @@ function Studio({ lessonId: id, embedded }: Props) {
       const result = results[index];
       if (!result) throw new Error();
       const passed = !free && mismatch < 0;
-      if (passed) {
-        setSaved(saveStudio(id, draft, true));
+      if (!free && (passed || !result.error || result.line || /CS\d{4}/.test(result.error))) {
+        setSaved(saveStudio(id, draft, passed, 'challenge', passed ? undefined : result.error ? 'compiler' : 'output'));
         setRecord(readStudio().lessons[id]);
       }
       setOutcome({ ...result, passed: free ? undefined : passed,
@@ -207,7 +211,12 @@ function Studio({ lessonId: id, embedded }: Props) {
           <strong>Resultado esperado</strong><pre>{outcome.expected || 'Sem saída'}</pre>
           <p>{explainDifference(outcome.output, outcome.expected)}</p>
           {id === 'M05' && outcome.test !== undefined && <QueuePractice test={outcome.test} output={outcome.output}/>}
+          {id !== 'M05' && <TransferPractice id={id} level={level}/>}
         </div>}
+        {!free && record?.difficulty && record.difficulty.count >= 2 && <p>
+          {record.difficulty.kind === 'compiler' ? 'O código voltou a falhar na compilação. Comece pela primeira linha indicada.' : 'A saída voltou a divergir. Tente prever outro exemplo antes de editar.'}
+          {' '}<a href={base + '?visao=reforco&inicio=' + n}>Treinar esta aula</a>
+        </p>}
         {!free && !outcome?.passed && <details className="studio-hint"><summary><Lightbulb size={17}/> Ver uma pista</summary><p>{challenge.hint}</p></details>}
         {outcome?.passed && <div className="studio-success">
           <strong><Check size={18}/>{tests.length === 1 ? 'A saída está certa.' : 'Os ' + tests.length + ' testes passaram.'}</strong>

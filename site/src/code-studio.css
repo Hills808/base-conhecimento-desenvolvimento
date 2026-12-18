@@ -83,3 +83,7 @@
   .studio-controls { flex-direction:column; align-items:stretch; text-align:center; }
   .studio .studio-run { width:100%; }
 }
+
+.studio .studio-hint fieldset { min-inline-size:0; margin:.7rem 0; padding:.7rem; }
+.studio .studio-hint textarea { border:1px solid currentColor; color:inherit; padding:.55rem; }
+.studio .studio-hint pre { white-space:pre-wrap; overflow-wrap:anywhere; }

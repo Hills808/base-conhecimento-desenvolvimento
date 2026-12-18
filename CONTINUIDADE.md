@@ -420,3 +420,9 @@ Passaram 82 testes do site com .NET habilitado, verificação de tipos e notas, 
 Publicado 17b7002, Pages 50363552535, conteúdo 50363552349 e interface 50363552339 aprovados. Em perfis descartáveis no endereço oficial, Chrome a 375 px, conferidos navegação, previsão errada e corrigida, plano de 10 minutos e foco de APIs, duas missões após recarga, importação legada com código livre, rejeição de saída fixa, recuperação, desfazer, exportação e quatro casos da aula 24 com rede e offline. Sem escrita em notas e anexos públicos.
 
 Na branch fase-2-autonomia, a aula 24 oferece prática opcional após divergência de saída. As três respostas foram verificadas localmente no Chrome. Somente a correção do programa aprovou o desafio. Tipos, build e 81 testes padrão passaram. Próximo passo é validar com iniciantes e estender a prática a M02 e M03. Não há histórico individual de erros nesta etapa.
+
+## 18/12/2026 — fase 2 local, competências e prática
+
+O editor oferece comparação de dois programas nas 23 primeiras aulas após divergência de saída e prática de fila na aula 24. A ajuda dos pares considera aprovação e reforço com ou sem pista. Meu projeto mostra evidências por aula e prioriza sequências de dificuldades, com retorno ao editor após o reforço. O backup inclui a última sequência por aula, tipo, data e assinatura, sem histórico de código adicional. O simulador tem dois exercícios extras de estoque e cobrança, sem persistência das respostas nem chamadas externas.
+
+Na branch fase-2-autonomia passaram tipos, 85 testes com .NET, seis do serviço, 20 consultas HTTP locais e build a5d059cf55862bc1. Chrome a 375 px conferiu as demandas extras, recorrência e link do painel na aula 1, prática da aula 24, missões anteriores, importação legada e execução offline. Próximo passo é validar a redução de ajuda com estudantes e revisar antes de publicar. Produção continua em 17b7002.
