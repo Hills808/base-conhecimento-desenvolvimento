@@ -12,11 +12,13 @@ import { mergeProfessional, parseProfessional, professionalKey, readProfessional
 import { parseStudio, readStudio, studioKey } from './studioProgress';
 import { practiceStorageKey, parsePractices, readPractices, mergePractices } from './editorPractice';
 import { parsePlan, planKey, readPlan } from './planStorage';
+import { stockKey, parseStock, readStock, mergeStock } from './stockProgress';
 import { isRecord, validDate, writeStored } from './studyStorage';
 
 export type Backup = { format: 'curva-aberta'; version: 1; exportedAt: string; data: Record<string, unknown> };
 const parsers: Record<string, (value: unknown) => unknown> = {
   [practiceStorageKey]: parsePractices,
+  [stockKey]: parseStock,
   [adaptiveKey]: parseAdaptive, [professionalKey]: value => parseProfessional(value, true),
   [studioKey]: parseStudio, [planKey]: parsePlan,
   [deskKey]: value => parseDesk(value, true), [formationKey]: parseFormation, [autonomyKey]: parseAutonomy,
@@ -26,6 +28,7 @@ const parsers: Record<string, (value: unknown) => unknown> = {
 export function makeBackup(): Backup {
   return { format: 'curva-aberta', version: 1, exportedAt: new Date().toISOString(), data: {
     [practiceStorageKey]: readPractices(),
+    ...(readStock().code !== undefined ? { [stockKey]: readStock() } : {}),
     [adaptiveKey]: readAdaptive(), [professionalKey]: readProfessional(), [studioKey]: readStudio(), [planKey]: readPlan(),
     [deskKey]: readDesk(), [formationKey]: readFormation(), [autonomyKey]: readAutonomy(), [moduleProgressKey]: readModuleProgress(), [labKey]: readLabProgress(),
     [practiceKey]: readPractice(), [draftKey]: readDrafts(), [focusKey]: readFocus()
@@ -54,7 +57,7 @@ export function parseBackup(text: string): Backup {
   for (const [key, raw] of entries) {
     if (raw === null) continue;
     const cleaned = data[key] as Record<string, unknown>;
-    if (key === studioKey || key === adaptiveKey || key === planKey || key === practiceStorageKey) {
+    if (key === studioKey || key === adaptiveKey || key === planKey || key === practiceStorageKey || key === stockKey) {
       if (!sameFields(raw, cleaned)) throw new Error('Há dados inválidos no plano, no editor ou no reforço. Nenhum dado foi alterado.');
     } else if (key === practiceKey || key === draftKey) {
       if (Object.keys(raw as object).length !== Object.keys(cleaned).length) throw new Error('Há registros inválidos no backup. Nenhum dado foi alterado.');
@@ -76,6 +79,7 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
   }
   const firstValue = preferIncoming ? current : incoming; const secondValue = preferIncoming ? incoming : current;
   if (key === practiceStorageKey) return mergePractices(firstValue, secondValue);
+  if (key === stockKey) return mergeStock(firstValue, secondValue);
   if (key === planKey) {
     const preferred = parsePlan(secondValue);
     return preferred.day ? preferred : parsePlan(firstValue);
@@ -163,7 +167,7 @@ export function backupSummary(backup: Backup) {
       Object.keys(lab.drafts).length + autonomy.filter(r => r.build.trim()).length +
       reports.filter(r => r.conclusion.trim()).length + drills.filter(d => d.proof).length,
     attempts: Object.keys(parsePractice(backup.data[practiceKey])).length + drills.length + repairs.length,
-    drafts: Object.keys(parseDrafts(backup.data[draftKey])).length + programs.length +
+    drafts: Object.keys(parseDrafts(backup.data[draftKey])).length + programs.length + Number(Boolean(backup.data[stockKey])) +
       reports.filter(r => !r.completedAt).length,
     plan: parsePlan(backup.data[planKey]).day,
   };

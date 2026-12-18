@@ -224,3 +224,23 @@ test('restaurar treino preserva as duas edições, aprovação, ajuda e históri
   assert.ok(restoreBackup(backup,true));
   assert.equal(readPractices().I01.text,'rascunho de treino');
 });
+
+test('estoque preserva o programa aprovado e o rascunho ao combinar cópias', () => {
+  const { stockKey, saveStock, readStock } = src('stockProgress');
+  const before = makeBackup();
+  assert.equal(before.data[stockKey],undefined);
+  saveStock('aprovado', true);
+  saveStock('editado');
+  const file = parseBackup(JSON.stringify(makeBackup()));
+  disk.clear();
+  assert.ok(restoreBackup(file,false));
+  assert.equal(readStock().approved.code,'aprovado');
+  assert.equal(readStock().code,'editado');
+  saveStock('local');
+  restoreBackup(file,false);
+  assert.equal(readStock().code,'local');
+  restoreBackup(file,true);
+  restoreBackup(before,true);
+  assert.equal(readStock().code,'editado');
+  assert.throws(()=>copy({[stockKey]:{code:'x'.repeat(8001)}}));
+});

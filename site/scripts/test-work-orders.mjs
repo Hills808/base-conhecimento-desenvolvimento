@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import path from 'node:path';
 import { loadTypeScript } from './load-typescript.mjs';
-const { workOrders, validateWorkOrder } = loadTypeScript(path.resolve('src/WorkOrders.tsx'));
+const { workOrders, validateWorkOrder } = loadTypeScript(path.resolve('src/workOrderRules.ts'));
 
 test('duas demandas com contratos, ajuda progressiva e evidências corretas', () => {
   assert.equal(workOrders.length, 2);
