@@ -37,6 +37,7 @@ export type GuidedLesson = {
   before: string;
   reviewLesson?: string;
   paragraphs: string[];
+  readingTitles?: string[];
   terms?: { term: string; meaning: string }[];
   code: string;
   questionCode?: string;

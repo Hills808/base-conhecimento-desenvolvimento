@@ -11,9 +11,14 @@ const units: Unit[] = [
     goal: 'Seguir uma chamada e descobrir qual valor chega à função.',
     before: 'Ler duas instruções em sequência e reconhecer um número inteiro.', reviewLesson: 'I05',
     paragraphs: [
-      'Imagine um painel que anuncia várias senhas. Em vez de repetir a frase em cada lugar, você pode escrever uma tarefa com um nome e pedir que ela aconteça várias vezes. Chamamos esse trecho reutilizável de função.',
-      'Leia Anunciar(12) como “faça a tarefa Anunciar usando 12”. O número que a chamada envia é o argumento. Lá embaixo, int senha dá um nome ao número recebido. Esse nome é o parâmetro.',
-      'Ao chegar à chamada, siga até o bloco entre chaves. No fim dele, volte à linha seguinte à chamada. A palavra void indica que essa tarefa termina sem entregar um valor de volta. Ela ainda pode mostrar uma mensagem.'
+      'Um painel de uma recepção fictícia precisa anunciar várias senhas com o mesmo formato. Uma função reúne as instruções de uma tarefa em um bloco com nome, que pode ser executado quando necessário. Neste programa, `Anunciar` é uma função local, definida no próprio trecho de código, e contém a instrução que exibe a senha.',
+      'Leia `Anunciar(12)` como uma chamada da função que envia o número 12. O valor enviado é chamado de argumento. Na definição `void Anunciar(int senha)`, `int senha` é o parâmetro, o nome que permite usar o valor recebido dentro da função. Na chamada seguinte, `senha` recebe 15.',
+      'Siga a primeira chamada até o bloco entre chaves. Ele mostra Senha 12 e termina. A execução volta à linha seguinte à chamada e repete o percurso com 15. `void` indica que a função termina sem devolver um valor ao código que a chamou. Mesmo assim, ela pode exibir mensagens.'
+    ],
+    readingTitles: [
+      'Dê um nome ao trabalho repetido',
+      'Passe o valor à função',
+      'Acompanhe a chamada e a volta'
     ],
     terms: [{ term: 'Função local', meaning: 'Uma tarefa definida dentro de um trecho de código, como neste programa. Um método pertence a um tipo, como WriteLine em Console. Ambos podem receber argumentos.' }],
     code: 'Anunciar(12);\nAnunciar(15);\n\nvoid Anunciar(int senha)\n{\n    Console.WriteLine("Senha " + senha);\n}',
@@ -36,10 +41,15 @@ const units: Unit[] = [
   {
     id:'M02', title:'Receba de volta um resultado', goal:'Distinguir o que volta para o código do que aparece no painel.',
     before:'Acompanhar uma chamada com um número e saber guardar o resultado de uma conta.', reviewLesson:'M01',
-    paragraphs:[
-      'A fila leva dez minutos e o deslocamento leva mais cinco. Precisamos calcular o tempo completo para usar em outros lugares. Uma função pode fazer a conta e entregar um número a quem pediu.',
-      'Leia int ComCaminho(int espera) em duas partes. O primeiro int diz o que a função devolve. Dentro dos parênteses fica o que ela recebe. A linha return espera + 5 calcula o valor e encerra a chamada entregando esse número.',
-      'Substitua mentalmente a chamada pelo resultado. A primeira linha passa a valer int total = 15. Até agora a tela continua vazia. É a segunda linha que manda mostrar o número.'
+    paragraphs: [
+      'Em uma operação fictícia, a espera é de dez minutos e o deslocamento acrescenta cinco. A função `ComCaminho` pode calcular o tempo completo e entregar esse número ao código que fez a chamada. Assim, o resultado fica disponível para outras contas.',
+      'Leia `int ComCaminho(int espera)`. O primeiro `int` informa o tipo do valor devolvido, chamado de retorno. O `int espera` entre parênteses é o parâmetro que recebe os minutos. `return espera + 5` calcula a soma, encerra a chamada e entrega o resultado.',
+      'Na chamada `ComCaminho(10)`, `espera` recebe 10 e o retorno vale 15. Substitua mentalmente a chamada por 15 em `int total = ComCaminho(10)`, e você verá que `total` guarda esse número. Até aqui, a tela permanece vazia. A instrução `Console.WriteLine(total)` é que exibe 15.'
+    ],
+    readingTitles: [
+      'Calcule um valor para reutilizar',
+      'Leia o tipo de retorno e o parâmetro',
+      'Guarde o retorno e decida quando exibir'
     ],
     code:'int total = ComCaminho(10);\nConsole.WriteLine(total);\n\nint ComCaminho(int espera)\n{\n    return espera + 5;\n}',output:'15',
     explanation:'A conta está dentro da função. A decisão de mostrar o resultado está fora. Você pode usar total em outra conta sem repetir a primeira.',
@@ -58,10 +68,17 @@ const units: Unit[] = [
   {
     id:'M03',title:'Siga uma decisão dentro da função',goal:'Seguir duas chamadas e testar o número exato em que uma regra muda.',
     before:'Ler um retorno, uma comparação e um if.',reviewLesson:'M02',
-    paragraphs:[
-      'A recepção quer destacar quem esperou 30 minutos ou mais. Uma função que devolve bool pode responder diretamente a uma pergunta com verdadeiro ou falso.',
-      'A variável chamada minutos só existe dentro da função deste exemplo. Cada chamada recebe seu próprio número. Essa região onde o nome faz sentido é o seu escopo.',
-      'Para ler if (Atrasou(30)), primeiro descubra o que Atrasou devolve. O resultado é verdadeiro, então a mensagem aparece. No segundo uso, o resultado da função vai direto ao console e aparece como False.'
+    paragraphs: [
+      'Uma recepção fictícia precisa revisar os atendimentos que chegam a 30 minutos de espera. A função `Atrasou` responde a essa pergunta com `bool`, o tipo que representa verdadeiro (`true`) ou falso (`false`). A expressão `minutos >= 30` verifica se a espera alcançou o limite.',
+      'O parâmetro `minutos` existe dentro do bloco de `Atrasou`. A região onde um nome pode ser usado chama-se escopo. Cada chamada recebe seu próprio inteiro e avalia a regra com esse valor.',
+      'Em `if (Atrasou(30))`, a função devolve `true`. O `if` usa essa resposta para entrar no bloco e imprimir Revisar. A segunda chamada recebe 29 e devolve `false`. Como ela está dentro de `Console.WriteLine`, sua resposta aparece na tela como False.',
+      'Compare a regra `minutos >= 30` com `minutos > 30`. O sinal `>=` inclui o próprio limite. Testar 29, 30 e 31 ajuda a confirmar se a função atende à regra também no ponto em que a resposta muda.'
+    ],
+    readingTitles: [
+      'Transforme uma regra em uma resposta',
+      'Entenda o escopo do parâmetro',
+      'Siga a resposta até o if',
+      'Teste a fronteira da regra'
     ],
     code:'if (Atrasou(30))\n{\n    Console.WriteLine("Revisar");\n}\nConsole.WriteLine(Atrasou(29));\n\nbool Atrasou(int minutos)\n{\n    return minutos >= 30;\n}', output:'Revisar\nFalse',
     explanation:'O if usa a resposta para escolher um caminho. A linha 5 imprime a própria resposta da segunda chamada.',
@@ -80,10 +97,17 @@ const units: Unit[] = [
   {
     id:'M04',title:'Reúna os dados de um chamado',goal:'Criar duas fichas do mesmo tipo e localizar os dados de cada uma.',
     before:'Ler números, valores verdadeiro ou falso e atribuições.',reviewLesson:'U06',
-    paragraphs:[
-      'Um chamado é um pedido de ajuda. Para reconhecer cada pedido, a recepção anota um número, o Id, e se ele continua aberto. Uma classe descreve quais dados uma ficha desse tipo pode ter. Aqui ela se chama Chamado.',
-      'Comece pelo fim do exemplo. Cada propriedade tem um tipo e um nome. int Id guarda um número inteiro. bool Aberto guarda verdadeiro ou falso. public permite o acesso no código acima. get permite ler e set permite atribuir.',
-      'Volte ao topo. new Chamado cria um objeto, uma ficha concreta. As chaves logo depois dão os valores iniciais. Cada new cria uma ficha diferente. O ponto em segundo.Id escolhe uma propriedade de uma delas.'
+    paragraphs: [
+      'Uma central fictícia recebe chamados, ou pedidos de ajuda. Cada chamado precisa de uma identificação numérica e uma indicação de que continua aberto. Uma classe descreve o tipo de ficha que o sistema pode criar. No exemplo, a classe `Chamado` aparece no fim do código.',
+      'As propriedades são os dados descritos pela classe. `int Id` representa um número inteiro e `bool Aberto` representa verdadeiro ou falso. `public` permite acessar essas propriedades no restante deste exemplo. `get` permite ler o valor e `set` permite atribuir um novo valor.',
+      'No topo, `new Chamado` cria um objeto, ou seja, uma ficha concreta dessa classe. As chaves seguintes informam os valores iniciais das propriedades. A primeira criação produz o chamado 101 aberto. A segunda produz o chamado 102 fechado. Cada `new` cria um objeto diferente.',
+      'Em `segundo.Id`, o nome antes do ponto identifica a ficha e `Id` seleciona a propriedade. Em `primeiro.Aberto`, o código consulta a situação da outra ficha. Ao acompanhar as duas impressões, você obtém 102 e True.'
+    ],
+    readingTitles: [
+      'Descreva a ficha com uma classe',
+      'Conheça as propriedades da ficha',
+      'Crie um objeto para cada chamado',
+      'Leia a propriedade da ficha certa'
     ],
     code:'Chamado primeiro = new Chamado { Id = 101, Aberto = true };\nChamado segundo = new Chamado { Id = 102, Aberto = false };\nConsole.WriteLine(segundo.Id);\nConsole.WriteLine(primeiro.Aberto);\n\nclass Chamado\n{\n    public int Id { get; set; }\n    public bool Aberto { get; set; }\n}',output:'102\nTrue',
     explanation:'O número vem do segundo objeto e a situação vem do primeiro. Definir a classe no fim do arquivo deixa as instruções do programa juntas no início.',
@@ -102,10 +126,17 @@ const units: Unit[] = [
   {
     id:'M05',title:'Escolha os chamados que devem aparecer',goal:'Passar cada ficha por uma regra e mostrar só quem atende às condições.',
     before:'Percorrer uma coleção com foreach, ler propriedades e combinar duas condições com &&.',reviewLesson:'M04',
-    paragraphs:[
-      'Uma fila tem dois pedidos. A equipe quer ler o número de cada chamado que continue aberto e esteja esperando há pelo menos 30 minutos. Vamos juntar o que você estudou.',
-      'Chamado[] indica uma coleção de fichas. Os colchetes do lado direito reúnem os objetos. Em cada volta do foreach, item aponta para uma ficha. A função recebe essa mesma ficha com o nome pedido.',
-      'pedido.Aberto já é uma pergunta com resposta verdadeira ou falsa. O sinal && exige que as duas condições valham para a mesma ficha. Se a primeira falha, a segunda nem precisa ser testada. A lista original continua inteira.'
+    paragraphs: [
+      'Uma central fictícia quer localizar os chamados que continuam abertos e alcançaram 30 minutos de espera. `Chamado[] fila` declara um array de objetos da classe `Chamado`. Os colchetes do lado direito reúnem as duas fichas criadas com `new`. Cada uma tem `Id`, `Aberto` e `Minutos`.',
+      'A cada volta de `foreach`, `item` permite acessar um dos objetos da fila. A chamada `Incluir(item)` dá à função acesso ao mesmo objeto por meio do parâmetro `pedido`. A função devolve um `bool`, que o `if` usa para decidir se executa a impressão.',
+      '`pedido.Aberto` já guarda um valor verdadeiro ou falso. `pedido.Minutos >= 30` testa o tempo de espera. O operador `&&` exige que as duas condições sejam verdadeiras para a mesma ficha. Se a primeira for falsa, C# já sabe o resultado e pula o teste da segunda.',
+      'A ficha 101 está aberta e tem 30 minutos, então o `if` permite imprimir seu `Id`. A 102 tem 40 minutos e está fechada, portanto o `if` não executa a impressão. Esse processo de selecionar os itens que satisfazem uma regra é chamado de filtro. O array original continua com as duas fichas.'
+    ],
+    readingTitles: [
+      'Reúna as fichas em um array',
+      'Envie cada ficha para a função',
+      'Combine as duas exigências com &&',
+      'Acompanhe o resultado do filtro'
     ],
     code:'Chamado[] fila = [\n    new Chamado { Id = 101, Aberto = true, Minutos = 30 },\n    new Chamado { Id = 102, Aberto = false, Minutos = 40 }\n];\nforeach (Chamado item in fila)\n{\n    if (Incluir(item))\n    {\n        Console.WriteLine(item.Id);\n    }\n}\nbool Incluir(Chamado pedido)\n{\n    return pedido.Aberto && pedido.Minutos >= 30;\n}\nclass Chamado\n{\n    public int Id { get; set; }\n    public bool Aberto { get; set; }\n    public int Minutos { get; set; }\n}',output:'101',
     explanation:'A ficha 101 está aberta e chegou a 30. A 102 tem uma espera maior, mas está fechada. O mesmo raciocínio servirá para consultar uma lista por meio de uma API.',

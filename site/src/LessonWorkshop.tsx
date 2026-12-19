@@ -55,10 +55,23 @@ export function FirstMessageExperiment({ attempt, change, heading, onNext }: Wor
     </section>
     {first && <section className="message-guide">
       <h3>{draft ? 'Sua nova instrução' : 'A instrução que você executou'}</h3>
-      <StudyCode code={'Console.WriteLine(' + literal + ');'} label="Instrução com a sua mensagem" />
-      <p>Em C# (lê-se “C sharp”), <code>Console.WriteLine</code> significa “mostre uma linha”. O texto entre aspas é a mensagem. O resultado na tela é a <strong>saída</strong>.</p>
+      <div className="message-guide-grid">
+        <figure className="study-console course-example">
+          <figcaption><span className="study-file">Program.cs</span><span>Instrução em C#</span></figcaption>
+          <StudyCode code={'Console.WriteLine(' + literal + ');'} label="Instrução com a sua mensagem" />
+          <div className="study-console-output">
+            <span>{draft ? 'Saída esperada ao executar' : 'Mensagem mostrada'}</span>
+            <pre tabIndex={0} aria-label={draft ? 'Saída esperada ao executar' : 'Mensagem mostrada'}><code>{draft ? message : display}</code></pre>
+          </div>
+        </figure>
+        <dl className="message-guide-terms">
+          <div><dt>Instrução</dt><dd>Aqui, <code>Console.WriteLine</code> pede ao programa para mostrar uma linha com a mensagem.</dd></div>
+          <div><dt>Mensagem</dt><dd>O texto entre aspas é o que queremos mostrar.</dd></div>
+          <div><dt>Saída</dt><dd>É o resultado que aparece na tela após executar.</dd></div>
+        </dl>
+      </div>
     </section>}
-    <p className="course-meta simulation-note">Esta é uma simulação. Na aula 7, você pode executar o programa no seu computador.</p>
+    <p className="course-meta simulation-note">C# se lê “C sharp”. Esta é uma simulação. Na aula 7, você pode executar o programa no seu computador.</p>
   </>;
 }
 

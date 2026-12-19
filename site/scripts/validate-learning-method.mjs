@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { loadTypeScript } from './load-typescript.mjs';
 import { fileURLToPath } from 'node:url';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const { guidedIds, getGuidedLesson, setupLesson } = loadTypeScript(fileURLToPath(new URL('../src/data/guidedCourse.ts', import.meta.url)));
+for (const id of guidedIds.filter(id => id !== setupLesson.id)) {
+  const { paragraphs, readingTitles } = getGuidedLesson(id);
+  assert.equal(readingTitles?.length, paragraphs.length, id + ' precisa de um título por trecho');
+  paragraphs.forEach((paragraph, index) => {
+    assert.ok(readingTitles[index].trim() && paragraph.trim(), id + ' contém trecho vazio');
+    assert.ok(!paragraph.replace(/`[^`]+`/g, '').includes('`'), id + ' contém código mal delimitado');
+  });
+}
 const lab=JSON.parse(read('src/data/laboratory.json'));
 const mastery=JSON.parse(read('src/data/lab-mastery.json'));
 const transfer=JSON.parse(read('src/data/module-transfer.json'));

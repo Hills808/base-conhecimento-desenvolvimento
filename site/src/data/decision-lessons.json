@@ -5,10 +5,15 @@
     "goal": "Ler uma comparação e prever se o resultado será verdadeiro ou falso.",
     "before": "Saber ler um valor guardado em uma variável.",
     "reviewLesson": "I05",
+    "readingTitles": [
+      "Qual regra a fila precisa seguir?",
+      "Inclua o próprio limite",
+      "Guarde a resposta"
+    ],
     "paragraphs": [
-      "A equipe marca uma espera a partir de 30 minutos. Antes de mostrar qualquer aviso, o programa precisa responder a uma pergunta: a duração chegou a 30 minutos?",
-      "Leia espera >= 30 como “espera é maior ou igual a 30?”. O operador > pergunta “é maior?”. O operador >= inclui o próprio 30.",
-      "Em C#, o tipo bool guarda uma resposta com dois valores possíveis: true (verdadeiro) ou false (falso). No código, escrevemos em minúsculas. Ao mostrar um bool, o console escreve True ou False."
+      "Uma equipe de atendimento sinaliza quem espera há 30 minutos ou mais. Para saber se deve sinalizar alguém, compare a duração da espera com esse limite.",
+      "Leia `espera >= 30` como a pergunta “a espera é maior ou igual a 30?”. O símbolo `>` significa maior que. Com `>=`, o próprio 30 também atende à regra.",
+      "A comparação produz uma resposta verdadeira ou falsa. Em C#, guardamos essa resposta no tipo `bool`, que aceita `true` ou `false`, escritos em minúsculas no código. O console os mostra como True ou False."
     ],
     "terms": [
       {
@@ -50,10 +55,17 @@
     "goal": "Encontrar o bloco que será executado quando uma condição for verdadeira ou falsa.",
     "before": "Conseguir ler comparações com > e >=.",
     "reviewLesson": "U06",
+    "readingTitles": [
+      "Qual aviso a pessoa deve receber?",
+      "Localize o caminho da reserva",
+      "Encontre o caminho da espera",
+      "Siga depois da escolha"
+    ],
     "paragraphs": [
-      "Uma sala registra vagas disponíveis. Se houver pelo menos uma vaga, o programa avisa que a reserva pode ser feita. Caso contrário, avisa que há lista de espera.",
-      "if significa “se”. A pergunta fica dentro dos parênteses. O trecho entre as chaves { e } é o bloco que executa quando a resposta é true.",
-      "else significa “senão”. Seu bloco executa quando a pergunta do if dá false. Depois da decisão, o programa segue para a próxima instrução fora dos blocos."
+      "Em uma sala de atendimento, quem encontra pelo menos uma vaga pode fazer uma reserva. Quando as vagas acabam, a pessoa recebe um aviso de lista de espera.",
+      "`if` significa “se”. A pergunta fica nos parênteses. Se a resposta for `true`, o programa executa as instruções entre as chaves `{` e `}`, que formam um bloco.",
+      "`else` sign`if`ica “senão”. Quando a pergunta do if dá `false`, o programa executa o bloco do `else`. No exemplo, esse caminho informa que há lista de espera.",
+      "Após escolher e executar um dos blocos, o programa segue para a próxima instrução fora deles. Assim, Consulta encerrada aparece depois de qualquer um dos avisos."
     ],
     "terms": [
       {
@@ -115,10 +127,17 @@
     "goal": "Distinguir uma linha vazia, um texto com zero e a ausência de uma linha.",
     "before": "Reconhecer uma comparação de igualdade com ==.",
     "reviewLesson": "U06",
+    "readingTitles": [
+      "O que você enviou ao apertar Enter?",
+      "Experimente enviar zero caracteres",
+      "E se nenhuma linha chegar?",
+      "Leia o tipo da entrada"
+    ],
     "paragraphs": [
-      "Console.ReadLine() espera uma linha. Ao digitar 30 e apertar Enter, você envia o texto \"30\". O programa ainda precisa converter esse texto se quiser somar minutos.",
-      "Ao apertar Enter sem digitar, você envia uma linha vazia, escrita \"\" no código. Quando a fonte de entrada chega ao fim e nenhuma linha pode ser lida, o método retorna null, que indica ausência de valor.",
-      "O tipo string representa texto. Em string? entrada, o ? indica que entrada também pode guardar null. Vamos comparar os três casos separadamente."
+      "Ao registrar minutos de espera, `Console.ReadLine()` lê uma linha. Se você digitar 30 e apertar Enter, o programa recebe o texto `\"30\"`. Para calcular com esse valor, ainda será preciso convertê-lo em número.",
+      "Se apertar Enter sem digitar nada, você envia uma linha vazia, representada por `\"\"` no código. Ao digitar 0, envia o texto `\"0\"`, que tem um caractere.",
+      "Imagine que a fonte de entrada terminou e nenhuma linha pôde ser lida. Nesse caso, `ReadLine` retorna `null`, que indica ausência de valor.",
+      "O tipo `string` representa texto. Em `string? entrada`, o `?` indica que a variável pode conter `null`. Assim, podemos conferir separadamente o texto digitado, a linha vazia e o fim da entrada."
     ],
     "terms": [
       {
@@ -180,10 +199,17 @@
     "goal": "Explicar o resultado de TryParse e decidir quando usar o número obtido.",
     "before": "Ler um if e distinguir texto presente, vazio e ausente.",
     "reviewLesson": "U08A",
+    "readingTitles": [
+      "Prepare a quantidade para calcular",
+      "Tente obter um inteiro",
+      "Escolha o que fazer com a resposta",
+      "Confira o que a fila aceita"
+    ],
     "paragraphs": [
-      "Queremos somar 5 aos minutos digitados. O teclado entrega texto. Precisamos descobrir se esse texto representa um inteiro antes de usar a soma.",
-      "int.TryParse(texto, out int minutos) tenta converter o texto. Ele devolve true ou false em conseguiu. A anotação out int minutos cria um lugar para receber o inteiro obtido na tentativa.",
-      "Com true, use minutos no cálculo. Com false, oriente a pessoa a digitar um inteiro. Converter \"-2\" funciona. Decidir se uma espera negativa é permitida é uma regra extra do sistema."
+      "Você quer acrescentar 5 minutos à espera digitada. Como o teclado entrega texto, primeiro é preciso descobrir se ele representa um número inteiro.",
+      "`int.TryParse(texto, out int minutos)` tenta a conversão. O resultado da tentativa, `true` ou `false`, é guardado em `conseguiu`. A expressão `out int minutos` declara a variável que recebe o número quando a conversão dá certo.",
+      "Se `conseguiu` for `true`, use `minutos` no cálculo. Se for `false`, oriente a pessoa a digitar um número inteiro. Nessa falha, `minutos` recebe `0`, por isso é importante conferir `conseguiu`.",
+      "O texto `\"-2\"` consegue virar o número inteiro `-2`. Para impedir que uma espera negativa seja aceita, você precisará de uma regra adicional."
     ],
     "terms": [
       {
@@ -243,10 +269,17 @@
     "goal": "Ler “e” e “ou” em uma regra e prever quando a segunda pergunta será feita.",
     "before": "Conseguir dizer o que torna uma condição verdadeira ou falsa.",
     "reviewLesson": "U07",
+    "readingTitles": [
+      "Estabeleça as duas condições",
+      "Confira primeiro o tamanho do grupo",
+      "Entenda quando o programa para de avaliar",
+      "Quando basta uma condição?"
+    ],
     "paragraphs": [
-      "Para dividir 8 vagas entre as pessoas de um grupo, precisamos que o grupo tenha pelo menos uma pessoa e que cada pessoa receba pelo menos uma vaga. && significa “e”: as duas partes precisam dar true.",
-      "O programa confere da esquerda para a direita. Se pessoas > 0 der false, a resposta inteira já é falsa. Ele pula 8 / pessoas, evitando a divisão por zero. Essa avaliação que termina assim que já se sabe a resposta é chamada de curto-circuito.",
-      "Com ||, leia “ou”. Basta uma das partes dar true. Por exemplo, minutos < 0 || minutos > 120 é verdadeiro quando a duração sai por um dos lados da faixa permitida."
+      "Para dividir 8 vagas entre um grupo, você precisa de pelo menos uma pessoa e de pelo menos uma vaga por pessoa. Em C#, `&&` significa “e” e exige que as duas condições sejam verdadeiras.",
+      "O programa avalia `pessoas > 0` primeiro. Com 0 pessoas, a comparação dá `false` e já define a resposta. O programa pula `8 / pessoas`, evitando uma divisão por zero.",
+      "A avaliação segue da esquerda para a direita. Encerrar a avaliação assim que o resultado é conhecido recebe o nome de curto-circuito.",
+      "Com `||`, leia “ou”: basta uma condição verdadeira. Por exemplo, `minutos < 0 || minutos > 120` sinaliza uma duração fora da faixa. Se a primeira condição for `true`, a segunda é pulada."
     ],
     "terms": [
       {
@@ -287,10 +320,17 @@
     "goal": "Transformar uma regra em faixas e escolher um teste que mostra um erro.",
     "before": "Acompanhar um if e dizer quando uma comparação é verdadeira.",
     "reviewLesson": "U07",
+    "readingTitles": [
+      "Defina as faixas de espera",
+      "Faça uma pergunta por vez",
+      "Escolha três valores para testar",
+      "Onde um símbolo faz diferença?"
+    ],
     "paragraphs": [
-      "Na Mesa de atendimento, espera negativa é inválida. Uma espera de 30 minutos ou mais deve receber aviso de atraso. As outras esperas ficam dentro do prazo.",
-      "else if significa “senão, se”. O programa só faz essa segunda pergunta se a primeira der false. Na sequência if, else if, else, o primeiro bloco que serve é o que executa.",
-      "Para testar “30 ou mais”, escolha um valor abaixo, o próprio limite e um acima. Com 29 e 31, > e >= dão as mesmas respostas. O 30 revela a diferença."
+      "Na Mesa de atendimento, uma espera negativa é inválida. A partir de 30 minutos, a espera está atrasada. De 0 a 29 minutos, ela está dentro do prazo.",
+      "`else if` sign`if`ica “senão, se”. A segunda pergunta só ocorre quando o if dá `false`. Na sequência `if`, `else if`, `else`, executa-se o primeiro bloco cuja condição é verdadeira, ou o `else` quando todas são falsas.",
+      "Para conferir a regra de atraso, escolha 29, 30 e 31. Você está testando um valor abaixo do limite, outro exatamente nele e outro acima. Chamamos esses valores de casos de fronteira.",
+      "Compare `>` com `>=` usando 29 e 31. Os resultados coincidem nos dois operadores. Ao testar 30, somente `>=` inclui o próprio limite, revelando uma eventual troca de símbolo."
     ],
     "terms": [
       {
@@ -364,10 +404,17 @@
     "goal": "Juntar leitura, conversão e decisões em um programa que você consegue explicar.",
     "before": "Entender TryParse, if e as fronteiras de uma faixa.",
     "reviewLesson": "U10",
+    "readingTitles": [
+      "Separe duas etapas de decisão",
+      "Leia a condição com o sinal !",
+      "Aplique as regras da sala",
+      "Planeje seus testes"
+    ],
     "paragraphs": [
-      "Antes de escrever o classificador da Mesa de atendimento, vamos ler um programa de reservas. Ele decide em duas etapas: primeiro verifica se recebeu um inteiro e depois aplica as regras da sala.",
-      "O sinal ! significa “não”. Se converteu é false, !converteu é true. O primeiro bloco então pede uma entrada válida. Para um inteiro, o programa segue para conferir as regras de quantidade.",
-      "Use a mesma ordem no seu programa: receber, converter, validar e classificar. Cada caso de teste deve ter um motivo."
+      "Antes de classificar a espera da Mesa de atendimento, leia o exemplo de reservas. A primeira etapa confere se o texto pode virar um inteiro. A segunda verifica se esse número atende às regras da sala.",
+      "O sinal `!` significa “não” e inverte a resposta. Se `converteu` for `false`, `!converteu` será `true`. O primeiro bloco executa e pede que a pessoa digite um inteiro.",
+      "Quando a conversão dá certo, o programa confere se a quantidade é negativa. Verificar se um dado é aceito pelas regras chama-se validação. Depois, o programa distingue sala lotada de sala com vagas.",
+      "Use a mesma sequência para montar seu programa de espera: receber, converter, validar e classificar. Antes de executar cada teste, identifique a regra que ele deve verificar e preveja o aviso."
     ],
     "terms": [
       {

@@ -1,0 +1,297 @@
+/* Texto de estudo, exemplos comentados e atividades. As fontes são locais. */
+.station.curva :is(.guided-course, .api-course) {
+  --lesson-reading: "Atkinson Hyperlegible Next", "DM Sans", system-ui, sans-serif;
+  --lesson-measure: 65ch;
+  --lesson-body: clamp(1.09rem, 1.15vw + .3rem, 1.2rem);
+  font-family: var(--lesson-reading);
+  font-size: var(--lesson-body);
+  line-height: 1.65;
+}
+
+.station.curva .guided-course.formation {
+  max-width: 66rem;
+  padding-top: clamp(1.1rem, 3vw, 2.2rem);
+}
+
+.station.curva .guided-course .course-title {
+  margin-bottom: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+
+/* A regra global dos títulos usa !important. Limite a exceção às aulas. */
+.station.curva :is(.guided-course, .api-course) :is(h1, h2, h3, h4) {
+  font-family: var(--station-display) !important;
+}
+
+.station.curva .guided-course .course-title h1 {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  letter-spacing: -.043em;
+  line-height: 1.12;
+  max-width: 31ch;
+}
+
+.station.curva .guided-course .course-title > p,
+.station.curva .api-course header > p {
+  font-family: var(--lesson-reading);
+  font-size: clamp(1.13rem, 2vw, 1.25rem);
+  max-width: var(--lesson-measure);
+  line-height: 1.5;
+}
+
+.station.curva .guided-course :is(.course-topline, .course-steps, button, summary, .formation-note, .course-meta),
+.station.curva .api-course :is(nav, button, summary) {
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.station.curva .guided-course .course-steps {
+  margin-block: 0 clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.station.curva .guided-course .course-lesson-content:not(.is-wide) {
+  max-width: 49rem;
+}
+
+.station.curva .guided-course .course-lesson-content :is(p, li, dd, legend, .course-options label),
+.station.curva .api-course .api-lesson :is(p, li, dd, legend) {
+  font-family: var(--lesson-reading);
+  font-size: var(--lesson-body);
+  line-height: 1.6;
+  letter-spacing: .002em;
+}
+
+.station.curva :is(.guided-course, .api-course) :is(.course-lesson-content, .api-lesson) p {
+  max-width: var(--lesson-measure);
+  margin-block: .7rem 1rem;
+}
+
+.station.curva .guided-course .course-lesson-content h2 {
+  font-size: clamp(1.6rem, 3vw, 2.08rem);
+  line-height: 1.22;
+  letter-spacing: -.035em;
+  margin: 0 0 .95rem;
+}
+
+.station.curva .guided-course .course-lesson-content h3,
+.station.curva .api-course .api-lesson h3 {
+  font-size: clamp(1.21rem, 2vw, 1.43rem);
+  letter-spacing: -.027em;
+  line-height: 1.3;
+}
+
+.station.curva .guided-course .course-understand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.2vw, 2.2rem);
+}
+
+.station.curva .guided-course .course-reading {
+  width: min(100%, var(--lesson-measure));
+}
+
+.station.curva .guided-course .course-reading-block {
+  margin: 0 0 1.5rem;
+}
+
+.station.curva .guided-course .course-reading-block:last-child { margin-bottom: 0; }
+.station.curva .guided-course .course-reading-block h3 { margin: 0 0 .4rem; }
+.station.curva .guided-course .course-reading-block p { margin: 0; }
+.station.curva .guided-course .course-reading > h2 + .course-reading-block h3 {
+  font-size: 1.15rem;
+  font-weight: 740;
+}
+
+.station.curva .guided-course .course-workspace {
+  padding: clamp(.85rem, 3.2vw, 1.75rem);
+  border: 1px solid var(--brand-border);
+  border-radius: 18px;
+  background: var(--brand-surface);
+}
+
+.station.curva .guided-course .course-workspace > h3 { margin: 0 0 1.15rem; }
+.station.curva .guided-course .course-example-grid,
+.station.curva .guided-course .message-guide-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.6vw, 1.85rem);
+  align-items: start;
+}
+
+.station.curva .guided-course .course-example {
+  overflow: hidden;
+  width: 100%;
+  margin: 0;
+  box-shadow: none;
+}
+
+.station.curva .guided-course .course-example figcaption {
+  font-family: "DM Sans", system-ui, sans-serif;
+  padding: .85rem 1rem;
+  font-size: .82rem;
+}
+
+.station.curva :is(.guided-course, .api-course) :is(.study-code, .study-console-output pre) {
+  font-family: var(--station-code);
+  font-size: clamp(.86rem, 1.4vw, 1rem);
+  line-height: 1.75;
+}
+
+.station.curva .guided-course .course-code-line.is-active {
+  font-weight: 400;
+}
+
+.station.curva .guided-course :is(.course-example-main, .course-example-notes) h4 {
+  margin: 0 0 .5rem;
+  font: 750 1.08rem/1.35 var(--station-display);
+  letter-spacing: -.015em;
+}
+
+.station.curva .guided-course .course-example-main h4 { margin-top: 1.15rem; }
+.station.curva .guided-course :is(.course-example-main, .course-example-notes) p {
+  font-size: 1.075rem;
+  margin-block: .35rem .9rem;
+}
+
+.station.curva .guided-course .course-line-guide {
+  border-inline-start: 1px solid var(--brand-border);
+  padding-inline-start: clamp(1rem, 2vw, 1.5rem);
+}
+
+.station.curva .guided-course .course-line-label {
+  display: block;
+  color: var(--brand-accent);
+  font: 700 .85rem/1.4 "DM Sans", system-ui, sans-serif;
+  margin-bottom: .65rem;
+}
+
+.station.curva .guided-course .course-line-state .course-line-snippet {
+  color: var(--brand-text);
+  background: var(--brand-tint);
+  border-inline-start: 3px solid var(--brand-accent);
+  padding: .5rem .7rem;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+  border-radius: 0 .45rem .45rem 0;
+}
+
+.station.curva .guided-course .course-line-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+
+.station.curva .guided-course .course-line-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .45rem .85rem;
+  font-size: .9rem;
+  margin: 0;
+}
+
+.station.curva .guided-course .course-line-controls button:not(:disabled):last-child {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: var(--brand-on-accent);
+  font-weight: 700;
+}
+
+.station.curva .guided-course .course-line-controls button:disabled {
+  opacity: 1;
+  color: var(--brand-muted);
+  background: var(--brand-page);
+  border-color: var(--brand-border);
+}
+
+.station.curva .guided-course .course-reading-block p code {
+  display: inline;
+  color: var(--brand-text);
+  background: var(--brand-tint);
+  border-radius: .25em;
+  padding: .08em .24em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  font-size: .85em;
+  overflow-wrap: anywhere;
+}
+
+.station.curva .guided-course .message-guide { max-width: 100%; margin-top: 1.85rem; }
+.station.curva .guided-course .message-guide > h3 { margin-bottom: 1rem; }
+.station.curva .guided-course .message-guide-terms { margin: 0; }
+.station.curva .guided-course .message-guide-terms > div + div { margin-top: .85rem; }
+.station.curva .guided-course .message-guide-terms dt {
+  font: 720 1rem/1.4 var(--station-display);
+  margin: 0 0 .15rem;
+}
+.station.curva .guided-course .message-guide-terms dd { margin: 0; font-size: 1.075rem; line-height: 1.5; }
+
+.station.curva .guided-course .course-disclosure { margin-block: 1.05rem; }
+.station.curva .guided-course .course-help {
+  background: var(--brand-surface);
+  border-color: var(--brand-accent);
+  border-radius: 0 10px 10px 0;
+  padding-inline: 1rem;
+}
+
+.station.curva .guided-course .course-disclosure > summary {
+  font-size: 1rem;
+  min-height: 44px;
+  padding-block: .7rem;
+}
+
+.station.curva .guided-course .course-lesson-content .course-video {
+  margin-top: 1.75rem;
+}
+
+.station.curva .guided-course .course-lesson-content .course-meta,
+.station.curva .api-course .api-lesson .course-meta {
+  font-size: .95rem;
+  line-height: 1.5;
+  color: var(--brand-muted);
+}
+
+.station.curva .guided-course .course-options {
+  margin-block: 1.4rem;
+}
+
+.station.curva .guided-course .course-options legend {
+  color: var(--brand-text);
+  font-weight: 700;
+}
+
+.station.curva .guided-course .course-workshop {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+}
+
+.station.curva .guided-course .course-actions {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+}
+
+@media (max-width: 49rem) {
+  .station.curva .guided-course .course-example-grid,
+  .station.curva .guided-course .message-guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .station.curva .guided-course .course-lesson-content .course-workspace { border-radius: 14px; }
+  .station.curva .guided-course .course-line-guide {
+    padding-inline-start: 0;
+    padding-top: 1.1rem;
+    border-inline-start: 0;
+    border-top: 1px solid var(--brand-border);
+  }
+  .station.curva .guided-course .course-line-controls button { flex: 1; }
+}
+
+@media (max-width: 46rem) {
+  .station.curva .guided-course .message-sign { grid-row: 2; }
+}
+
+@media (max-width: 28rem) {
+  .station.curva .guided-course.formation { padding-inline: 1rem; }
+  .station.curva .guided-course .course-reading-block { margin-bottom: 1.2rem; }
+  .station.curva .guided-course .course-steps button { font-size: .89rem; }
+  .station.curva .guided-course .course-workspace { padding-inline: .7rem; }
+  .station.curva .guided-course .course-example figcaption { padding: .6rem .8rem; }
+}

@@ -6,10 +6,16 @@
     "before": "Saber consultar uma variável e comparar um número com zero.",
     "reviewLesson": "U10",
     "paragraphs": [
-      "Imagine três senhas sobre a mesa, na ordem em que foram emitidas. A primeira tem o número 24, a segunda tem o número 51 e a terceira tem o número 37. Se alguém pedir a segunda senha, você conta até a segunda ficha e lê o que está escrito nela. O número da ficha e o lugar dela na fila podem ser bem diferentes.",
-      "Em C#, um array guarda vários valores do mesmo tipo em uma ordem definida. Em int[] senhas = [24, 51, 37];, int[] diz que cada item é um inteiro. Os colchetes depois do sinal de igual contêm os valores iniciais na ordem em que serão guardados. Esse array tem três lugares.",
-      "Cada lugar tem um número chamado índice. A contagem começa em zero. Para ler essa fila, escreva os índices 0, 1 e 2 no papel e, embaixo deles, escreva 24, 51 e 37. Para encontrar senhas[1], localize a coluna 1 e desça até o valor. A expressão senhas.Length informa quantos lugares existem.",
-      "O tamanho de um array fica fixo depois que ele é criado. Seus valores podem mudar. Se o tamanho for 3, os índices válidos vão de 0 a 2. Tentar ler senhas[3] nesse caso interrompe a execução com um erro de índice. Um array vazio, escrito int[] senhas = [];, tem tamanho zero e precisa de uma verificação antes de acessar o primeiro item."
+      "Imagine três senhas sobre a mesa, na ordem de emissão: 24, 51 e 37. Em C#, um array guarda vários valores do mesmo tipo em uma ordem definida. Leia `int[] senhas = [24, 51, 37]` como a criação de um array de inteiros chamado `senhas`. Os colchetes à direita do sinal de igual reúnem seus valores iniciais.",
+      "Cada lugar tem um número chamado índice. A contagem começa em zero. Anote os índices 0, 1 e 2 acima das senhas 24, 51 e 37. No exemplo, `indice` guarda 1. Para ler `senhas[indice]`, procure a posição 1, que contém o número 51.",
+      "A propriedade `Length` informa a quantidade de lugares do array. Aqui `senhas.Length` vale 3. O tamanho é fixo a partir da criação, mas os valores nas posições existentes podem mudar.",
+      "Com três lugares, os índices válidos vão de 0 a 2. Tentar acessar `senhas[3]` causa um erro de índice e interrompe o programa deste exemplo. Um array vazio, criado com `int[] senhas = [];`, tem `Length` igual a zero. Confira se há pelo menos um item antes de ler o índice 0."
+    ],
+    "readingTitles": [
+      "O array guarda uma sequência",
+      "O índice localiza a senha",
+      "Length conta os lugares",
+      "Verifique os limites do array"
     ],
     "terms": [
       {
@@ -81,10 +87,16 @@
     "before": "Saber localizar um valor dentro de um array e atualizar uma variável com =.",
     "reviewLesson": "U11",
     "paragraphs": [
-      "A recepção anotou três esperas, de 4, 1 e 3 minutos. No papel, você poderia começar do zero, passar o dedo por cada anotação e somar o número ao total do momento. Esse mesmo procedimento serve para uma folha com cinquenta esperas.",
-      "foreach significa “para cada”. Leia foreach (int espera in minutos) como “para cada inteiro do array minutos, chame o valor desta volta de espera”. Na primeira volta, espera vale 4. Quando as instruções entre as chaves terminam, o foreach busca o item seguinte e executa o mesmo bloco com esse outro valor. Cada passagem pelo bloco é uma iteração.",
-      "O total precisa continuar de onde parou. Por isso int total = 0; vem antes do foreach e executa uma vez. Em total = total + espera;, primeiro leia os valores do lado direito. Depois guarde a soma no nome à esquerda. Uma variável que conserva o resultado parcial de várias voltas recebe o nome de acumulador.",
-      "A instrução que mostra total vem depois da chave de fechamento. Ela executa quando todos os itens já foram visitados. Com um array vazio, o bloco não recebe nenhuma visita e essa instrução mostra o valor inicial. Se quiser ver as somas parciais enquanto investiga o programa, coloque um WriteLine dentro do bloco, depois da soma."
+      "Uma recepção fictícia registrou esperas de 4, 1 e 3 minutos. Para calcular o tempo total de espera, comece do zero e acrescente cada espera ao total. O mesmo procedimento serve para uma sequência com cinquenta registros.",
+      "Leia `foreach (int espera in minutos)` como “para cada inteiro do array `minutos`, use o nome `espera` para o valor desta volta”. A cada iteração, ou passagem pelo bloco entre chaves, o `foreach` disponibiliza o próximo item do array. No exemplo, `espera` vale 4, depois 1, depois 3.",
+      "Uma variável que guarda um resultado parcial entre as voltas chama-se acumulador. Declare `int total = 0;` antes do `foreach` para começar no zero uma única vez. Em `total = total + espera;`, calcule primeiro a soma à direita e guarde-a novamente em `total`. Anote os valores guardados após cada volta: 4, 5 e 8.",
+      "`Console.WriteLine(total)` está depois da chave de fechamento. Por isso, a impressão ocorre uma única vez e mostra 8. Com um array vazio, nenhuma volta ocorre e a impressão mostra o zero inicial. Para investigar as somas parciais, coloque outro `WriteLine` dentro do bloco, depois da soma."
+    ],
+    "readingTitles": [
+      "Acompanhe uma espera por vez",
+      "O foreach visita os itens",
+      "O acumulador guarda a soma",
+      "Identifique o momento da impressão"
     ],
     "terms": [
       {
@@ -152,10 +164,16 @@
     "before": "Saber como o índice zero e o tamanho do array se relacionam e como funciona uma repetição.",
     "reviewLesson": "U12",
     "paragraphs": [
-      "Uma técnica quer saber em quais guichês os atrasos chegaram a cinco minutos. Ela recebeu um array com uma duração por guichê. O índice identifica o guichê no sistema. Se o código só mostrasse a duração, ela perderia a informação sobre onde agir.",
-      "O for permite cuidar da posição em uma variável. Dentro dos parênteses há três partes. Em int i = 0, a letra i é o nome escolhido para o índice. Esse primeiro trecho executa uma vez. Em i < esperas.Length, o programa verifica se a posição ainda existe antes de cada volta. Se a resposta for verdadeira, ele entra nas chaves.",
-      "A terceira parte, i++, vem escrita ao lado da condição, mas só executa depois que o bloco termina. Aqui i++ aumenta o índice em uma unidade, como i = i + 1. O próximo passo é voltar à condição. Leia na ordem de execução. O computador inicia o contador, confere a condição, usa a posição, avança e volta a conferir.",
-      "O array do exemplo tem três posições, de 0 a 2. A condição permite visitar a posição 2. Depois dela, i passa a 3 e a comparação 3 < 3 resulta em false. É essa conferência que protege o acesso esperas[i]. Com um array vazio, a comparação inicial 0 < 0 já encerra o percurso."
+      "Uma central fictícia registra um tempo de espera por guichê em um array. A equipe precisa localizar os guichês com espera de cinco minutos ou mais. O índice identifica o guichê no sistema. O valor na posição informa o tempo de espera. O `for` permite acompanhar ambos.",
+      "Leia as duas primeiras partes de `for (int i = 0; i < esperas.Length; i++)`. A primeira, `int i = 0`, cria o contador `i` uma única vez, na posição inicial. A segunda, `i < esperas.Length`, é a condição testada antes de cada volta. Se for verdadeira, o bloco entre chaves executa e `esperas[i]` consulta a posição atual.",
+      "A terceira parte, `i++`, aumenta `i` em uma unidade, como `i = i + 1`. Ela executa depois do bloco. Em seguida, o programa volta a testar a condição. No exemplo, os valores visitados são 2, 7 e 1. O `if` só imprime `i` quando o valor consultado é maior ou igual a cinco, por isso aparece 1, o índice de 7.",
+      "O array tem `Length` igual a 3. Depois da volta com índice 2, `i` passa a 3. A comparação `3 < 3` resulta em `false` e encerra o `for` antes do acesso à posição 3. Com um array vazio, `0 < 0` já é falso no primeiro teste."
+    ],
+    "readingTitles": [
+      "Quando a posição importa",
+      "Inicie e teste o contador",
+      "Avance após cada volta",
+      "Pare antes do índice inválido"
     ],
     "terms": [
       {
@@ -223,10 +241,16 @@
     "before": "Saber testar uma condição e atualizar um contador dentro de uma repetição.",
     "reviewLesson": "U13",
     "paragraphs": [
-      "Uma van sai com duas pessoas por viagem. Cada viagem só começa quando as duas vagas são preenchidas. Com cinco pessoas esperando, saem duas viagens e uma pessoa continua na fila. Um jeito de escrever a regra é repetir o embarque enquanto houver pelo menos duas pessoas.",
-      "while significa “enquanto”. A pergunta entre parênteses é feita antes de entrar no bloco e outra vez depois de cada volta. Se ela já for falsa no início, o programa segue diretamente para a primeira instrução depois das chaves. Esse teste distingue while de uma instrução que deve executar ao menos uma vez.",
-      "Aqui naFila representa quem ainda aguarda e viagens guarda quantas partidas já ocorreram. Durante o embarque, a primeira variável diminui de dois em dois. Isso aproxima a fila de um tamanho menor que dois, que torna a condição falsa. Aumentar só o contador de viagens deixaria a condição verdadeira para sempre quando a fila começasse cheia.",
-      "Antes de rodar um while que você acabou de escrever, aponte no papel a condição de permanência e a linha que muda o dado usado nela. Se ele depende de uma leitura, a nova leitura precisa acontecer a cada volta. Se o programa ficar repetindo sem parar no terminal, use Ctrl + C para interromper e examine essas duas partes."
+      "Uma van fictícia só parte quando preenche duas vagas. Com cinco pessoas esperando, cada partida retira duas da fila. A regra se repete enquanto houver pelo menos duas pessoas. O resultado esperado é de duas viagens e uma pessoa aguardando.",
+      "`while` significa “enquanto”. O programa testa a condição entre parênteses antes de entrar no bloco e novamente antes de cada volta seguinte. Se `naFila` começa abaixo de 2, o bloco executa zero vezes e o programa segue para as instruções após a chave de fechamento.",
+      "`naFila` guarda o número de pessoas que ainda esperam. A instrução `naFila = naFila - 2` faz esse número passar de 5 para 3 e depois para 1. Já `viagens` conta as partidas, passando de 0 para 1 e depois para 2. Com `naFila` igual a 1, a condição `naFila >= 2` fica falsa e o `while` termina.",
+      "Se apenas `viagens` aumentasse, a condição que depende de `naFila` continuaria verdadeira quando a fila começasse com duas ou mais pessoas. Antes de testar um `while`, identifique sua condição e a linha que atualiza o dado usado nela. Se a condição depende de uma leitura, faça uma nova leitura a cada volta. Se uma repetição ficar presa no terminal, use Ctrl + C para interromper e examine esses dois pontos."
+    ],
+    "readingTitles": [
+      "Repita enquanto houver embarque",
+      "O while testa antes de entrar",
+      "Atualize o dado da condição",
+      "Investigue uma repetição infinita"
     ],
     "terms": [
       {
@@ -308,10 +332,16 @@
     "before": "Saber percorrer uma coleção com foreach, contar ocorrências e encerrar uma leitura com while.",
     "reviewLesson": "U14",
     "paragraphs": [
-      "Num plantão, as solicitações chegam e saem ao longo do dia. Você só descobre quantas existem depois que as pessoas entram na fila. Uma lista guarda os itens em ordem e permite que a quantidade cresça ou diminua durante a execução.",
-      "List<string> significa “lista de textos”. A palavra entre < e > define o tipo de item que entra. Às vezes você verá List<T> em um manual. Esse T representa o lugar do tipo escolhido. Vamos usar o projeto de console da aula de preparação, em que List já está disponível. O primeiro texto da lista ocupa o índice 0, como no array.",
-      "Imagine a lista como uma folha com uma categoria por linha. fila.Add(\"acesso\") acrescenta uma linha no fim. fila[0] = \"impressão\" corrige o texto de uma linha que já existe. fila.RemoveAt(1) retira a linha do índice 1. Quem estava depois dela sobe uma posição. Para fazer a correção ou retirada, o índice precisa existir naquele momento.",
-      "A propriedade Count informa quantos itens a lista contém agora. No relatório final você vai precisar de duas respostas diferentes. A quantidade total vem de Count. Para obter a quantidade de uma categoria, percorra os itens e aumente seu contador quando o texto daquela categoria aparecer."
+      "Num plantão fictício, as solicitações de suporte chegam e saem ao longo do dia. A quantidade pode mudar depois que você cria a fila. Uma lista guarda itens em ordem e permite acrescentar ou retirar registros durante a execução.",
+      "`List<string>` significa “lista de textos”. Entre `<` e `>` fica o tipo dos itens, neste caso `string`. Em `List<T>`, forma que você verá nos manuais, `T` representa esse tipo a ser escolhido. No projeto de console da aula de preparação, `List` já está disponível. Os índices começam em zero, como no array.",
+      "A fila começa com os textos cópia e rede. `fila.Add(\"acesso\")` acrescenta o texto no fim. `fila[0] = \"impressão\"` muda o item na primeira posição. `fila.RemoveAt(1)` retira o texto rede e desloca acesso para o índice 1. Para corrigir ou retirar um item, a posição indicada precisa existir naquele momento.",
+      "A propriedade `Count` informa quantos itens a lista contém agora. No exemplo, ela vale 2, e o `foreach` mostra impressão e acesso em sequência. Para obter a quantidade de uma categoria no relatório, percorra a lista e aumente um contador sempre que encontrar o texto daquela categoria."
+    ],
+    "readingTitles": [
+      "A lista cresce conforme a fila",
+      "Escolha o tipo dos itens",
+      "Altere os registros pela posição",
+      "Conte o total e cada categoria"
     ],
     "terms": [
       {

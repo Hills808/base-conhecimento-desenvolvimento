@@ -501,3 +501,13 @@ A [validação de conteúdo](https://github.com/Hills808/base-conhecimento-desen
 3. Conferir novamente a disponibilidade do Tandem e revisar seu link no catálogo e guia de idiomas quando houver página oficial funcional.
 
 Evidências da revisão em perfis descartáveis guardadas localmente. O código publicado permanece em c5c8041. Este checkpoint documental é local.
+
+## 19/12/2026 — Leitura e exemplos para quem começa do zero
+
+Na branch local aulas-didaticas, a partir de 7c39fbf. Sem publicação. O último site oficial verificado segue em c5c8041.
+
+- Reorganizadas as 23 aulas conceituais em blocos com subtítulos, explicação inicial, exemplo, resultado e leitura passo a passo. A aula 7 preserva os dois modos de prática. Tipografia local de estudo também aplicada às APIs. Nenhuma migração do progresso.
+- A primeira atividade relaciona o aviso da biblioteca à instrução, à mensagem e à saída. A prática permite consultar o código de referência. A compilação verifica se cada trecho tem título e se a marcação do código está completa.
+- Passaram a checagem de tipos, 107 testes e a verificação de notas. Compilação com 161 arquivos offline, versão 5fc9769b61d34a64. Execução dos exemplos .NET, exercícios de previsão e correção, painel de senhas e 120 programas de revisão e reforço.
+- Chrome local com perfil isolado. As três partes das 24 aulas nos dois temas em 320, 390, 768, 1280 e 1440 px totalizaram 720 verificações sem transbordamento horizontal. Percorridos 109 passos dos exemplos. Testada a primeira prática com erro, correção, registro e recarga. Conferidos os dois modos da aula 7. Axe sem violações detectadas na amostra de seis aulas e cinco partes de APIs nos dois temas.
+- Capturas locais na pasta Aulas Curva Aberta ao lado do projeto. Falta observar uma pessoa iniciante usando as primeiras aulas sem orientação. Após autorização de publicação, conferir o site oficial e a atualização offline.

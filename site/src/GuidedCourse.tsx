@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft } from 'lucide-react';
 import { builds } from './data/guidedBuild';
 import BuildPanel from './BuildPanel';
 import { apiHref } from './deskLinks';
@@ -31,20 +31,43 @@ function WorkedExample({ lesson }: { lesson: GuidedLesson }) {
   const explore = lesson.explore;
   const selected = explore?.cases.find(item => item.value === selection);
   const revealed = selected && selection === inspected ? selected : undefined;
+  const [position, setPosition] = useState(0);
+  const trace = guidedWorkshops[lesson.id].trace;
+  const step = trace[position];
+  const lines = lesson.code.split('\n');
 
   return (
     <>
-      <figure className="study-console course-example">
-        <figcaption><span className="study-file">Program.cs</span><span>Exemplo resolvido</span></figcaption>
-        {lesson.input !== undefined && <p className="study-console-input">Entrada digitada <code>{JSON.stringify(lesson.input)}</code></p>}
-        <StudyCode code={lesson.code} />
-        <div className="study-console-output">
-          <span>Saída no console</span>
-          <pre tabIndex={0} aria-label="Saída no console"><code>{lesson.output}</code></pre>
+      <h3>Veja o código e o resultado</h3>
+      <div className="course-example-grid">
+        <div className="course-example-main">
+          <figure className="study-console course-example">
+            <figcaption><span className="study-file">Program.cs</span><span>Código do exemplo</span></figcaption>
+            {lesson.input !== undefined && <p className="study-console-input">Entrada digitada <code>{JSON.stringify(lesson.input)}</code></p>}
+            <StudyCode code={lesson.code} activeLine={step.line} />
+            <div className="study-console-output">
+              <span>Saída no console</span>
+              <pre tabIndex={0} aria-label="Saída no console"><code>{lesson.output}</code></pre>
+            </div>
+          </figure>
+          <h4>O que acontece ao executar?</h4>
+          <p className="course-example-explanation">{lesson.explanation}</p>
         </div>
-      </figure>
-      <p className="course-example-explanation">{lesson.explanation}</p>
-      <CodeWalkthrough code={lesson.code} trace={guidedWorkshops[lesson.id].trace} />
+        <div className="course-example-notes">
+          <section className="course-line-guide" aria-label="Ler o exemplo linha por linha">
+            <h4>Linha por linha</h4>
+            <div className="course-line-state" aria-live="polite" aria-atomic="true">
+              <span className="course-line-label">Passo {position + 1} de {trace.length} · Linha {step.line}</span>
+              {lines.length > 1 && <p className="course-line-snippet"><code>{lines[step.line - 1]}</code></p>}
+              <p>{step.observation}</p>
+            </div>
+            {trace.length > 1 && <div className="course-line-controls">
+              <button type="button" disabled={position === 0} onClick={() => setPosition(position - 1)} aria-label="Passo anterior"><ArrowLeft size={17} aria-hidden="true"/> Anterior</button>
+              <button type="button" disabled={position === trace.length - 1} onClick={() => setPosition(position + 1)} aria-label="Próximo passo">Próximo <ArrowRight size={17} aria-hidden="true"/></button>
+            </div>}
+          </section>
+        </div>
+      </div>
 
       {explore && (
         <details className="course-disclosure">
@@ -98,16 +121,32 @@ function StudyHelp({ lesson }: { lesson: GuidedLesson }) {
   );
 }
 
+function ReadingText({ text }: { text: string }) {
+  return <>{text.split(/(`[^`]+`)/g).map((part, index) =>
+    part.startsWith('`') ? <code key={index}>{part.slice(1, -1)}</code> : part
+  )}</>;
+}
+
 function Understand({ lesson, heading }: { lesson: GuidedLesson; heading: Ref<HTMLHeadingElement> }) {
+  const reading = lesson.paragraphs.map((paragraph, index) => ({ paragraph, title: lesson.readingTitles?.[index] }));
   return (
     <div className="course-understand">
       <div className="course-reading">
         <h2 ref={heading} tabIndex={-1}>Entenda com um exemplo</h2>
-        {lesson.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-        <StudyHelp lesson={lesson} />
+        {reading.slice(0, 1).map(({ paragraph, title }) => <div className="course-reading-block" key={paragraph}>
+          {title && <h3>{title}</h3>}
+          <p><ReadingText text={paragraph} /></p>
+        </div>)}
       </div>
       <div className="course-workspace">
         <WorkedExample lesson={lesson} />
+      </div>
+      <div className="course-reading course-reading-followup">
+        {reading.slice(1).map(({ paragraph, title }) => <div className="course-reading-block" key={paragraph}>
+          {title && <h3>{title}</h3>}
+          <p><ReadingText text={paragraph} /></p>
+        </div>)}
+        <StudyHelp lesson={lesson} />
       </div>
     </div>
   );
@@ -124,6 +163,10 @@ function Practice({ lesson, attempt, change, heading }: {
     <>
       <h2 ref={heading} tabIndex={-1}>Comece com uma questão guiada</h2>
       {lesson.questionCode && <StudyCode code={lesson.questionCode} label="Código do exercício" />}
+      {!lesson.questionCode && lesson.id !== 'I01' && <details className="course-disclosure question-reference" open={['I02', 'I03', 'M02'].includes(lesson.id)}>
+        <summary>Consultar o código do exemplo</summary>
+        <StudyCode code={lesson.code} label="Código de referência da questão" />
+      </details>}
       <fieldset className="course-options">
         <legend>{lesson.prompt}</legend>
         {lesson.options.map((option, i) => (
@@ -287,8 +330,6 @@ export default function GuidedCourse({ id, attempt, change, record, issue }: {
         ))}
       </nav>
 
-      {step === 'exemplo' && !first && <LessonVideo key={id} lessonId={id} />}
-
       <section className={step === 'exemplo' && lesson ? 'course-lesson-content is-wide' : 'course-lesson-content'} aria-label={build && step === 'explicacao' ? 'Escrever' : guidedStepLabels.find(item => item.id === step)?.title}>
         {!lesson && <div className="mode-switch">
           <p><strong>Como quer praticar?</strong> Dá para estudar agora e voltar à instalação quando estiver no computador.</p>
@@ -316,6 +357,7 @@ export default function GuidedCourse({ id, attempt, change, record, issue }: {
           </details>
           <LessonVideo key={id} lessonId={id} />
         </> : <Understand lesson={lesson} heading={heading} />)}
+        {step === 'exemplo' && !first && <LessonVideo key={id} lessonId={id} />}
         {lesson && step === 'pratica' && <Practice lesson={lesson} attempt={attempt} change={saveWork} heading={heading} />}
         {step === 'pratica' && (guided || Boolean(attempt.prediction)) && <OutputPractice task={workshop.task} attempt={attempt} change={saveWork} />}
         {lesson && step === 'explicacao' && (build ? <>
