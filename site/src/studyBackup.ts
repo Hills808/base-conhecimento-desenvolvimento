@@ -14,10 +14,12 @@ import { practiceStorageKey, parsePractices, readPractices, mergePractices } fro
 import { parsePlan, planKey, readPlan } from './planStorage';
 import { stockKey, parseStock, readStock, mergeStock } from './stockProgress';
 import { billingKey } from './personalCases';
+import { incidentKey, readIncident, parseIncident } from './incidentProgress';
 import { isRecord, validDate, writeStored } from './studyStorage';
 
 export type Backup = { format: 'curva-aberta'; version: 1; exportedAt: string; data: Record<string, unknown> };
 const parsers: Record<string, (value: unknown) => unknown> = {
+  [incidentKey]: parseIncident,
   [practiceStorageKey]: parsePractices,
   [stockKey]: parseStock,
   [billingKey]: value => parseStock(value,billingKey),
@@ -29,9 +31,11 @@ const parsers: Record<string, (value: unknown) => unknown> = {
 };
 export function makeBackup(): Backup {
   const stock = readStock(), billing = readStock(billingKey);
+  const incident = readIncident();
   return { format: 'curva-aberta', version: 1, exportedAt: new Date().toISOString(), data: {
     [practiceStorageKey]: readPractices(),
     ...(Object.keys(stock).length ? { [stockKey]: stock } : {}),
+    ...(incident ? { [incidentKey]: incident } : {}),
     ...(Object.keys(billing).length ? { [billingKey]: billing } : {}),
     [adaptiveKey]: readAdaptive(), [professionalKey]: readProfessional(), [studioKey]: readStudio(), [planKey]: readPlan(),
     [deskKey]: readDesk(), [formationKey]: readFormation(), [autonomyKey]: readAutonomy(), [moduleProgressKey]: readModuleProgress(), [labKey]: readLabProgress(),
@@ -61,7 +65,7 @@ export function parseBackup(text: string): Backup {
   for (const [key, raw] of entries) {
     if (raw === null) continue;
     const cleaned = data[key] as Record<string, unknown>;
-    if (key === studioKey || key === adaptiveKey || key === planKey || key === practiceStorageKey || key === stockKey || key === billingKey) {
+    if (key === incidentKey || key === studioKey || key === adaptiveKey || key === planKey || key === practiceStorageKey || key === stockKey || key === billingKey) {
       if (!sameFields(raw, cleaned)) throw new Error('Há dados inválidos no plano, no editor ou no reforço. Nenhum dado foi alterado.');
     } else if (key === practiceKey || key === draftKey) {
       if (Object.keys(raw as object).length !== Object.keys(cleaned).length) throw new Error('Há registros inválidos no backup. Nenhum dado foi alterado.');
@@ -82,6 +86,7 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
     return value ? { ...value, remaining: value.endsAt === null ? value.remaining : Math.max(0, Math.ceil((value.endsAt - Date.now()) / 1000)), endsAt: null } : null;
   }
   const firstValue = preferIncoming ? current : incoming; const secondValue = preferIncoming ? incoming : current;
+  if (key === incidentKey) return parseIncident(secondValue) ?? parseIncident(firstValue);
   if (key === practiceStorageKey) return mergePractices(firstValue, secondValue);
   if (key === stockKey || key === billingKey) return mergeStock(firstValue, secondValue,key);
   if (key === planKey) {
@@ -161,11 +166,12 @@ export function backupSummary(backup: Backup) {
   const cases = Object.values(desk.records);
   const reports = Object.values(parseProfessional(backup.data[professionalKey]).records);
   const programs = Object.values(parseStudio(backup.data[studioKey]).lessons);
+  const incident = parseIncident(backup.data[incidentKey]);
   const drills = Object.values(parseAdaptive(backup.data[adaptiveKey]));
   const repairs = Object.values(parsePractices(backup.data[practiceStorageKey]));
   return {
     deliveries: [...cases, ...formation, ...reports, ...programs].filter(item => item.completedAt).length +
-      module.done.length + lab.done.length + autonomy.filter(verifiedEvidence).length,
+      module.done.length + lab.done.length + autonomy.filter(verifiedEvidence).length + Number(Boolean(incident?.submitted)),
     evidence: Number(Boolean(desk.firstNote?.trim())) + cases.filter(c => c.note.trim()).length +
       formation.filter(a => a.note.trim()).length + Object.keys(module.drafts).length +
       Object.keys(lab.drafts).length + autonomy.filter(r => r.build.trim()).length +

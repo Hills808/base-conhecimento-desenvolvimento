@@ -285,3 +285,21 @@ test('cópias com entradas repetidas ou linhas ocultas são rejeitadas sem alter
     assert.deepEqual(readStock().cases,[item]);
   }
 });
+
+test('chamado 1042 preserva entrega e separa o diagnóstico dos editores antigos', () => {
+  const { freshIncident, incidentKey, readIncident, saveIncident } = src('incidentProgress');
+  const { incidentCases, incidentStarter } = src('incidentData');
+  const { expectedFor } = src('personalCases');
+  for(const t of incidentCases) assert.equal(expectedFor(t.input,true),t.output);
+  const initial = freshIncident();
+  for (const patch of [{passed:true},{submitted:true},{hypothesis:1},{code:'sem diagnóstico'}])
+    assert.throws(()=>copy({[incidentKey]:{...initial,...patch}}));
+  const done = {...initial,code:incidentStarter.replace('||','&&'),reproduced:true,hypothesis:1,passed:true,submitted:true,explanation:'Teste com #701.'};
+  saveIncident(done);
+  const backup = parseBackup(JSON.stringify(makeBackup()));
+  disk.clear();
+  assert.ok(restoreBackup(backup,false));
+  assert.deepEqual(readIncident(),done);
+  assert.equal(backupSummary(backup).deliveries,1);
+  assert.equal(readStudio().lastLesson,undefined);
+});
