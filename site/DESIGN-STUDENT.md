@@ -1,4 +1,6 @@
-# Interface para estudo e prática
+# Interface para estudo e prática — histórico
+
+Este documento registra uma etapa anterior. A [identidade atual e os critérios de conferência](DESIGN.md) orientam o desenvolvimento da interface.
 
 ## Direção
 Trocar os sinais de uma publicação de luxo (serifas grandes, papel creme, terracota e ornamentos) por uma interface de aprendizagem para jovens adultos. Preservar conteúdos, armazenamento e critérios de conclusão.

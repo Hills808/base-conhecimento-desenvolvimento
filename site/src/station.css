@@ -3,23 +3,8 @@
 @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/ibm-plex-mono.woff2") format("woff2")}
 
 :root {
-  --brand-page: #fafbf8;
-  --brand-text: #123932;
-  --brand-border: #dce6df;
-  --brand-tint: #e0f5e9;
-  --brand-muted: #4d645e;
-  --brand-accent: #006857;
   --station-display: Manrope, "DM Sans", system-ui, sans-serif;
   --station-code: "IBM Plex Mono", Consolas, monospace;
-}
-:root[data-theme="dark"] {
-  --brand-page: #0f1717;
-  --brand-surface: #182222;
-  --brand-tint: #203633;
-  --brand-border: #324542;
-  --brand-text: #f1f6f4;
-  --brand-muted: #b0c5bf;
-  --brand-accent: #84e9cd;
 }
 .station {
   --academy-width: 77rem;

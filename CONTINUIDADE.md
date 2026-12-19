@@ -1,6 +1,6 @@
 # Curva Aberta — registro de continuidade
 
-Atualizado em 18/12/2026 (São Paulo). Cada seção registra o estado verificado na data da respectiva revisão. Consulte a seção mais recente para retomar o trabalho.
+Atualizado em 19/12/2026 (São Paulo). Cada seção registra o estado verificado na data da respectiva revisão. Consulte a seção mais recente para retomar o trabalho.
 
 ## Fonte e estrutura
 
@@ -462,3 +462,20 @@ Passaram 106 testes com .NET habilitado, tipos e build e18fdea5ff8051cd. No Chro
 Produção em d4b1470 após publicação de 7c704d8 e ajuste do link da Escola Virtual para a página oficial da Fundação Bradesco. O catálogo externo entrou em ciclo de redirecionamentos. Pages 50420733620, conteúdo 50420733612 e interface 50420733720 passaram. No Chrome oficial, nove entradas em três larguras, biblioteca, missões, retomada de C#, perguntas de operação, casos próprios, código inicial, parcial e aprovado das duas demandas, uso offline após preparação, cópia e restauração em perfil limpo passaram.
 
 Branch investigacao-1042 local. Simulador > Investigar chamado #1042. Reproduz cobrança de título pago com C# real, pede hipótese, correção, quatro testes e explicação escrita para registro local. A explicação é autoavaliada. Backup por registro inteiro. Conferidos 107 testes com .NET, tipos e build. No Chrome a 375 px, a hipótese incorreta exibiu pista, a versão defeituosa não liberou entrega, a correção passou nos quatro cenários, o registro sobreviveu à recarga e uma edição exigiu nova execução. Pacote final fac6e2963f9a4b4d. Próximo passo sugerido é o aluno criar o próprio caso de regressão e exportar as evidências do incidente. Sem publicação da investigação.
+
+## 19/12/2026 — nova identidade visual em revisão local
+
+A branch `identidade-curva` saiu de `df5a36d` e inclui a investigação #1042 já presente nessa base. As mudanças foram feitas na cópia de auditoria. Não houve envio ao GitHub nem publicação. A última evidência de produção neste registro é `d4b1470` em 18/12. A revisão visual não consultou de novo o site público, o remoto ou o progresso do usuário.
+
+O [guia de identidade](site/DESIGN.md) descreve a marca em C, o caminho nas montanhas em dois temas, as ilustrações, as cores compartilhadas e os critérios de conferência. A nova página inicial indica a atividade recomendada pelo plano, mostra o progresso e oferece acesso direto às práticas. As áreas de formação, projeto, editor, simulador, reforço, APIs e biblioteca seguem a mesma direção. O menu e a busca usam a mesma lista de destinos. A Furina usa uma faixa própria abaixo de 1440 px até ser movida manualmente. As chaves e os formatos de armazenamento foram preservados.
+
+### Verificações na versão local
+
+- Compilação, tipos e 107 testes com .NET habilitado passaram sem testes ignorados. O pacote offline `6c49700453ef1d52` tem 161 arquivos públicos, com o compilador sob demanda.
+- No Chrome, 19 entradas em 13 larguras de 320 a 1440 px, mais 21 aulas em três larguras, em ambos os temas. Foram 620 combinações sem transbordamento lateral detectado, cobrindo as 24 aulas.
+- O axe não apontou violações nas verificações selecionadas em 19 páginas, dois temas e duas larguras, além do menu, busca, dica e backup. Conferidos também teclado, movimento reduzido, atalhos e retorno de foco.
+- A revisão independente reproduziu e depois confirmou a correção de três falhas em 320, 390 e 768 px, com toque emulado nos dois temas. A busca voltou a encontrar os nomes do menu, Esc voltou a Explorar e a Furina deixou de cobrir a trilha e o rodapé na posição inicial. No ajuste final, os controles da dica inicial couberam sem rolagem nas seis combinações.
+- Confirmados com dados fictícios a primeira mensagem, a retomada após recarregar, a troca para o plano de APIs, a consulta simulada, a execução de C#, a exportação e a combinação de uma cópia. O início e o editor funcionaram sem rede após a preparação e a primeira execução online.
+- A prévia visual local separada do repositório reúne 56 capturas e a comparação com a entrada anterior. Faltam validações em aparelho físico, leitor de tela e atualização de uma instalação anterior do aplicativo.
+
+Antes de publicar, revisar a identidade e decidir se a entrega incluirá a investigação #1042 da branch de origem. A evolução pedagógica sugerida em 18/12 continua pendente.

@@ -47,6 +47,9 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
   const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const [announcement, setAnnouncement] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [freePosition, setFreePosition] = useState(false);
+  // Reserve a margem de leitura até que a pessoa mova a guia por conta própria.
+  const inline = viewport.width < 1440 && !freePosition && !dragging;
   const root = useRef<HTMLElement>(null);
   const puppet = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ pointerId: number; x: number; y: number; grabX: number; grabY: number; width: number; height: number; moved: boolean; left: number; bottom: number } | null>(null);
@@ -188,10 +191,12 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
   useEffect(() => {
     const avoidFocus = (event: FocusEvent) => {
       const target = event.target;
-      if (!(target instanceof HTMLElement) || root.current?.contains(target) || target.closest('.furina-speech')) return;
+      if (!(target instanceof HTMLElement) || root.current?.contains(target) || target.closest('.furina-speech') || target.closest('.command-palette')) return;
       const guide = root.current?.getBoundingClientRect(); const control = target.getBoundingClientRect();
       if (!guide || guide.right <= control.left || guide.left >= control.right || guide.bottom <= control.top || guide.top >= control.bottom) return;
-      setOpen(false); moveTo(control.left > window.innerWidth / 2 ? 0 : 1, control.left > window.innerWidth / 2 ? 'left' : 'right');
+      setOpen(false);
+      if (window.innerWidth < 1440) setFreePosition(false);
+      else moveTo(control.left > window.innerWidth / 2 ? 0 : 1, control.left > window.innerWidth / 2 ? 'left' : 'right');
     };
     document.addEventListener('focusin', avoidFocus);
     return () => document.removeEventListener('focusin', avoidFocus);
@@ -225,6 +230,7 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
   function cancelSideMove() { if (sideTimer.current) window.clearTimeout(sideTimer.current); sideTimer.current = null; }
   function moveTo(nextX: number, nextDock: Saved["dock"]) {
     cancelSideMove();
+    setFreePosition(true);
     setSaved(value => ({ ...value, x: nextX, dock: nextDock }));
   }
   function changeMode(next: Mode) {
@@ -237,11 +243,16 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
   function startDrag(event: React.PointerEvent<HTMLButtonElement>) {
     if (event.button !== 0 || !event.isPrimary) return;
     cancelSideMove();
-    const box = root.current?.getBoundingClientRect();
+    const box = inline ? event.currentTarget.getBoundingClientRect() : root.current?.getBoundingClientRect();
     if (!box) return;
     suppressClickUntil.current = 0;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, grabX: event.clientX - box.left, grabY: event.clientY - box.top, width: box.width, height: box.height, moved: false, left: box.left, bottom: window.innerHeight - box.bottom };
+    drag.current = {
+      pointerId: event.pointerId, x: event.clientX, y: event.clientY,
+      grabX: (event.clientX - box.left) * geometry.width / box.width,
+      grabY: (event.clientY - box.top) * geometry.characterHeight / event.currentTarget.offsetHeight,
+      width: geometry.width, height: geometry.height, moved: false, left: box.left, bottom: window.innerHeight - box.bottom
+    };
   }
   function moveDrag(event: React.PointerEvent<HTMLButtonElement>) {
     const current = drag.current;
@@ -271,6 +282,7 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
       const available = Math.max(1, window.innerWidth - drag.current.width - 24);
       const x = clamp((drag.current.left - 12) / available, 0, 1);
       const offsetY = Math.max(0, drag.current.bottom - 12);
+      setFreePosition(true);
       setSaved(value => ({ ...value, x, dock: x < .5 ? "left" : "right", offsetY }));
     }
     drag.current = null; setDragging(false);
@@ -287,6 +299,7 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
   }
   function moveVertical(delta: number) {
     cancelSideMove();
+    setFreePosition(true);
     setSaved(value => ({ ...value, offsetY: clamp(value.offsetY + delta, 0, Math.max(0, mascotGeometry(viewport, value.x, 0).maxY - 12)) }));
     setAnnouncement(delta > 0 ? "Furina movida para cima." : "Furina movida para baixo.");
   }
@@ -295,6 +308,7 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
     const vertical = event.key === "ArrowUp" ? 24 : event.key === "ArrowDown" ? -24 : 0;
     if (!horizontal && !vertical) return;
     event.preventDefault();
+    setFreePosition(true);
     const x = clamp(saved.x + horizontal, 0, 1);
     const dock = x < .5 ? "left" : "right";
     if (horizontal && dock !== saved.dock) moveTo(x, dock);
@@ -316,10 +330,13 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
   const geometry = mascotGeometry(viewport, saved.x, saved.offsetY);
   const bubble = bubbleGeometry(viewport, geometry.left, geometry.bottom, geometry.width);
   const style = { left: 0, bottom: 0, transform: `translate3d(${dragging && drag.current ? drag.current.left : geometry.left}px,${-(dragging && drag.current ? drag.current.bottom : geometry.bottom)}px,0)`, "--furina-width": `${geometry.width}px`, "--furina-height": `${geometry.characterHeight}px` } as React.CSSProperties;
-  const bubbleStyle = { left: `${bubble.left}px`, bottom: `${bubble.bottom}px`, width: `${bubble.width}px`, maxHeight: `${bubble.maxHeight}px` };
+  const inlineTop = clamp(viewport.height - 436, 12, 160);
+  const bubbleStyle = inline
+    ? { left: (viewport.width - bubble.width) / 2, top: inlineTop, width: bubble.width, maxHeight: viewport.height - inlineTop - 12 }
+    : { left: bubble.left, bottom: bubble.bottom, width: bubble.width, maxHeight: bubble.maxHeight };
   if (saved.hidden) return <button className={`furina-return dock-${saved.dock}`} onClick={() => setSaved(value => ({ ...value, hidden: false }))} aria-label="Mostrar Furina"><Lightbulb size={16}/>Furina</button>;
 
-  return <aside ref={root} className={`furina-guide dock-${saved.dock} ${open ? "is-open" : ""} ${dragging ? "is-dragging" : ""} ${celebrating ? "is-celebrating" : ""} ${saved.paused || reduced ? "is-paused" : ""}`} style={style} aria-label="Furina, guia de estudos">
+  return <aside ref={root} className={`furina-guide dock-${saved.dock} ${inline ? "is-inline" : ""} ${open ? "is-open" : ""} ${dragging ? "is-dragging" : ""} ${celebrating ? "is-celebrating" : ""} ${saved.paused || reduced ? "is-paused" : ""}`} style={inline ? undefined : style} aria-label="Furina, guia de estudos">
     {open && createPortal(<section id="furina-tip" className="furina-speech" style={bubbleStyle} aria-label="Dica da Furina">
       <div className="furina-speech-head"><span className="furina-speech-name">Furina <small>· {labActive && lab ? `etapa ${lab.step + 1}` : module ? module.title : "guia de estudos"}</small></span><button onClick={() => setOpen(false)} aria-label="Fechar dica"><X size={17}/></button></div>
       <h3>{card.title}</h3><p>{card.text}</p>
@@ -350,6 +367,9 @@ export default function AnimatedMascot({ module }: { module: Module | null }) {
       {!open && !celebrating && unreadTip && <span className="furina-invite" aria-hidden="true">?</span>}
       {open && mode === "attention" && !celebrating && <span className="furina-alert" aria-hidden="true">!</span>}
     </button>
+    {inline && <button className="furina-inline-tip" onClick={clickCharacter} aria-expanded={open} aria-controls="furina-tip">
+      {open ? "Fechar dica" : "Dica da Furina"}
+    </button>}
     <div className="furina-controls">
       <button onClick={() => { setGreeting(false); setCelebrating(false); setSaved(value => ({ ...value, paused: !value.paused })); }} aria-label={reduced ? "Animações desativadas: movimento reduzido" : saved.paused ? "Retomar animações da Furina" : "Pausar animações da Furina"} aria-pressed={saved.paused || reduced} disabled={reduced} title={reduced ? "Movimento reduzido ativo no dispositivo" : saved.paused ? "Retomar animações" : "Pausar animações"}>{saved.paused || reduced ? <Play size={15}/> : <Pause size={15}/>}</button>
       <button onClick={() => { cancelAutoClose(); cancelSideMove(); setOpen(false); setGreeting(false); setCelebrating(false); setSaved(value => ({ ...value, hidden: true })); }} aria-label="Ocultar Furina" title="Ocultar Furina"><X size={15}/></button>

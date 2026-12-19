@@ -55,3 +55,53 @@
 @keyframes furina-confetti { 0% { opacity: 0; transform: translate(0,0) rotate(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x),var(--y)) rotate(180deg); } }
 @keyframes furina-speech-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .furina-guide, .furina-speech { transition: none !important; animation: none !important; } .furina-confetti { display: none; } }
+
+/* Faixa própria para a guia quando a tela não tem margens livres. */
+.curva .furina-guide.is-inline {
+  --furina-width: 51px;
+  --furina-height: 68px;
+  position: relative;
+  z-index: auto;
+  transform: none;
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  width: 100%;
+  max-width: var(--academy-width);
+  height: auto;
+  padding: .3rem var(--academy-inset);
+  margin-inline: auto;
+  background: var(--brand-surface);
+  border-bottom: 1px solid var(--brand-border);
+  transition: none;
+}
+.curva .furina-inline-tip {
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--brand-accent);
+  padding: 0 .3rem;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-size: .95rem;
+  font-weight: 720;
+}
+.curva .is-inline .furina-controls { margin-inline-start: auto; }
+.curva .is-inline .furina-invite { right: -5px; top: 0; }
+.curva .is-inline .furina-character { flex-shrink: 0; }
+.curva .furina-inline-tip:hover { text-decoration: underline; text-underline-offset: .25em; }
+.curva .furina-speech, .curva .furina-return, .curva .furina-controls button {
+  background: var(--brand-surface);
+  color: var(--brand-text);
+  border-color: var(--brand-border);
+}
+.curva .furina-controls button:hover, .curva .furina-return:hover {
+  background: var(--brand-tint);
+  color: var(--brand-accent);
+}
+.curva .furina-speech { font-family: "DM Sans", system-ui, sans-serif; }
+.curva .furina-speech h3 { font-family: var(--station-display); }
+.curva .furina-speech .furina-more { color: var(--brand-accent); }
+@media (max-width:1439px) {
+  .curva .furina-return { position: static; align-self: flex-end; margin: .5rem var(--academy-inset) 0; }
+}

@@ -1,0 +1,287 @@
+/* Bancadas de programação. As folhas das rotas também podem carregar depois desta. */
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) {
+  --field-line: color-mix(in srgb, var(--brand-muted) 70%, var(--brand-surface));
+  --feedback-error: #a32e47;
+  --console-link: #d2caff;
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: var(--brand-text);
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) {
+  --feedback-error: #ffb0bd;
+}
+/* student-ui aplica Space Grotesk com !important nos títulos de todas as rotas. */
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) :is(h1, h2, h3, h4, legend) {
+  font-family: var(--station-display) !important;
+  text-wrap: pretty;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) h1 {
+  font-size: clamp(1.9rem, 1.35rem + 2.15vw, 3.15rem);
+  font-weight: 800 !important;
+  line-height: 1.13;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) :is(pre, code) {
+  font-family: var(--station-code);
+  tab-size: 4;
+  overflow-wrap: anywhere;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) pre code {
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course)
+  :is(textarea:not(.studio-code), select, input:not([type="radio"], [type="checkbox"])) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: var(--brand-surface);
+  color: var(--brand-text);
+  font-size: 1rem;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) :is(textarea, input)::placeholder {
+  color: var(--brand-muted);
+  opacity: 1;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) :focus-visible {
+  outline: 3px solid var(--brand-focus);
+  outline-offset: 3px;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) summary {
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course) summary::marker {
+  color: currentColor;
+  font-size: .82em;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course)
+  :is(.studio-run, .formation-primary, .pro-action, .desk-btn:not(.quiet), .api-action) {
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  border-color: transparent;
+  min-height: 48px;
+  border-radius: 10px;
+  line-height: 1.4;
+  font-weight: 700;
+  max-width: 100%;
+  text-decoration: none;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .case-desk, .api-course)
+  :is(.studio-run, .formation-primary, .pro-action, .desk-btn:not(.quiet), .api-action):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-accent) 87%, var(--brand-text));
+  color: var(--brand-on-accent);
+  box-shadow: none;
+  filter: none;
+}
+.station.curva :is(.studio, .refresh-skill, .professional-lab, .api-course)
+  :is(.studio-run, .formation-primary, .pro-action, .api-action):disabled {
+  background: var(--brand-tint);
+  border-color: var(--brand-border);
+  color: var(--brand-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* O programa e a saída têm superfícies distintas, inclusive no tema noturno. */
+.station.curva :is(.studio-surface, .professional-lab .pro-contract, .professional-lab pre,
+  .pro-request code, .api-lesson pre, .case-desk pre, .refresh-program .study-console) {
+  background: var(--brand-console);
+  color: var(--brand-console-text);
+  border: 1px solid var(--brand-console-border);
+  border-radius: 14px;
+  box-shadow: none;
+  color-scheme: dark;
+}
+.station.curva :is(.studio-surface, .pro-contract, .refresh-program .study-console) :focus-visible,
+.station.curva :is(.professional-lab, .api-course, .case-desk) pre:focus-visible {
+  outline-color: var(--console-link);
+  outline-offset: -3px;
+}
+.station.curva .studio textarea.studio-code,
+.station.curva .professional-lab :is(#stock-code, #billing-code, #incident-code) {
+  color-scheme: dark;
+  background: var(--brand-console);
+  color: var(--brand-console-text);
+  caret-color: var(--brand-lime);
+  border-color: var(--brand-console-border);
+  padding: clamp(.8rem, 1.7vw, 1.3rem);
+  font: 400 1rem/1.7 var(--station-code);
+  tab-size: 4;
+}
+.station.curva .studio textarea.studio-code {
+  border: 0;
+  border-radius: 0 0 13px 13px;
+}
+.station.curva :is(.studio-surface, .pro-contract, .refresh-program .study-console, .api-lesson pre,
+  .case-desk pre, .professional-lab pre, .professional-lab textarea[id$="-code"])::selection,
+.station.curva :is(.studio-surface, .pro-contract, .refresh-program .study-console, .api-lesson pre,
+  .case-desk pre, .professional-lab pre) ::selection {
+  background: var(--console-link);
+  color: var(--brand-console);
+}
+.station.curva .studio-strip, .station.curva .refresh-program figcaption {
+  color: var(--brand-console-text);
+  border-color: var(--brand-console-border);
+  background: color-mix(in srgb, var(--brand-console-active) 60%, var(--brand-console));
+  border-radius: 13px 13px 0 0;
+}
+.station.curva .studio-strip :is(button, svg) {
+  color: var(--console-link);
+}
+.station.curva .studio-strip button:disabled { color: var(--brand-console-muted); opacity: 1; }
+.station.curva .studio-modes { border-radius: 14px; max-width: 100%; }
+.station.curva .studio-modes button { border-radius: 10px; justify-content: center; }
+.station.curva .studio-modes button[aria-pressed="true"] {
+  box-shadow: var(--panel-shadow);
+  font-weight: 760;
+  color: var(--brand-accent);
+}
+.station.curva .studio-results, .station.curva .refresh-answer {
+  border: 1px solid var(--brand-border);
+  border-radius: 14px;
+  background: var(--brand-surface);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  box-shadow: var(--panel-shadow);
+}
+.station.curva .studio-label svg, .station.curva .refresh-skill a:not(.formation-primary) { color: var(--brand-accent); }
+.station.curva .studio-results pre, .station.curva .refresh-result pre, .station.curva .studio-help pre {
+  background: var(--brand-page);
+  color: var(--brand-text);
+  border: 1px solid var(--brand-border);
+  padding: .7rem .85rem;
+  border-radius: 10px;
+}
+.station.curva .studio-problem {
+  border-inline-start: 3px solid var(--feedback-error);
+  padding-inline-start: .85rem;
+}
+.station.curva .studio-problem > strong { color: var(--feedback-error); }
+.station.curva .studio-success strong { color: var(--brand-success-text); }
+.station.curva .studio-hint fieldset { border: 1px solid var(--brand-border); border-radius: 10px; }
+.station.curva .studio-hint label { min-height: 44px; font-weight: 500; }
+.station.curva .studio-hint input[type="radio"] { flex: none; }
+.station.curva .studio-help { border-top: 1px solid var(--brand-border); }
+.station.curva .refresh-board { gap: clamp(1rem, 2.5vw, 2rem); }
+.station.curva .refresh-program .study-console .study-code { border-radius: 0 0 13px 13px; }
+.station.curva .refresh-skill .refresh-answer textarea { font: 400 1rem/1.65 var(--station-code); }
+.station.curva .refresh-answer textarea:read-only { background: var(--brand-page); border-color: var(--brand-border); }
+.station.curva .refresh-answer textarea[aria-invalid="true"], .station.curva .query-line input[aria-invalid="true"] {
+  border-color: var(--feedback-error);
+  box-shadow: inset 0 0 0 1px var(--feedback-error);
+}
+.station.curva .refresh-skill .refresh-secondary { background: transparent; color: var(--brand-accent); }
+.station.curva .refresh-result { border-radius: 14px; padding: .9rem 1rem; }
+
+/* Demandas e chamado de regressão. */
+.station.curva :is(.pro-brief, .pro-instruction, .pro-response, .stock-lab, .billing-lab) { border-radius: 14px; }
+.station.curva .professional-lab .pro-contract :is(h2, summary, a), .station.curva .pro-request code b {
+  color: var(--console-link);
+}
+.station.curva .professional-lab .pro-contract h2 { font-family: var(--station-code) !important; }
+.station.curva .pro-contract dt { color: var(--brand-lime); }
+.station.curva .pro-contract details { border-color: var(--brand-console-border); }
+.station.curva .pro-contract dl div { padding-block: .25rem; }
+.station.curva .pro-contract dl div + div { border-top: 1px solid var(--brand-console-border); }
+.station.curva .pro-contract > p:only-child { margin: 0; }
+.station.curva .professional-lab .pro-orders {
+  margin: 1rem 0;
+  border: 1px solid var(--brand-border);
+  border-radius: 14px;
+  background: var(--brand-surface);
+  padding-inline: clamp(.85rem, 2.5vw, 1.5rem);
+}
+.station.curva .pro-orders > summary { padding-block: 1rem; font-size: 1.03rem; }
+.station.curva .pro-orders[open] { padding-bottom: 1rem; }
+.station.curva .pro-orders[open] > summary { margin-bottom: 1rem; border-bottom: 1px solid var(--brand-border); }
+.station.curva .pro-orders h3 { font-size: 1.16rem; line-height: 1.35; margin: 1.45rem 0 .75rem; }
+.station.curva .pro-orders :is(.stock-lab, .billing-lab) {
+  border-color: var(--brand-border);
+  background: var(--brand-page);
+  padding: .65rem clamp(.65rem, 2vw, 1.25rem);
+}
+.station.curva .pro-orders :is(.stock-lab, .billing-lab) > summary { padding-block: .65rem; }
+.station.curva .pro-orders :is(ol, ul) { padding-inline-start: 1.35rem; }
+.station.curva .pro-orders li + li { margin-top: .65rem; }
+.station.curva .pro-orders pre { margin-block: .75rem 1.25rem; }
+.station.curva .pro-orders .pro-link:disabled { color: var(--brand-muted); cursor: not-allowed; text-decoration: none; }
+.station.curva .pro-orders .personal-test { border-color: var(--brand-border); }
+.station.curva .pro-note:not(:empty) { border-color: var(--brand-accent); }
+.station.curva .pro-note:has(ul) { border-color: var(--feedback-error); }
+.station.curva .pro-note:has(> strong) { border-color: var(--brand-success-text); }
+.station.curva :is(.pro-answer, .case-main fieldset label, .ask-team button, .query-choices button) { border-radius: 10px; }
+.station.curva :is(.pro-answer, .case-main fieldset label):has(input:checked),
+.station.curva .ask-team button[aria-pressed="true"] {
+  background: var(--brand-tint);
+  border-color: var(--brand-accent);
+  box-shadow: inset 0 0 0 1px var(--brand-accent);
+}
+
+/* Plantão e oficina de APIs. */
+.station.curva .case-desk { max-width: 74rem; }
+.station.curva .case-heading p { max-width: 72ch; }
+.station.curva .case-switch nav a { min-height: 44px; border-radius: 10px; }
+.station.curva .case-switch nav [aria-current] { font-weight: 750; }
+.station.curva .case-desk :is(.desk-panel, .response-panel, .case-callout),
+.station.curva .api-course :is(.api-lesson, .api-result, .api-document-example, .request-contract) { border-radius: 14px; }
+.station.curva .case-desk .message p { color: var(--brand-text); }
+.station.curva .case-desk .query-line:has([aria-invalid="true"]) + small { color: var(--feedback-error); }
+.station.curva .case-desk .response-title .bad {
+  color: var(--feedback-error);
+  background: color-mix(in srgb, var(--feedback-error) 10%, var(--brand-surface));
+}
+.station.curva .case-desk .desk-btn.quiet { border-radius: 10px; }
+.station.curva .api-course :is(.api-back, .api-next) { min-height: 44px; display: inline-flex; align-items: center; }
+.station.curva .api-course header p { color: var(--brand-muted); line-height: 1.55; }
+.station.curva .api-course nav a { border-radius: 10px; font-weight: 650; text-decoration: none; }
+.station.curva .api-course nav a:not([aria-current]):hover,
+.station.curva .api-write .request-hint[aria-expanded="true"],
+.station.curva .request-progress button:not([aria-current]):hover { background: var(--brand-tint); }
+.station.curva .api-course .request-contract h3 { font-family: var(--station-code) !important; color: var(--brand-accent); }
+.station.curva .api-lesson h2 { margin-top: 0; letter-spacing: -.03em; }
+.station.curva .api-lesson summary { padding-block: .55rem; }
+.station.curva .api-experiment .api-action { margin-block: .2rem; }
+.station.curva .api-course :is(.request-progress button, .request-hint) { border-radius: 10px; }
+.station.curva .api-path b { color: var(--brand-accent); }
+.station.curva .api-course .api-choice { margin: .2rem .5rem .2rem 0; padding: .25rem .6rem; border: 1px solid var(--brand-border); border-radius: 10px; }
+.station.curva .api-course .api-choice:has(input:checked),
+.station.curva .api-experiment tr:has(input:checked) { border-color: var(--brand-accent); background: var(--brand-tint); }
+.station.curva :is(.api-course, .response-panel) table { font-variant-numeric: tabular-nums; }
+.station.curva :is(.api-course, .response-panel) caption { padding-bottom: .45rem; }
+.station.curva :is(.api-course, .response-panel) thead th { background: var(--brand-page); font-weight: 700; }
+.station.curva :is(.api-course, .response-panel) tbody th { color: var(--brand-accent); }
+.station.curva .api-course .api-filters label { min-width: 0; flex: 1 1 11rem; }
+.station.curva .api-course .api-filters select { width: 100%; }
+
+@media (max-width: 40rem) {
+  .station.curva .studio-modes { width: 100%; }
+  .station.curva .studio-modes button { flex: 1 1 auto; padding-inline: .5rem; }
+  .station.curva .api-course nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .station.curva .api-course nav a { padding: .5rem; font-size: .91rem; line-height: 1.35; }
+  .station.curva .api-course .api-action, .station.curva .api-write-actions .request-hint,
+  .station.curva .case-main .desk-btn { width: 100%; }
+  .station.curva .api-course .api-path { flex-wrap: wrap; gap: .25rem; }
+  .station.curva .api-path textarea { flex-basis: 100%; }
+  .station.curva .api-lesson pre, .station.curva .professional-lab pre,
+  .station.curva .case-desk pre { font-size: .89rem; padding: .8rem; }
+  .station.curva .case-desk .query-choices button { flex: 1 1 8rem; }
+  .station.curva .professional-lab .pro-brief { padding: .9rem; }
+}
+@media (max-width: 24rem) {
+  .station.curva .studio-strip { padding-inline: .6rem; gap: 0 .35rem; }
+  .station.curva .studio-strip :is(label, button) { font-size: .8rem; }
+  .station.curva .api-course .api-lesson { padding-inline: .75rem; }
+  .station.curva .api-course .request-progress > div { gap: .35rem; }
+  .station.curva .case-desk .ask-team button { flex-basis: 100%; }
+  .station.curva .case-desk .ask-team button small { display: inline; }
+}

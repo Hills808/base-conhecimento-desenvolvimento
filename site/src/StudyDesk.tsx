@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, CodeXml, ListOrdered, MessageSquareText, SquareTerminal } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Check, ChevronRight, Terminal, BriefcaseBusiness, Dumbbell, Network } from 'lucide-react';
+import LessonArt from './LessonArt';
 import { requests } from './data/guidedRequests';
 import { reviewQueue, solved } from './lessonReview';
 import { reviewFor } from './data/guidedReview';
@@ -51,22 +52,24 @@ function nextActivity(lesson: string | undefined, progress: FormationProgress, d
   };
 }
 
-const topics = [SquareTerminal, MessageSquareText, ListOrdered];
+const previewLength = 3;
 function LessonPreview({ progress, current }: { progress: FormationProgress; current: string }) {
-  const start = Math.min(guidedIds.indexOf(current), guidedIds.length - topics.length);
+  const start = Math.min(guidedIds.indexOf(current), guidedIds.length - previewLength);
+  const completed = guidedIds.filter(id => progress.lessons[id]?.completedAt).length;
   return <section className="lesson-preview">
-    <header><h2>{start === 0 ? 'Primeiras aulas' : 'Na sua trilha'}</h2>
+    <header><h2>Minha trilha</h2>
+      <span className="desk-progress">{completed} de {guidedIds.length} aulas</span>
       <a href={pathHref}>Ver trilha completa <ChevronRight size={17}/></a>
     </header>
     <ol role="list" start={start + 1}>
-      {guidedIds.slice(start, start + topics.length).map((id, i) => {
+      {guidedIds.slice(start, start + previewLength).map((id, i) => {
         const done = progress.lessons[id]?.completedAt;
-        const Icon = done ? Check : start === 0 ? topics[i] : CodeXml;
         return <li key={id}>
           <a href={guidedHref(id)}>
-            <span className="lesson-glyph"><Icon aria-hidden="true"/></span>
-            <span><small>Aula {start + i + 1}{done ? ' · Praticada' : ''}</small>
+            <LessonArt index={i} />
+            <span><small>Aula {String(start + i + 1).padStart(2, '0')}{done && <><Check size={16}/>Praticada</>}</small>
               <strong>{getGuidedTitle(id)}</strong></span>
+            <ChevronRight size={19} aria-hidden="true"/>
           </a>
         </li>;
       })}
@@ -136,7 +139,7 @@ export default function StudyDesk({ progress }: {progress: FormationProgress}) {
         <p>{activity.description}</p>
         <div className="desk-start">
           <a className="begin-study" href={activity.href}>{activity.action}<ArrowRight size={21}/></a>
-          {activity.href !== import.meta.env.BASE_URL + '?visao=plano' && <a className="desk-link" href={import.meta.env.BASE_URL + '?visao=plano'}>{plan ? 'Ver plano de hoje' : 'Planejar meu estudo'}</a>}
+          {activity.href !== import.meta.env.BASE_URL + '?visao=plano' && <a className="desk-link" href={import.meta.env.BASE_URL + '?visao=plano'}><CalendarDays size={19}/>{plan ? 'Ver plano de hoje' : 'Planejar meu estudo'}</a>}
         </div>
       </div>
       <DeskArt />
@@ -155,10 +158,18 @@ export default function StudyDesk({ progress }: {progress: FormationProgress}) {
     {lesson && plan?.focus !== 'apis' ? <LessonPreview progress={progress} current={lesson}/> :
       <section className="lesson-preview">
         <header><h2>Plantão de APIs</h2><a href={apiHref}>Aulas de API <ChevronRight size={17}/></a></header>
-        <ol role="list">{cases.map(item => <li key={item.id}><a href={caseHref(item)}>
+        <ol role="list">{cases.map((item,i) => <li key={item.id}><a href={caseHref(item)}>
+          <LessonArt index={i}/>
           <span><small>Caso {caseNumber(item)}{desk.records[item.id]?.completedAt ? ' · Concluído' : ''}</small>
             <strong>{item.title}</strong></span>
+          <ChevronRight size={19} aria-hidden="true"/>
         </a></li>)}</ol>
       </section>}
+    <nav className="quick-practice" aria-label="Acesso rápido à prática">
+      <a href={import.meta.env.BASE_URL + '?visao=editor'}><Terminal size={19}/>Editor de C#</a>
+      <a href={import.meta.env.BASE_URL + '?visao=reforco'}><Dumbbell size={19}/>Treino de reforço</a>
+      <a href={apiHref}><Network size={19}/>APIs do zero</a>
+      <a href={import.meta.env.BASE_URL + '?visao=simulador'}><BriefcaseBusiness size={19}/>Simulador de trabalho</a>
+    </nav>
   </div>;
 }

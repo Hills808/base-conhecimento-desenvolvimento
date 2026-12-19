@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="11" fill="#101b28"/><text x="17" y="49" font-family="Arial, sans-serif" font-size="53" font-weight="bold" fill="#f4c56a">c</text><path d="M49 7l2.2 6.3L58 16l-6.8 2.7L49 25l-2.2-6.3L40 16l6.8-2.7L49 7Z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Curva Aberta</title>
+  <defs>
+    <linearGradient id="arco" x1="60%" y1="0%" x2="25%" y2="100%">
+      <stop stop-color="#8261f7"/>
+      <stop offset="1" stop-color="#6b53df"/>
+    </linearGradient>
+    <linearGradient id="trilha" x1="0%" y1="45%" x2="100%" y2="55%">
+      <stop stop-color="#9473fc"/>
+      <stop offset="1" stop-color="#7052eb"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#arco)" d="M16 56.187A29 29 0 1 1 50 9.262L38 18C19 14 10 39 30 46L26 53Z"/>
+  <path fill="url(#trilha)" d="M8.505 49C21 62 40 29 60.723 36A29 29 0 0 1 8.505 49Z"/>
+  <circle cx="50" cy="22" r="8" fill="#eb6219"/>
+</svg>

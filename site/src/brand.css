@@ -1,40 +1,44 @@
+/* Cores da trilha, compartilhadas por todas as áreas e pelo modo offline. */
 :root {
-  --brand-petrol: #0d3531;
-  --brand-mint: #a2efd5;
-  --brand-lime: #e9f793;
-  --brand-page: #f3f7f4;
+  --brand-petrol: #2c2654;
+  --brand-mint: #97edcc;
+  --brand-lime: #ffd498;
+  --brand-page: #f8f8fc;
   --brand-surface: #fff;
-  --brand-text: #172d27;
-  --brand-muted: #4a655b;
-  --brand-border: #cbdad2;
-  --brand-tint: #e1efe7;
-  --brand-accent: #006551;
+  --brand-text: #211f3e;
+  --brand-muted: #605e77;
+  --brand-border: #dfdeed;
+  --brand-tint: #efecff;
+  --brand-accent: #5a43ce;
   --brand-on-accent: #fff;
-  --brand-focus: #007662;
-  --brand-selection: #c7ebd8;
-  --brand-console: #152b26;
-  --brand-console-border: #435e53;
-  --brand-console-text: #edf7f0;
-  --brand-console-muted: #bbcec3;
-  --brand-console-active: #254b3e;
-  --brand-console-value: #a6e4ed;
-  --brand-success: #e3f2e8;
-  --brand-success-text: #1b563d;
+  --brand-focus: #6646ed;
+  --brand-selection: #ded7ff;
+  --brand-console: #201e3d;
+  --brand-console-border: #504f72;
+  --brand-console-text: #f7f6ff;
+  --brand-console-muted: #c2c0dd;
+  --brand-console-active: #39355e;
+  --brand-console-value: #a5eed9;
+  --brand-success: #def7ea;
+  --brand-success-text: #17614c;
+  --horizon: #eeecff;
+  --panel-shadow: 0 3px 8px #30205c05, 0 1px 2px #30205c04;
 }
-
 :root[data-theme="dark"] {
-  --brand-page: #14231f;
-  --brand-surface: #1c302a;
-  --brand-text: #edf7f0;
-  --brand-muted: #bbcec3;
-  --brand-border: #425f53;
-  --brand-tint: #263f35;
-  --brand-accent: #a2efd5;
-  --brand-on-accent: #142e25;
-  --brand-focus: #a2efd5;
-  --brand-selection: #345f50;
-  --brand-success: #234438;
-  --brand-success-text: #acebd0;
+  --brand-page: #12121f;
+  --brand-surface: #1e1d31;
+  --brand-text: #f6f4ff;
+  --brand-muted: #bdbbd5;
+  --brand-border: #393750;
+  --brand-tint: #302c50;
+  --brand-accent: #b6abff;
+  --brand-on-accent: #201642;
+  --brand-focus: #d0c1ff;
+  --brand-selection: #514780;
+  --brand-success: #173d38;
+  --brand-success-text: #98efd1;
+  --horizon: #272444;
+  --panel-shadow: 0 3px 9px #0705121c;
 }
 
 /* The catalogue, formation and study tools share the same color roles. */

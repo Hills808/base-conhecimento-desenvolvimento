@@ -1,6 +1,10 @@
 # Furina: implementação e limites da arte
 
-## Plano visual, revisado antes da implementação
+## Integração com a identidade de 19/12/2026
+
+A guia continua opcional em Explorar. Em telas abaixo de 1440 px, ela começa em uma faixa abaixo do menu para deixar os links da aula e do rodapé livres. Arrastar ou usar os controles de posição solta a guia. A dica inicial usa o espaço disponível na tela e a preferência de movimento reduzido continua ativa. Os controles acompanham as cores de [DESIGN.md](DESIGN.md). A arte original permanece a mesma.
+
+## Plano visual original
 
 Preservar a personagem e a tipografia sans-serif do site. Paleta: papel `#ffffff`, texto `#202b42`, ajuda `#4149c9`, contorno `#dce2ef`, atenção `#c34359`. A personagem é o elemento expressivo; os controles e a dica ficam discretos, com texto alinhado à esquerda. A dica é uma pequena conversa, não um segundo dashboard. Evitar decoração e movimento constante chamativo. O plano mantém a identidade aprovada e não muda o design das trilhas.
 

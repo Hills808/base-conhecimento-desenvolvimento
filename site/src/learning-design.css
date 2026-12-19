@@ -1,0 +1,348 @@
+/* A trilha, o plano e a aula usam o mesmo marcador para a etapa atual. */
+.station.curva :is(.course-overview, .guided-course, .daily) {
+  --f-bg: var(--brand-surface);
+  --f-line: var(--brand-border);
+  --f-text: var(--brand-text);
+  --f-muted: var(--brand-muted);
+  --academy-accent: var(--brand-accent);
+  --academy-on-accent: var(--brand-on-accent);
+  --academy-soft: var(--brand-tint);
+  --field-line: color-mix(in srgb, var(--brand-muted) 76%, var(--brand-surface));
+  width: 100%;
+  margin-inline: auto;
+  padding-block: clamp(1.6rem, 4vw, 3.5rem) 3rem;
+  color: var(--brand-text);
+  font-family: "DM Sans", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  accent-color: var(--brand-accent);
+}
+
+.station.curva :is(.course-overview, .guided-course, .daily) h1 {
+  margin: 0 0 .55rem;
+  font: 800 clamp(1.95rem, 4vw, 3rem)/1.14 var(--station-display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.station.curva :is(.course-overview, .guided-course, .daily) :is(h2, h3) {
+  font-family: var(--station-display);
+  letter-spacing: -.03em;
+  line-height: 1.23;
+  text-wrap: pretty;
+}
+.station.curva :is(.course-overview, .guided-course) :is(.course-intro, .course-title) p {
+  margin: 0;
+  color: var(--brand-muted);
+  font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+  line-height: 1.55;
+  max-width: 64ch;
+}
+.station.curva :is(.course-overview, .guided-course, .daily) :focus-visible {
+  outline: 3px solid var(--brand-focus, var(--brand-accent));
+  outline-offset: 3px;
+}
+.station.curva :is(.course-overview, .guided-course) a {
+  color: var(--brand-accent);
+  text-underline-offset: .2em;
+}
+.station.curva :is(.course-overview, .guided-course) :is(.course-text-link, .course-topline a) {
+  font-weight: 650;
+  min-height: 44px;
+}
+.station.curva :is(.course-overview, .guided-course) :is(button, .formation-primary) {
+  font-family: inherit;
+  font-size: 1rem;
+  border-radius: 10px;
+  max-width: 100%;
+  filter: none;
+}
+.station.curva :is(.course-overview, .guided-course, .daily)
+  :is(.formation-primary, .daily-action, button[aria-pressed=true]) {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: var(--brand-on-accent);
+  font-weight: 700;
+}
+.station.curva :is(.course-overview, .guided-course, .daily)
+  :is(.formation-primary, .daily-action):enabled:hover,
+.station.curva :is(.course-overview, .guided-course, .daily) a:is(.formation-primary, .daily-action):hover {
+  background: color-mix(in srgb, var(--brand-accent) 80%, var(--brand-text));
+}
+.station.curva :is(.course-overview, .guided-course) summary {
+  line-height: 1.45;
+  font-weight: 650;
+}
+.station.curva :is(.course-overview, .guided-course) summary::marker {
+  color: var(--brand-accent);
+}
+.station.curva :is(.course-overview, .guided-course) summary:hover,
+.station.curva :is(.course-overview, .guided-course) details[open] > summary {
+  color: var(--brand-accent);
+}
+
+/* Unidades abertas desenham uma linha contínua entre aulas. */
+.station.curva .course-overview { max-width: 62rem; }
+.station.curva .course-overview .course-path-heading { margin-bottom: 1.4rem; }
+.station.curva .course-overview .path-resume { margin: -.8rem 0 1rem; }
+.station.curva .course-overview .course-unit {
+  border-radius: 14px;
+  margin: .8rem 0;
+  background: var(--brand-surface);
+}
+.station.curva .course-overview .course-unit[open] {
+  border-color: color-mix(in srgb, var(--brand-accent) 35%, var(--brand-border));
+}
+.station.curva .course-overview .course-unit > summary {
+  padding-block: 1.2rem;
+  column-gap: .85rem;
+  border-radius: 14px;
+}
+.station.curva .course-overview .course-unit-title {
+  font: 780 clamp(1.1rem, 2vw, 1.32rem)/1.35 var(--station-display);
+  letter-spacing: -.025em;
+}
+.station.curva .course-overview .course-unit-progress {
+  font-variant-numeric: tabular-nums;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.station.curva .course-overview .course-unit-content > p {
+  margin: -.45rem 0 .85rem 1.85rem;
+  line-height: 1.55;
+}
+.station.curva .course-overview .course-lesson-list::before {
+  width: 2px;
+  border: 0;
+  background: var(--brand-border);
+  left: calc(1.625rem - 1px);
+}
+.station.curva .course-overview .course-lesson-list a {
+  color: var(--brand-text);
+  border-radius: 10px;
+  font-size: 1.04rem;
+  min-height: 3.8rem;
+  filter: none;
+}
+.station.curva .course-overview .course-lesson-list a:hover { background: var(--brand-page); }
+.station.curva .course-overview .course-lesson-list a[aria-current] {
+  color: var(--brand-accent);
+  background: var(--brand-tint);
+}
+.station.curva .course-overview .course-lesson-list [aria-current] :is(small, strong) {
+  color: inherit;
+  font-weight: 750;
+}
+.station.curva .course-overview .course-lesson-index.is-practiced,
+.station.curva .daily [data-done=true] .daily-dot {
+  color: var(--brand-accent);
+  border-color: var(--brand-accent);
+  background: var(--brand-surface);
+}
+.station.curva .course-overview [aria-current] .course-lesson-index,
+.station.curva .guided-course [aria-current] .course-step-number,
+.station.curva .daily [aria-current] .daily-dot {
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  border-color: var(--brand-accent);
+}
+
+/* Estrutura estável ao alternar entre exemplo, prática e explicação. */
+.station.curva .guided-course.formation {
+  max-width: 69rem;
+  padding-top: clamp(.65rem, 1.8vw, 1.45rem);
+}
+.station.curva .guided-course .course-topline {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  gap: .25rem .75rem;
+}
+.station.curva .guided-course .course-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: clamp(1rem, 2vw, 1.6rem);
+  gap: .25rem;
+  padding: .25rem;
+  border: 1px solid var(--brand-border);
+  border-radius: 14px;
+  background: var(--brand-surface);
+}
+.station.curva .guided-course .course-steps button {
+  padding: .65rem .2rem;
+  font-size: clamp(.88rem, 2vw, 1rem);
+  border-radius: 10px;
+  font-weight: 650;
+}
+.station.curva .guided-course .course-steps button:is([aria-current], :hover) {
+  color: var(--brand-accent);
+  background: var(--brand-tint);
+}
+.station.curva .guided-course .course-steps button[aria-current] {
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--brand-accent);
+}
+.station.curva .guided-course .course-steps button[aria-current]::after { content: none; }
+.station.curva .guided-course .message-lab {
+  background: var(--brand-tint);
+  border-radius: 14px;
+}
+.station.curva .guided-course .message-sign::before {
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--brand-console) 22%, transparent), transparent);
+}
+.station.curva .guided-course .message-display { color: var(--brand-console-text); }
+.station.curva .guided-course .message-entry .formation-primary {
+  border-radius: 10px;
+  padding-inline: 1rem;
+}
+.station.curva .guided-course .message-entry button:disabled {
+  background: var(--brand-page);
+  color: var(--brand-muted);
+  border-color: var(--brand-border);
+  opacity: 1;
+}
+.station.curva .guided-course :is(.course-message-input, textarea, select),
+.station.curva .daily .daily-options select {
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: var(--brand-surface);
+  color: var(--brand-text);
+  font-size: 1rem;
+  min-width: 0;
+}
+.station.curva .guided-course :is(.course-options label, .course-feedback) { border-radius: 10px; }
+.station.curva .guided-course .course-options label:is(:hover, :has(:checked)) {
+  border-color: var(--brand-accent);
+}
+.station.curva .guided-course .course-options label:has(:checked) { background: var(--brand-tint); }
+.station.curva .guided-course :is(.course-workshop-actions, .course-actions) { gap: .7rem; }
+.station.curva .guided-course .course-reading p { line-height: 1.7; }
+.station.curva .guided-course .course-lesson-content:not(.is-wide) { max-width: 46rem; }
+.station.curva :is(.guided-course, .course-project) :is(.study-code, .study-file, code, pre) {
+  font-family: var(--station-code);
+}
+.station.curva :is(.guided-course, .course-project) :is(.study-console, .study-code) {
+  --code-bg: var(--brand-console);
+  border-radius: 14px;
+}
+.station.curva .guided-course .study-console .study-code { border-radius: 0; }
+.station.curva :is(.guided-course, .course-project) .study-code:focus-visible {
+  outline: 3px solid var(--brand-console-text);
+  outline-offset: -4px;
+}
+
+/* Plano do dia */
+.station.curva .daily .daily-heading { margin-bottom: clamp(1.4rem, 3vw, 2.4rem); }
+.station.curva .daily h1 { margin: .35rem 0 0; }
+.station.curva .daily .daily-options { flex-wrap: wrap; gap: .8rem 1rem; }
+.station.curva .daily .daily-options fieldset div { border-radius: 14px; }
+.station.curva .daily .daily-options button { border-radius: 10px; }
+.station.curva .daily .daily-options button[aria-pressed=false]:hover { background: var(--brand-tint); }
+.station.curva .daily .daily-current { border-radius: 14px; }
+.station.curva .daily .daily-current h2 { font-size: clamp(1.65rem, 3.1vw, 2.35rem); }
+.station.curva .daily .daily-current .daily-action {
+  border-radius: 10px;
+  max-width: 100%;
+  min-height: 3.1rem;
+  margin-top: 1.5rem;
+}
+.station.curva .daily .daily-progress {
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--brand-border);
+}
+.station.curva .daily .daily-progress span,
+.station.curva .daily .daily-agenda small { font-variant-numeric: tabular-nums; font-weight: 650; }
+.station.curva .daily .daily-agenda li a { grid-template-columns: auto minmax(0, 1fr) auto; }
+.station.curva .daily .daily-agenda li[aria-current] small { color: inherit; }
+
+/* Histórico e evidências do projeto */
+.station.curva .course-project .course-project-notes {
+  margin-block: 1.5rem;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: 14px;
+  padding: clamp(1rem, 3vw, 1.8rem);
+}
+.station.curva .course-project .course-project-notes h2 {
+  margin-top: 0;
+  font-size: clamp(1.3rem, 2.3vw, 1.65rem);
+}
+.station.curva .course-project .course-project-notes p {
+  max-width: 68ch;
+  font-size: 1rem;
+  color: var(--brand-muted);
+}
+.station.curva .course-project .course-project-notes h2 + p {
+  color: var(--brand-text);
+  font-size: 1.08rem;
+  font-weight: 550;
+}
+.station.curva .course-project .course-project-notes > details {
+  margin: 1rem 0 0;
+  padding-top: .4rem;
+  border-top: 1px solid var(--brand-border);
+  border-bottom: 0;
+}
+.station.curva .course-project .course-project-notes > details > summary { padding-bottom: 0; }
+.station.curva .course-project .course-links li { max-width: none; font-size: 1.02rem; }
+.station.curva .course-project .course-links li > div > small { display: block; margin-top: .25rem; }
+.station.curva .course-project .course-links li:last-child { border-bottom: 0; }
+.station.curva .course-project .project-start { border-radius: 14px; margin-block: 1.5rem; }
+.station.curva .course-project .project-sample {
+  transform: none;
+  background: var(--brand-console);
+  color: var(--brand-console-text);
+  border: .38rem solid color-mix(in srgb, var(--brand-accent) 50%, var(--brand-tint));
+  border-radius: 14px;
+  box-shadow: none;
+}
+.station.curva .course-project .project-sample strong { color: var(--brand-console-text); }
+
+@media (max-width: 34rem) {
+  .station.curva .guided-course .course-steps button {
+    flex-direction: column;
+    gap: .3rem;
+    padding-block: .45rem;
+  }
+  .station.curva .guided-course .message-lab { grid-template-columns: minmax(0, 1fr); padding-inline: 1rem; }
+  .station.curva .guided-course .message-sign { width: min(78%, 11rem); }
+  .station.curva .course-overview .course-unit > summary { row-gap: .35rem; padding-block: 1rem; }
+  .station.curva .course-overview .course-unit-content > p { margin-left: 0; margin-top: 0; }
+  .station.curva .course-overview .course-lesson-list a { font-size: 1rem; column-gap: .65rem; }
+  .station.curva .course-overview .course-lesson-list small { font-size: .86rem; }
+  .station.curva .daily .daily-options { width: 100%; }
+  .station.curva .daily .daily-options :is(label, fieldset) { flex: 1 1 100%; }
+  .station.curva .daily .daily-options fieldset button { flex: 1; padding-inline: .2rem; }
+}
+
+@media (forced-colors: active) {
+  .station.curva .guided-course .course-steps button[aria-current],
+  .station.curva .daily .daily-options button[aria-pressed=true] {
+    border: 2px solid Highlight;
+  }
+}
+
+/* Ilustrações de orientação. O texto conserva o espaço inteiro no celular. */
+@media (min-width: 45rem) {
+  .station.curva .course-overview .course-intro {
+    padding-inline-end: clamp(10rem, 18vw, 12rem);
+    background: url("./images/trilha.svg") right center / clamp(9rem, 16vw, 11rem) auto no-repeat;
+    min-height: 6.4rem;
+  }
+  .station.curva .course-project .course-intro { background-image: url("./images/projeto.svg"); }
+  .station.curva .course-path-heading > div { flex-basis: 100%; }
+}
+@media (min-width: 66rem), (max-width: 44rem) and (min-width: 23rem) {
+  .station.curva .daily-heading > div:first-child {
+    --compass: clamp(3.25rem, 8vw, 6rem);
+    background: url("./images/plano.svg") right center / var(--compass) auto no-repeat;
+    padding-right: calc(var(--compass) + 1.2rem);
+  }
+}
+.station.curva .formation-narrow { color: var(--brand-text); font-family: "DM Sans", system-ui, sans-serif; }
+.station.curva .formation-narrow :is(h1,h2) { font-family: var(--station-display); letter-spacing: -.04em; }
+.station.curva .formation-questions fieldset { border: 1px solid var(--brand-border); background: var(--brand-surface); border-radius: 14px; min-width: 0; }
+.station.curva .formation-questions legend { padding-inline: .35rem; color: var(--brand-text); font-weight: 730; }
+.station.curva .formation-questions pre {
+  background: var(--brand-console); color: var(--brand-console-text); border: 0; border-radius: 10px;
+  white-space: pre-wrap; overflow-wrap: anywhere; font: .91rem/1.65 var(--station-code);
+}
+.station.curva .formation-questions label { cursor: pointer; min-height: 44px; border: 1px solid transparent; border-radius: 10px; }
+.station.curva .formation-questions label:hover { background: var(--brand-page); }
+.station.curva .formation-questions label:has(input:checked) { background: var(--brand-tint); border-color: var(--brand-accent); }

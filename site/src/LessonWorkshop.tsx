@@ -1,5 +1,5 @@
 import { ArrowRight, Play } from 'lucide-react';
-import terminal from './images/terminal.webp';
+import terminal from './images/painel.svg';
 import { useId, useRef, useState, type Ref } from 'react';
 import { predictionFeedback, sameOutput, type Workshop } from './data/guidedWorkshops';
 import type { GuidedAttempt } from './formationProgress';

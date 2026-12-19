@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Command, ExternalLink, X } from "lucide-react";
+import { ArrowUpRight, Search, ExternalLink, X } from "lucide-react";
 import { modules } from "./data/modules";
 const AutonomyLab = lazy(() => import("./AutonomyLab"));
 const ApiCourse = lazy(() => import("./ApiCourse"));
@@ -15,10 +15,26 @@ import RouteBoundary from "./RouteBoundary";
 const StudyBackup = lazy(() => import("./StudyBackup.tsx"));
 const Formation = lazy(() => import("./Formation"));
 const AnimatedMascot = lazy(() => import("./AnimatedMascot"));
-import StudyNav from "./StudyNav";
+import StudyNav, { main, more } from "./StudyNav";
 const Investigation = lazy(() => import("./Investigation"));
 
 import curriculum from "./data/laboratory.json";
+
+const searchDetails = {
+  hoje: "Página inicial · Minha próxima prática",
+  plano: "Organizar meu tempo e retomar a prática",
+  formacao: "Minha trilha de C# · Aulas e práticas de programação",
+  projeto: "Mesa de atendimento, explicações e investigações",
+  editor: "Escrever e executar código no navegador",
+  reforco: "Rever dificuldades com novos exercícios",
+  simulador: "APIs, filtros, evidências e relatório",
+  biblioteca: "Procurar cursos, guias e exercícios",
+  apis: "APIs na prática · Bruno, C#, OpenAPI e spike",
+  plantao: "Investigar chamados, reunir evidências e exportar a spike",
+  lab: "Laboratório MCP com C# · 14 etapas guiadas",
+  autonomia: "Laboratório de autonomia · Construir, explicar e refazer",
+  diagnostico: "Encontre seu ponto de partida",
+};
 
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 
@@ -42,7 +58,11 @@ export default function Home() {
 
   useEffect(() => {
     if (!commandOpen || !commandPanel.current) return;
-    const previous = document.activeElement as HTMLElement | null;
+    const activeElement = document.activeElement as HTMLElement | null;
+    // A busca fecha o menu. O item que tinha foco deixa de ser visível.
+    const previous = activeElement?.closest("#study-navigation")
+      ? document.querySelector<HTMLButtonElement>('.station-explore')
+      : activeElement;
     const overlay = commandPanel.current.parentElement;
     const siblings = Array.from(overlay?.parentElement?.children ?? []).filter((node): node is HTMLElement => node instanceof HTMLElement && node !== overlay);
     const previousInert = siblings.map(node => node.inert);
@@ -54,7 +74,22 @@ export default function Home() {
     };
   }, [commandOpen]);
 
-  function containCommandFocus(event: React.KeyboardEvent<HTMLElement>) {
+  function handleCommandKey(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("input, .command-results button"));
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      if (index === -1) return;
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      items[(index + step + items.length) % items.length].focus();
+      return;
+    }
+    if (event.key === "Enter" && event.target instanceof HTMLInputElement && commandQuery.trim().length >= 2) {
+      event.preventDefault();
+      quickResults[0]?.action();
+      return;
+    }
     if (event.key !== "Tab") return;
     const elements = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('input, button, a[href]')).filter(element => !element.hasAttribute("disabled"));
     const first = elements[0], last = elements[elements.length - 1];
@@ -92,24 +127,14 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   const openModule = (id: number | null) => goTo(id === null ? "" : "?modulo=" + String(id).padStart(2, "0"));
-  const openLaboratory = (lab: "autonomia" | "apis" | "plantao") => goTo("?laboratorio=" + lab);
   const openLabStep = (index: number) => goTo("?modulo=09&etapa=" + (index + 1));
 
   const active = selected === null ? null : modules[selected];
   const quickItems = useMemo(() => [
-    { id:"home", title:"Início · Minha próxima prática", detail:"Página inicial", action: () => openModule(null) },
     { id:"zero", title:"Começar do zero", detail:"Primeira mensagem no painel · C#", action: () => goTo("?visao=formacao&inicio=1") },
-    { id:"plano", title:"Plano de hoje", detail:"Organizar meu tempo e retomar a prática", action: () => goTo("?visao=plano") },
-    { id:"editor", title:"Editor de C#", detail:"Escrever e executar código no navegador", action: () => goTo("?visao=editor") },
-    { id:"reforco", title:"Treino de reforço", detail:"Rever dificuldades com novos exercícios", action: () => goTo("?visao=reforco") },
-    { id:"simulador", title:"Simulador de trabalho", detail:"APIs, filtros, evidências e relatório", action: () => goTo("?visao=simulador") },
-    { id:"plantao", title:"Plantão de APIs", detail:"Investigar chamados, reunir evidências e exportar a spike", action: () => openLaboratory("plantao") },
-    { id:"formacao", title:"Minha trilha de C#", detail:"Trilha e práticas de programação", action: () => goTo("?visao=formacao") },
-    { id:"projeto", title:"Meu projeto", detail:"Mesa de atendimento, explicações e investigações", action: () => goTo("?visao=projeto") },
-    { id:"autonomy", title:"Laboratório de autonomia", detail:"Construir, explicar e refazer sem pular etapas", action: () => openLaboratory("autonomia") },
-    { id:"lab", title:"Abrir Laboratório MCP com C#", detail:"14 etapas guiadas", action: () => openModule(9) },
-    { id:"api-course", title:"APIs na prática", detail:"Consultar filtros no Bruno, criar uma API em C# e documentar com OpenAPI e spike", action: () => openLaboratory("apis") },
-    { id:"biblioteca", title:"Biblioteca", detail:"Procurar cursos, guias e exercícios", action: () => goTo("?visao=biblioteca") },
+    ...[...main, ...more].map(({ id, label, path }) => ({
+      id, title: label, detail: searchDetails[id], action: () => goTo(path)
+    })),
     ...cases.map(item => ({id:"case-" + item.id, title:item.title, detail:"Plantão de APIs · " + item.topic, action: () => goTo("?laboratorio=plantao&caso=" + item.id)})),
     ...guidedIds.map((id,i) => ({id:"guided-" + id, title:getGuidedTitle(id), detail:"Formação C# · Aula " + (i+1), action: () => goTo("?visao=formacao&inicio=" + (i+1))})),
     ...modules.map(module => ({ id:`module-${module.id}`, title:`Módulo ${String(module.id).padStart(2,"0")} · ${module.title}`, detail:module.outcome, action: () => openModule(module.id) })),
@@ -121,23 +146,28 @@ export default function Home() {
   }, [commandQuery, quickItems]);
 
   const currentDestination = laboratoryView || (selected === 9 ? 'lab' : selected !== null ? 'biblioteca' : view);
-  return <div className="site-shell academy-shell station">
+  return <div className="site-shell academy-shell station curva">
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <StudyNav active={currentDestination} openSearch={() => setCommandOpen(true)}
       guide={showStudyGuide} toggleGuide={() => setShowStudyGuide(value => !value)} />
+    {showStudyGuide && <Suspense fallback={null}><AnimatedMascot module={active}/></Suspense>}
 
     <main id="conteudo" tabIndex={-1}><RouteBoundary key={laboratoryView || (selected ?? view)}>
       {isCase ? <Suspense fallback={<p role="status">Preparando os chamados…</p>}><Investigation /></Suspense> : isApiCourse ? <Suspense fallback={<p role="status">Abrindo a oficina de APIs…</p>}><ApiCourse /></Suspense> : isAutonomy ? <div className="home-wrap"><Suspense fallback={<p role="status">Preparando seu laboratório de autonomia…</p>}><AutonomyLab /></Suspense></div> : active || view === "biblioteca"
         ? <Suspense fallback={<p role="status">Abrindo materiais…</p>}><StudyLibrary key={active?.id ?? "catalog"} active={active} openModule={openModule}/></Suspense>
         : <Suspense fallback={<p role="status">Preparando sua formação…</p>}><Formation key={route} view={view}/></Suspense>}
     </RouteBoundary></main>
-    {showStudyGuide && <Suspense fallback={null}><AnimatedMascot module={active}/></Suspense> }
     {commandOpen && <div className="command-overlay" role="presentation" onMouseDown={() => setCommandOpen(false)}>
-      <section ref={commandPanel} className="command-palette" role="dialog" aria-modal="true" aria-label="Ir para uma parte do site" onKeyDown={containCommandFocus} onMouseDown={event => event.stopPropagation()}>
-        <div className="command-search"><Command size={19}/><input value={commandQuery} onChange={event => setCommandQuery(event.target.value)} placeholder="Busque aulas, casos e módulos…" autoComplete="off" name="atalho" aria-label="Buscar aula, caso ou módulo"/><button onClick={() => setCommandOpen(false)} aria-label="Fechar atalho"><X size={17}/><kbd>Esc</kbd></button></div>
+      <section ref={commandPanel} className="command-palette" role="dialog" aria-modal="true" aria-label="Ir para uma parte do site" onKeyDown={handleCommandKey} onMouseDown={event => event.stopPropagation()}>
+        <div className="command-search">
+          <Search size={19} aria-hidden="true"/>
+          <input value={commandQuery} onChange={event => setCommandQuery(event.target.value)} placeholder="Aulas, casos e módulos"
+            autoComplete="off" name="atalho" aria-label="Buscar aula, caso ou módulo" enterKeyHint="search"/>
+          <button onClick={() => setCommandOpen(false)} aria-label="Fechar busca"><X size={20}/><kbd>Esc</kbd></button>
+        </div>
         <p>{commandQuery.trim().length < 2 ? "ATALHOS PRINCIPAIS" : "RESULTADOS"}</p>
         <div className="command-results">{quickResults.length ? quickResults.map((item, index) => <button key={item.id} onClick={item.action}><span>{String(index + 1).padStart(2,"0")}</span><div><strong>{item.title}</strong><small>{item.detail}</small></div><ArrowUpRight size={16}/></button>) : <div className="command-empty">Nenhum atalho encontrado. Tente “API”, “MCP” ou “C#”.</div>}</div>
-        <footer><span>Digite para filtrar</span><span><kbd>Esc</kbd> fechar</span></footer>
+        <footer><span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span></footer>
       </section>
     </div>}
     <footer className="study-footer">
