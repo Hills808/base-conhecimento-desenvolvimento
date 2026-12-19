@@ -35,7 +35,7 @@
 ### Portais brasileiros
 
 - [IFRS — Cursos Online Abertos](https://moodle.ifrs.edu.br/course/index.php?categoryid=38) — cursos livres/MOOCs, inclusive em informática; confira os critérios atuais de certificação. 🎓
-- [Fundação Bradesco — Escola Virtual](https://www.ev.org.br/cursos) — informática, produtividade e fundamentos profissionais. 🎓
+- [Fundação Bradesco — Escola Virtual](https://fundacao.bradesco/como-atuamos/escola-virtual) — apresentação oficial da plataforma e das áreas de cursos, incluindo programação e produtividade.
 - [Khan Academy](https://pt.khanacademy.org/) — matemática, lógica e computação. 📚
 - [Data Science Academy](https://www.datascienceacademy.com.br/cursosgratuitos) — materiais introdutórios de dados e IA. 📚
 
