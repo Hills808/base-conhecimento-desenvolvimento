@@ -479,3 +479,25 @@ O [guia de identidade](site/DESIGN.md) descreve a marca em C, o caminho nas mont
 - A prévia visual local separada do repositório reúne 56 capturas e a comparação com a entrada anterior. Faltam validações em aparelho físico, leitor de tela e atualização de uma instalação anterior do aplicativo.
 
 Antes de publicar, revisar a identidade e decidir se a entrega incluirá a investigação #1042 da branch de origem. A evolução pedagógica sugerida em 18/12 continua pendente.
+
+## 19/12/2026 — identidade visual e investigação #1042 publicadas
+
+A main remota recebeu os commits df5a36d e c5c8041 em avanço direto desde d4b1470. O endereço oficial confirmou o pacote offline e7581fb5c4ca1274 com 161 recursos públicos. A publicação [Pages](https://github.com/Hills808/base-conhecimento-desenvolvimento/actions/runs/50508484442) e a [validação de estudo e interface](https://github.com/Hills808/base-conhecimento-desenvolvimento/actions/runs/50508484477) passaram. No CI, 104 testes passaram e dois foram ignorados por ausência de CURVA_DOTNET, além de seis testes de backend aprovados. A suíte local foi repetida com .NET configurado e teve 107 aprovações, sem falhas ou testes ignorados.
+
+A [validação de conteúdo](https://github.com/Hills808/base-conhecimento-desenvolvimento/actions/runs/50508484503) passou no Markdown. A verificação externa de links falhou e foi repetida. Na segunda tentativa restou Tandem (HTTP 503, confirmado também na consulta direta). A referência Braille Institute voltou a responder. Não foi identificado problema nos recursos internos da aplicação.
+
+### Conferência no endereço oficial
+
+- 316 combinações de entrada, largura e tema, incluindo as 24 aulas, sem transbordamento lateral detectado. 76 verificações selecionadas do axe em 19 entradas, duas larguras e dois temas sem violações detectadas.
+- Primeira aula, conclusão e progresso 1/24 após recarregar, retomada, plano de APIs, consulta simulada, editor C# e busca em perfil descartável. Exportação e combinação da cópia, preparação offline e execução de C# sem rede aprovadas.
+- Demandas Fila de acesso e Alertas de rede com quatro consultas cada, análise, registro, exportação Markdown e recarga. Exercícios C# de estoque e cobrança com versão defeituosa, correção e caso pessoal aprovados.
+- #1042 com reprodução do título pago, hipótese incorreta e pista, hipótese correta, rejeição da versão original, quatro testes aprovados pela correção, registro de entrega, recarga, restauração em outro perfil e invalidação após edição. A revisão independente também conferiu cancelamento da execução.
+- Em 320, 390 e 768 px, nos dois temas, o menu, setas, Ctrl+K, Escape, três buscas exatas, dica e pausa da Furina e links da trilha funcionaram. Os testes usaram Chrome e perfis descartáveis. Aparelho físico, leitor de tela e atualização de uma instalação offline anterior permanecem pendentes.
+
+### Melhorias identificadas
+
+1. Ensinar regressão na própria investigação #1042 com caso pessoal, previsão e resultado. A revisão reproduziu uma condição indevida que aceita títulos abertos com zero dias e ainda passa nos quatro casos fixos. Incluir esse limite e preservar evidências com a versão do conjunto de testes. Automatizar a jornada de reprodução e correção, configurar os testes .NET no CI e exportar o relatório.
+2. Manter a preferência de exibição da Furina durante a navegação e recarga e contextualizar dicas nas aulas. Os comportamentos atuais já existiam em d4b1470.
+3. Conferir novamente a disponibilidade do Tandem e revisar seu link no catálogo e guia de idiomas quando houver página oficial funcional.
+
+Evidências da revisão em perfis descartáveis guardadas localmente. O código publicado permanece em c5c8041. Este checkpoint documental é local.
