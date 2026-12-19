@@ -13,7 +13,7 @@ function OrderExercise({ order }: { order: WorkOrder }) {
   const changed = () => setChecked(false);
   return <article className="pro-extra" aria-labelledby={'wo-' + order.id}>
     <h3 id={'wo-' + order.id}>{order.title}</h3>
-    {order.id === 'estoque' && <StockLab/>}
+    <StockLab billing={order.id === 'cobranca'}/>
     <p>{order.brief}</p>
     <section className="pro-contract" aria-label="Contrato da demanda"><p>{order.contract}</p></section>
     <pre tabIndex={0} aria-label="Trecho C# para completar"><code>{order.code}</code></pre>
@@ -53,7 +53,7 @@ function OrderExercise({ order }: { order: WorkOrder }) {
 export default function WorkOrders() {
   return <section aria-labelledby="work-orders-title">
     <h2 id="work-orders-title">Da regra C# à resposta da API</h2>
-    <p>Pratique com dados fictícios. O editor de estoque executa C# e guarda o rascunho. As perguntas de múltipla escolha simulam as respostas e ficam disponíveis só até sair ou recarregar.</p>
+    <p>Use apenas dados fictícios. Os dois editores executam C# no navegador e guardam seus programas e testes. As perguntas de múltipla escolha ficam disponíveis só até sair ou recarregar.</p>
     {workOrders.map(order => <OrderExercise key={order.id} order={order}/>)}
   </section>;
 }

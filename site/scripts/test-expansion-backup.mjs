@@ -244,3 +244,44 @@ test('estoque preserva o programa aprovado e o rascunho ao combinar cópias', ()
   assert.equal(readStock().code,'editado');
   assert.throws(()=>copy({[stockKey]:{code:'x'.repeat(8001)}}));
 });
+
+test('casos pessoais seguem o contrato, inclusive nos limites e na ordem recebida', () => {
+  const { expectedFor } = src('personalCases');
+  for(const {input,output} of src('stockChallenge').stockCases) assert.equal(expectedFor(input,false),output);
+  for(const {input,output} of src('billingChallenge').billingCases) assert.equal(expectedFor(input,true),output);
+  assert.equal(expectedFor('0\n0',false),'200 saldo=0');
+  assert.equal(expectedFor('9 aberto 31\n2 aberto 30\n4 pago 65\n1 aberto 42',true),'200 [9,1]');
+  for(const input of ['', '1\n', '-1\n1', '01\n2', '1.5\n2', '2\n3\n4']) assert.equal(expectedFor(input,false),undefined);
+  for(const input of ['', '0 pago 2','2 aberto 3\n2 pago 3','x pago 7','1 pago -2','1 outro 90']) assert.equal(expectedFor(input,true),undefined);
+});
+
+test('cobrança e estoque têm históricos independentes e retomam seis casos sem apagar o código', () => {
+  const { billingKey } = src('personalCases');
+  const { stockKey, saveStock, saveCase, readStock } = src('stockProgress');
+  saveStock('programa',true,billingKey);
+  saveStock('editado',false,billingKey);
+  for(let i=0;i<8;i++)saveCase(stockKey,{input:i+'\n1',prediction:'200 saldo=1'});
+  saveCase(billingKey,{input:'7 pago 11',prediction:'200 []'});
+  const copy = parseBackup(JSON.stringify(makeBackup()));
+  disk.clear();
+  saveStock('local');
+  assert.ok(restoreBackup(copy,true));
+  assert.equal(readStock().code,'local');
+  assert.equal(readStock().cases.length,6);
+  assert.equal(readStock().cases[0].input,'7\n1');
+  assert.equal(readStock(billingKey).code,'editado');
+  assert.equal(readStock(billingKey).approved.code,'programa');
+  assert.equal(readStock(billingKey).cases.length,1);
+  copy.data[billingKey].cases[0].input='1\n2';
+  assert.throws(()=>parseBackup(JSON.stringify(copy)));
+});
+
+test('cópias com entradas repetidas ou linhas ocultas são rejeitadas sem alterar o histórico', () => {
+  const { stockKey, saveCase, readStock } = src('stockProgress');
+  const item = {input:'1\n2',prediction:'200 saldo=1'};
+  saveCase(stockKey,item);
+  for(const cases of [[item,{...item,prediction:'200 saldo=0'}],[{...item,input:'\n1\n2'}],[{...item,input:'1\n2\n'}]]) {
+    assert.throws(()=>copy({[stockKey]:{cases}}));
+    assert.deepEqual(readStock().cases,[item]);
+  }
+});

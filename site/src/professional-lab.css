@@ -147,8 +147,12 @@
 .pro-extra :is(pre,code) { white-space:pre-wrap; overflow-wrap:anywhere; }
 .pro-extra :is(select,input:not([type=radio])) { max-width:100%; display:block; margin-bottom:1rem; }
 
-.stock-lab { padding: 1rem; border: 1px solid var(--brand-muted); border-radius: .9rem; margin: 1rem 0; }
-.stock-lab > summary { color: var(--brand-accent); padding: .3rem 0; }
-.professional-lab #stock-code { font: 1rem/1.55 var(--station-code); min-height: 19rem; tab-size: 4; }
-.stock-lab li { padding-block: .55rem; }
-.stock-lab li p { margin: .3rem 0; }
+:is(.stock-lab,.billing-lab) { padding: 1rem; border: 1px solid var(--brand-muted); border-radius: .9rem; margin: 1rem 0; }
+:is(.stock-lab,.billing-lab) > summary { color: var(--brand-accent); padding: .3rem 0; }
+.professional-lab :is(#stock-code,#billing-code) { font: 1rem/1.55 var(--station-code); min-height: 19rem; tab-size: 4; }
+:is(.stock-lab,.billing-lab) li { padding-block: .55rem; }
+:is(.stock-lab,.billing-lab) li p { margin: .3rem 0; }
+.personal-test { margin-block: 1rem; border-block: 1px solid var(--brand-muted); }
+.personal-test fieldset { border:0; padding:0; }
+.personal-test [aria-live]:not(:empty) { white-space:pre-wrap; background:var(--brand-tint); padding:.85rem; margin:.85rem 0; border-radius:.65rem; }
+.personal-test .pro-link { display:block; text-align:left; overflow-wrap:anywhere; max-width:100%; }
