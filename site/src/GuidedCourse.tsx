@@ -71,7 +71,7 @@ function WorkedExample({ lesson }: { lesson: GuidedLesson }) {
         </div>
       </div>
 
-      <Execution key={lesson.id} lesson={lesson} />
+      <Execution key={"execution-" + lesson.id} lesson={lesson} />
       {explore && (
         <details className="course-disclosure">
           <summary>Mudar o valor e acompanhar o caminho</summary>
@@ -361,7 +361,8 @@ export default function GuidedCourse({ id, attempt, change, record, issue }: {
           </details>
           <LessonVideo key={id} lessonId={id} />
         </> : <Understand lesson={lesson} heading={heading} />)}
-        {step === 'exemplo' && <Reasoning key={id} id={id} />}
+        {step === 'exemplo' && <Reasoning key={"reasoning-" + id} id={id} difficulty={attempt.reasoning}
+          suggested={issue?.source === 'reasoning'} onMiss={reasoning => change({ reasoning })} />}
         {step === 'exemplo' && !first && <LessonVideo key={id} lessonId={id} />}
         {lesson && step === 'pratica' && <Practice lesson={lesson} attempt={attempt} change={saveWork} heading={heading} />}
         {step === 'pratica' && (guided || Boolean(attempt.prediction)) && <OutputPractice task={workshop.task} attempt={attempt} change={saveWork} />}

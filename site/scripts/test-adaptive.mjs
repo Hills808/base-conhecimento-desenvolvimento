@@ -156,3 +156,48 @@ test('leitura valida variantes e evidências, preserva rascunhos e ignora chaves
     else delete globalThis.localStorage;
   }
 });
+
+test('96 alternativas incorretas têm pistas específicas e distintas', () => {
+  const { challengesFor } = source('reasoning');
+  const { reasoningHints } = source('reasoningHints');
+  const { errorHint } = source('errorHints');
+  let total = 0;
+  for (const id of guidedIds) for (const task of challengesFor(id)) {
+    const hints = task.options.flatMap((_, index) => index === task.correct ? [] : [
+      task.kind === 'erro' ? errorHint(id, task, index) : reasoningHints[id + ':' + task.kind]?.[index]
+    ]);
+    assert.ok(hints.every(text => text?.trim() && text !== task.hint), id);
+    assert.equal(new Set(hints).size, 2);
+    total += hints.length;
+  }
+  assert.equal(total, 96);
+});
+
+test('reforço de raciocínio respeita evidências e reaparece só após novo erro', () => {
+  const { mergeSection } = source('studyBackup');
+  const { formationKey } = source('formationProgress');
+  const reasoning = { kind: 'valor', repeated: true, at: new Date(now - 1000).toISOString() };
+  const study = progress({ I06: { reasoning, note: 'Rascunho' } });
+  const [item] = recommendations(study, {});
+  assert.equal(item.source, 'reasoning');
+  const saved = parseAdaptive({ I06: solve('I06', startReinforcement(undefined, item.signal)) });
+  assert.deepEqual(recommendations(study, saved), []);
+  assert.ok(completedReinforcement(study, 'I06', saved));
+  const next = progress({ I06: { reasoning: { ...reasoning, kind: 'erro', at: new Date(now + 1000).toISOString() } } });
+  assert.equal(recommendations(next, saved).length, 1);
+  assert.equal(completedReinforcement(next, 'I06', saved), false);
+  for (const prefer of [true, false]) {
+    const merged = mergeSection(formationKey, study, next, prefer);
+    assert.equal(merged.lessons.I06.reasoning.kind, 'erro');
+  }
+  assert.equal(recommendations(progress({ I06: { reasoning, ...missed('I06') } }), {})[0].source, 'question');
+  assert.deepEqual(recommendations(progress({ I06: { reasoning: { kind: 'x', at: 'inválido' } } }), {}), []);
+});
+
+test('sugestão adaptativa preserva o rascunho em andamento', () => {
+  const study = progress({ I06: { reasoning: { kind: 'valor', at: new Date(now).toISOString() } } });
+  const draft = { ...startReinforcement(), text: 'minha tentativa' };
+  assert.deepEqual(recommendations(study, { I06: draft }), []);
+  const current = { ...draft, signal: 'reasoning-abcd' };
+  assert.equal(recommendations(study, { I06: current })[0].signal, current.signal);
+});

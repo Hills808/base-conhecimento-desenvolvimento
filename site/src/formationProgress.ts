@@ -8,6 +8,7 @@ export const formationEvent = 'curva-aberta-formation-change';
 export type Attempt = { step: number; reviewing: boolean; answers: Record<string, number>; checked: boolean; note: string; checks: boolean[]; completedAt?: string; reviewedAt?: string };
 export type GuidedStep = 'exemplo' | 'pratica' | 'explicacao';
 export type GuidedAttempt = {
+  reasoning?: { kind: 'valor' | 'caminho' | 'erro'; at: string; repeated: boolean };
   step: GuidedStep;
   answer: number | null;
   checked: boolean;
@@ -45,6 +46,10 @@ function parseGuidedAttempt(id: string, value: unknown): GuidedAttempt | undefin
     prediction: typeof value.prediction === 'string' ? value.prediction.slice(0, 2000) : '',
     predictionChecked: typeof value.prediction === 'string' && Boolean(value.prediction.trim()) && value.predictionChecked === true,
   };
+  const difficulty = value.reasoning;
+  if (isRecord(difficulty) && ['valor', 'caminho', 'erro'].includes(difficulty.kind) && validDate(difficulty.at)) {
+    result.reasoning = { kind: difficulty.kind, at: difficulty.at, repeated: difficulty.repeated === true };
+  }
   const build = value.build;
   if (Object.hasOwn(builds, id) && isRecord(build) && typeof build.code === 'string') {
     result.build = { code: build.code.slice(0, 1000), checked: build.checked === true, solution: build.solution === true };

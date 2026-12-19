@@ -138,9 +138,11 @@ export function mergeSection(key: string, current: unknown, incoming: unknown, p
       if (!a || !b) continue;
       // A backup made before the review feature must not discard newer evidence.
       const review = b.review ?? a.review;
+      const reasoning = a.reasoning && b.reasoning && Date.parse(a.reasoning.at) > Date.parse(b.reasoning.at)
+        ? a.reasoning : b.reasoning ?? a.reasoning;
       const draft = b.build ?? a.build;
       const build = draft ? { ...draft, passedCode: b.build?.passedCode ?? a.build?.passedCode } : undefined;
-      lessons[id] = { ...a, ...b, ...(build ? { build } : {}), ...(review ? { review: { ...review,
+      lessons[id] = { ...a, ...b, ...(reasoning ? { reasoning } : {}), ...(build ? { build } : {}), ...(review ? { review: { ...review,
         proofs: combineProofs([...(a.review?.proofs ?? []), ...(b.review?.proofs ?? [])]) } } : {}) };
     }
     merged.lessons = lessons;

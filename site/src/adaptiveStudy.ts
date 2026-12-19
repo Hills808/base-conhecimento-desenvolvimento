@@ -11,7 +11,7 @@ import { isRecord, readStored, validDate, writeStored } from './studyStorage';
 export const adaptiveKey = 'curva-aberta-reforco-v1';
 export const adaptiveEvent = 'curva-aberta-reforco-change';
 type Assistance = 0 | 1 | 2;
-type Source = 'question' | 'prediction' | 'build' | 'review' | 'help' | 'request' | 'practice';
+type Source = 'question' | 'prediction' | 'build' | 'review' | 'help' | 'request' | 'practice' | 'reasoning';
 export type Recommendation = {
   id: string; source: Source; skill: string; reason: string; detail: string; signal: string;
 };
@@ -79,7 +79,7 @@ function validVariant(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < reinforcementVariants;
 }
 function validSignal(value: unknown): value is string {
-  return typeof value === 'string' && /^(?:practice|(?:question|prediction|build|review|help|request)-[a-f0-9]{1,8})$/.test(value);
+  return typeof value === 'string' && /^(?:practice|(?:question|prediction|build|review|help|request|reasoning)-[a-f0-9]{1,8})$/.test(value);
 }
 
 export function parseAdaptive(raw: unknown): AdaptiveProgress {
@@ -120,15 +120,39 @@ export function answeredCorrectly(id: string, entry: AdaptiveEntry) {
 }
 export function completedReinforcement(progress: FormationProgress, id: string, adaptive = readAdaptive()) {
   const proof = adaptive[id]?.proof;
-  const current = gap(id, progress.lessons[id]);
+  const current = pendingGap(id, progress.lessons[id], adaptive[id]);
   return Boolean(proof && (!current || proof.signal === current.signal));
+}
+
+const strategies = {
+  valor: ['acompanhar valores', 'Anote o valor de cada variável. Atualize a anotação só quando uma instrução mudar esse valor.'],
+  caminho: ['seguir o caminho do programa', 'Avalie uma condição por vez. Pule os blocos que não rodam e retome a leitura depois deles.'],
+  erro: ['localizar o erro', 'Compare o resultado esperado com o que cada linha faz. Procure o primeiro ponto em que eles se separam.'],
+};
+
+function pendingGap(id: string, attempt?: GuidedAttempt, entry?: AdaptiveEntry): Recommendation | undefined {
+  const other = gap(id, attempt);
+  if (other) return other;
+  const difficulty = attempt?.reasoning;
+  if (!difficulty || (entry?.solvedAt && Date.parse(entry.solvedAt) >= Date.parse(difficulty.at))) return;
+  // Keep the existing exercise and draft when a new challenge requests support.
+  const hasDraft = entry && !answeredCorrectly(id, entry) && (entry.text || entry.help);
+  if (hasDraft && !entry.signal.startsWith('reasoning-')) return;
+  const [topic, detail] = strategies[difficulty.kind];
+  return {
+    id, source: 'reasoning', skill: reviewFor(id, 0).skill, detail,
+    signal: hasDraft ? entry.signal : signalFor('reasoning', difficulty.at, difficulty.kind),
+    reason: 'No desafio de ' + topic + ', ' + (difficulty.repeated
+      ? 'você precisou de mais de uma tentativa. Vamos testar a mesma ideia em outro exemplo?'
+      : 'sua primeira tentativa pediu uma pista. Experimente outro exemplo da aula.'),
+  };
 }
 
 export function recommendations(progress: FormationProgress, adaptive = readAdaptive()): Recommendation[] {
   const items: Recommendation[] = [];
   for (const id of guidedIds) {
-    const issue = gap(id, progress.lessons[id]);
     const entry = adaptive[id];
+    const issue = pendingGap(id, progress.lessons[id], entry);
     if (issue) {
       if (entry?.proof?.signal !== issue.signal) items.push(issue);
     } else if (entry?.signal === 'practice' && entry.help && !answeredCorrectly(id, entry)) {
