@@ -13,3 +13,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .execution-track dl div { transition: background-color .2s, border-color .2s; }
 }
+
+.execution .predict-toggle { display: flex; align-items: center; gap: .65rem; padding-block: .8rem; cursor: pointer; }
+.execution .predict-toggle input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--brand-accent); }
+.execution-track .prediction-form { padding: .85rem; background: var(--brand-tint); border-radius: .8rem; }
+.execution-track .prediction-form input { display: block; box-sizing: border-box; width: 100%; margin-block: .65rem; padding: .6rem; background: var(--brand-page); color: var(--brand-text); font: 1rem var(--station-code); border: 1px solid var(--brand-muted); border-radius: .45rem; }
+.execution-track .course-line-controls { margin-top: .8rem; }
+.execution-track dd, .execution-track dt { overflow-wrap: anywhere; }
+.execution-track dl div { min-width: 0; }
+.station.curva .execution-track .prediction-form input { min-height: 44px; font-size: 1rem; }

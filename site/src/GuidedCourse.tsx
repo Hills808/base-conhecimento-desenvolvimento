@@ -340,6 +340,7 @@ export default function GuidedCourse({ id, attempt, change, record, issue }: {
             <button aria-pressed={reading} onClick={() => saveWork({ setupMode: 'read' })}>Continuar sem instalar</button>
           </div>
         </div>}
+        {!lesson && step === 'exemplo' && <Execution lesson={setupLesson} />}
         {!lesson && !reading && <Setup step={step} heading={heading} />}
         {reading && <>
           <h2 ref={heading} tabIndex={-1}>{step === 'exemplo' ? 'Do arquivo à tela' : step === 'pratica' ? 'Imagine a execução' : 'Explique a mudança'}</h2>

@@ -1,7 +1,30 @@
-/** Retratos após cada instrução; linhas começam em 1, como nas aulas. */
-export function executionFrames(id: string, alternate = false): { line: number; memory: Record<string, number>; output: string; note: string }[] {
-  type Frame = { line: number; memory: Record<string, number>; output: string; note: string };
-  let frames: Frame[] = [];
+import { decisionFrames } from './decisionFrames';
+import { functionFrames } from './functionFrames';
+
+export type Frame = { line: number; memory: Record<string, string | number>; output: string; note: string };
+
+const messages: Record<string, [string, string][]> = {
+  I01: [['Bem-vindo', 'A pessoa vê a mensagem. As aspas ficam no código.']],
+  I02: [['Olá, Ana', 'A vírgula e o espaço estão dentro das aspas e aparecem na tela.']],
+  I03: [['Abrir atendimento', 'O primeiro aviso ocupa uma linha.'], ['Confirmar pedido', 'O segundo aviso aparece abaixo do primeiro.']],
+  I04: [['5', 'Sem aspas, somamos dois números.'], ['3 + 2', 'Entre aspas, a expressão aparece como texto.'], ['32', 'Agora juntamos dois textos, o 3 e o 2.']],
+  I07: [['Meu primeiro programa', 'A primeira linha mostra a frase.'], ['8', 'O computador soma 6 e 2 antes de mostrar o resultado.']],
+};
+
+export function executionFrames(id: string, alternate = false): readonly Frame[] {
+  const rows = Object.hasOwn(messages, id) ? messages[id] : [];
+  let frames: Frame[] = rows.map(([, note], index) => ({
+    line: index + 1, memory: {}, output: rows.slice(0, index + 1).map(row => row[0]).join('\n'), note,
+  }));
+  if (id === 'I05') {
+    frames = [
+      { line: 1, memory: { pedidos: 3 }, output: '', note: 'Guardamos 3 com o nome pedidos.' },
+      { line: 2, memory: { pedidos: 3 }, output: '3', note: 'Sem aspas, usamos o valor guardado.' },
+      { line: 3, memory: { pedidos: 3 }, output: '3\npedidos', note: 'As aspas fazem aparecer a palavra pedidos.' },
+    ];
+  }
+  if (id.startsWith('U')) frames = decisionFrames(id);
+  if (id.startsWith('M')) frames = functionFrames(id);
 
   if (id === 'I06') {
     frames = [
@@ -41,5 +64,5 @@ export function executionFrames(id: string, alternate = false): { line: number; 
     Object.freeze(frame.memory);
     Object.freeze(frame);
   }
-  return Object.freeze(frames) as Frame[];
+  return Object.freeze(frames);
 }

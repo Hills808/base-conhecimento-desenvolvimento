@@ -4,7 +4,25 @@ import { loadTypeScript } from './load-typescript.mjs';
 import { fileURLToPath } from 'node:url';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const { guidedIds, getGuidedLesson, setupLesson } = loadTypeScript(fileURLToPath(new URL('../src/data/guidedCourse.ts', import.meta.url)));
-for (const id of guidedIds.filter(id => id !== setupLesson.id)) {
+const { executionFrames } = loadTypeScript(fileURLToPath(new URL('../src/executionFrames.ts', import.meta.url)));
+for (const id of guidedIds) {
+  const lesson = getGuidedLesson(id) ?? setupLesson;
+  for (const alternate of id === 'U07' ? [false, true] : [false]) {
+    const frames = executionFrames(id, alternate);
+    const expected = alternate ? lesson.explore.cases.find(item => item.value === '0').output : lesson.output;
+    const lines = lesson.code.split('\n');
+    let output = '';
+    for (const frame of frames) {
+      assert.ok(lines[frame.line - 1]?.trim() && frame.note.trim(), id + ' tem passo sem código ou explicação');
+      if (frame.output !== output) {
+        assert.ok(lines[frame.line - 1].includes('WriteLine'), id + ' escreveu fora de uma instrução de saída');
+        assert.equal(frame.output, expected.split('\n').slice(0, output ? output.split('\n').length + 1 : 1).join('\n'), id);
+        output = frame.output;
+      }
+    }
+    assert.equal(output, expected, id + ' diverge da saída do exemplo');
+  }
+  if (id === setupLesson.id) continue;
   const { paragraphs, readingTitles } = getGuidedLesson(id);
   assert.equal(readingTitles?.length, paragraphs.length, id + ' precisa de um título por trecho');
   paragraphs.forEach((paragraph, index) => {

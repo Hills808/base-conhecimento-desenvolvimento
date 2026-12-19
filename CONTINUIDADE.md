@@ -517,3 +517,9 @@ Na branch local aulas-didaticas, a partir de 7c39fbf. Sem publicação. O últim
 - Publicado 369d31d na main. GitHub Pages 50543940525 e os três fluxos de validação passaram. Em produção, 720 verificações de largura, 109 passos, prática e recarga I01, modos I07 e axe em seis aulas e cinco telas de APIs nos dois temas passaram. Em perfil separado, QA validou I02, rascunho, navegação e execução C# offline após preparação online.
 - Piloto local em simulacoes-visuais. Estados didáticos predefinidos para I06, U07 (duas ou zero vagas) e U14. Tipos e build passaram. Chrome em 320 e 1280 px confirmou avanço, retorno, reinício, destaque e saída final nos quatro percursos. Captura Simulacao.png na pasta Aulas Curva Aberta.
 - Próximo passo sugerido é automatizar a comparação dos estados com os exemplos C# antes de ampliar a cobertura. Piloto sem publicação.
+
+## 19/12/2026 — Simulações publicadas e expansão local
+
+- Publicado 1398a9f na main (Pages 50544715996). Produção validada nas aulas 6, 9 e 18, inclusive zero vagas. Conferidos memória, linhas, saída, retorno e reinício. Axe nos dois temas, 720 verificações de largura e 109 passos da leitura guiada sem falhas. QA percorreu a aula 18 offline pelo teclado.
+- Branch local previsoes-guiadas. Simulações predefinidas nas 24 aulas e desafio opcional de saída. Validação na compilação compara saídas cumulativas com os exemplos. Tipos, 107 testes e build passaram. Chrome local verificou 40 previsões e mais duas com zero vagas, com erro e nova tentativa em cada percurso. Axe nas aulas 3, 9 e 24 nos dois temas. Prévia Previsao.png na pasta Aulas Curva Aberta.
+- Expansão ainda sem publicação. Próximo passo sugerido é avaliar com iniciantes se as pistas de erro ajudam e acrescentar previsões de valores na memória.
