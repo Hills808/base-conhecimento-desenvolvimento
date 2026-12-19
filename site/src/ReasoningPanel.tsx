@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import StudyCode from './StudyCode';
 import { challengesFor } from './reasoning';
 import './reasoning.css';
@@ -7,6 +7,7 @@ const titles = { valor: 'Prever valor', caminho: 'Prever caminho', erro: 'Encont
 
 export default function Reasoning({ id }: { id: string }) {
   const tasks = challengesFor(id);
+  const firstOption = useRef<HTMLButtonElement>(null);
   const [index, select] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number | undefined>>({});
   if (!tasks.length) return null;
@@ -32,7 +33,7 @@ export default function Reasoning({ id }: { id: string }) {
         <h3>{titles[task.kind]}</h3>
         <p>{task.question}</p>
         <div className="reasoning-options">
-          {task.options.map((option, i) => <button key={i} aria-pressed={answer === i}
+          {task.options.map((option, i) => <button key={i} ref={i === 0 ? firstOption : undefined} aria-pressed={answer === i}
             aria-disabled={solved} onClick={() => !solved && choose(i)}>
             {option}
           </button>)}
@@ -40,7 +41,10 @@ export default function Reasoning({ id }: { id: string }) {
         <div role="status" aria-atomic="true">
           {answer !== undefined && <p><strong>{solved ? 'Acertou! Veja a linha ' + task.line + '.' : 'Tente outra vez.'}</strong> {solved ? task.explanation : task.hint}</p>}
         </div>
-        {solved && <button onClick={() => choose(undefined)}>Refazer desafio</button>}
+        {solved && <button onClick={() => {
+          choose(undefined);
+          requestAnimationFrame(() => firstOption.current?.focus());
+        }}>Refazer desafio</button>}
       </section>
     </div>
     <p className="course-meta">Treino opcional. O placar vale enquanto esta etapa estiver aberta.</p>
