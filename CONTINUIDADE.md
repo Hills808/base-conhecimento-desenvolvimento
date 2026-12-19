@@ -511,3 +511,9 @@ Na branch local aulas-didaticas, a partir de 7c39fbf. Sem publicação. O últim
 - Passaram a checagem de tipos, 107 testes e a verificação de notas. Compilação com 161 arquivos offline, versão 5fc9769b61d34a64. Execução dos exemplos .NET, exercícios de previsão e correção, painel de senhas e 120 programas de revisão e reforço.
 - Chrome local com perfil isolado. As três partes das 24 aulas nos dois temas em 320, 390, 768, 1280 e 1440 px totalizaram 720 verificações sem transbordamento horizontal. Percorridos 109 passos dos exemplos. Testada a primeira prática com erro, correção, registro e recarga. Conferidos os dois modos da aula 7. Axe sem violações detectadas na amostra de seis aulas e cinco partes de APIs nos dois temas.
 - Capturas locais na pasta Aulas Curva Aberta ao lado do projeto. Falta observar uma pessoa iniciante usando as primeiras aulas sem orientação. Após autorização de publicação, conferir o site oficial e a atualização offline.
+
+## 19/12/2026 — Publicação das aulas e piloto de simulações
+
+- Publicado 369d31d na main. GitHub Pages 50543940525 e os três fluxos de validação passaram. Em produção, 720 verificações de largura, 109 passos, prática e recarga I01, modos I07 e axe em seis aulas e cinco telas de APIs nos dois temas passaram. Em perfil separado, QA validou I02, rascunho, navegação e execução C# offline após preparação online.
+- Piloto local em simulacoes-visuais. Estados didáticos predefinidos para I06, U07 (duas ou zero vagas) e U14. Tipos e build passaram. Chrome em 320 e 1280 px confirmou avanço, retorno, reinício, destaque e saída final nos quatro percursos. Captura Simulacao.png na pasta Aulas Curva Aberta.
+- Próximo passo sugerido é automatizar a comparação dos estados com os exemplos C# antes de ampliar a cobertura. Piloto sem publicação.

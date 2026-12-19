@@ -8,6 +8,7 @@ import {
   exampleCode, getGuidedLesson, guidedIds, references, setupLesson, type GuidedLesson,
 } from './data/guidedCourse';
 import StudyCode from './StudyCode';
+import Execution from './Execution';
 import LessonVideo from './LessonVideo';
 import { CodeWalkthrough, FirstMessageExperiment, OutputPractice, RepairPractice } from './LessonWorkshop';
 import { guidedWorkshops } from './data/guidedWorkshops';
@@ -69,6 +70,7 @@ function WorkedExample({ lesson }: { lesson: GuidedLesson }) {
         </div>
       </div>
 
+      <Execution key={lesson.id} lesson={lesson} />
       {explore && (
         <details className="course-disclosure">
           <summary>Mudar o valor e acompanhar o caminho</summary>

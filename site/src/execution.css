@@ -1,0 +1,15 @@
+.station.curva .execution .course-example-grid { margin-block: 1rem; }
+.station.curva .execution select { padding: .6rem; font: inherit; color: var(--brand-text); background: var(--brand-page); border: 1px solid var(--brand-border); border-radius: .6rem; }
+.execution-track { min-width: 0; }
+.execution-track progress { width: 100%; height: .55rem; display: block; accent-color: var(--brand-accent); }
+.execution-track h4 { margin: 1rem 0 .5rem; }
+.execution-track dl { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.execution-track dl div { background: var(--brand-page); border: 1px solid var(--brand-border); padding: .45rem .8rem; border-radius: .75rem; }
+.execution-track dl [data-changed=true] { background: var(--brand-tint); border-color: var(--brand-accent); }
+.execution-track dt { font-size: .95rem; }
+.station.curva .execution .execution-track dd { margin: 0; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.execution-track dd span { color: var(--brand-muted); font-weight: 400; }
+.execution-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: no-preference) {
+  .execution-track dl div { transition: background-color .2s, border-color .2s; }
+}
