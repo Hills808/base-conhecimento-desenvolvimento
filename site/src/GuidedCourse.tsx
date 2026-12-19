@@ -6,7 +6,7 @@ import { apiHref } from './deskLinks';
 import { evidence, solved } from './lessonReview';
 import { useId, useRef, useState, type Ref } from 'react';
 import {
-  exampleCode, getGuidedLesson, guidedIds, references, setupLesson, type GuidedLesson,
+  exampleCode, getGuidedLesson, getGuidedTitle, guidedGroups, guidedIds, references, setupLesson, type GuidedLesson,
 } from './data/guidedCourse';
 import StudyCode from './StudyCode';
 import Execution from './Execution';
@@ -316,6 +316,7 @@ export default function GuidedCourse({ id, attempt, change, record, issue }: {
   const reviewing = Boolean(attempt.review && solved(id, attempt.review));
   const nextTitle = nextId ? getGuidedLesson(nextId)?.title ?? setupLesson.title : 'APIs do zero';
   return (
+    <div className="lesson-layout">
     <article className="formation guided-course" data-step={step}>
       <div className="course-topline">
         <a href={pathHref}><ChevronLeft size={17} aria-hidden="true" /> Minha trilha</a>
@@ -418,5 +419,15 @@ export default function GuidedCourse({ id, attempt, change, record, issue }: {
         </>}
       </div>
     </article>
+    <aside className="lesson-rail" aria-label="Aulas deste módulo">
+      {guidedGroups.filter(group => group.ids.includes(id)).map(group => <nav key={group.title} aria-label={group.title}>
+        <h2>{group.title}</h2>
+        {group.ids.map(key => <a key={key} href={guidedHref(key)} aria-current={key === id ? 'page' : undefined}>
+          <span>{guidedIds.indexOf(key) + 1}</span>{getGuidedTitle(key)}
+        </a>)}
+      </nav>)}
+      <a href={pathHref + '#competencias'}>Mapa de competências →</a>
+    </aside>
+    </div>
   );
 }

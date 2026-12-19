@@ -1,3 +1,4 @@
+import SkillMap from './SkillMap';
 import { builds } from './data/guidedBuild';
 import StudyCode from './StudyCode';
 import { evidence, solved } from './lessonReview';
@@ -42,6 +43,8 @@ function Path({ progress }: { progress: FormationProgress }) {
       {started && <a className="course-text-link path-resume" href={current ? guidedHref(current) : base + '?laboratorio=apis'}>
         {current ? 'Próxima aula · ' + getGuidedTitle(current) : 'Começar APIs do zero'} <ArrowUpRight size={16}/>
       </a>}
+      <a className="map-jump course-text-link" href="#competencias">Ver mapa de competências ↓</a>
+      <div className="path-layout"><div>
       <div className="course-path">
         {guidedGroups.map((group, index) => (
           <details className="course-unit" key={group.title} open={current ? group.ids.includes(current) : index === 0}>
@@ -85,6 +88,7 @@ function Path({ progress }: { progress: FormationProgress }) {
         <p>Depois de filtrar uma fila de objetos em C#, peça a lista a uma API. Compare a resposta com a sua previsão e tente reproduzir a consulta no Bruno. No Plantão de APIs, use o que descobriu para investigar um chamado.</p>
         <p><a href={base + '?visao=biblioteca'}>Consultar a biblioteca por assunto</a></p>
       </details>
+      </div><SkillMap progress={progress} /></div>
     </section>
   );
 }

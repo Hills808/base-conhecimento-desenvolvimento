@@ -17,5 +17,6 @@ import "./navigation-design.css";
 import "./catalog-design.css";
 import "./workbench-design.css";
 import "./lesson-presentation.css";
+import "./wide-learning.css";
 
 createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);

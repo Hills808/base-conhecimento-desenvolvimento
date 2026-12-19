@@ -1,0 +1,55 @@
+.station.curva .formation.course-overview, .station.curva .desk.today-desk { max-width: none; }
+.path-layout { display: grid; gap: clamp(1.5rem, 3vw, 4rem); align-items: start; grid-template-columns: minmax(0, 1fr); }
+.lesson-rail { display: none; }
+.skill-map {
+  border-radius: 1.3rem; border: 1px solid var(--brand-border); background: var(--brand-surface);
+  padding: clamp(1rem, 2vw, 2rem); scroll-margin-top: 6rem; min-width: 0;
+}
+.station.curva .skill-map h2 { display: flex; align-items: center; gap: .65rem; font-size: clamp(1.4rem, 2vw, 2rem); margin: 0; }
+.skill-map svg { flex: none; color: var(--brand-accent); }
+.station.curva .skill-map p { color: var(--brand-muted); line-height: 1.55; max-width: 64ch; margin: .6rem 0 1rem; }
+.skill-key { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .9rem; }
+.skill-map [data-level] { --mark: var(--brand-muted); }
+.skill-map [data-level="practice"] { --mark: #4287d3; }
+.skill-map [data-level="support"] { --mark: #e88129; }
+.skill-map [data-level="solo"] { --mark: var(--brand-accent); }
+.skill-map [data-level="retained"] { --mark: #159e79; }
+.skill-key span { display: flex; gap: .32rem; align-items: center; }
+.skill-key span::before { content: ""; background: var(--mark); width: .6rem; height: .6rem; border-radius: 50%; }
+.skill-band { margin-top: 1.1rem; }
+.skill-band strong { font-size: .95rem; }
+.skill-band > div { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: clamp(.25rem,.55vw,.7rem); margin-top: .42rem; }
+.station.curva .course-overview .skill-band button {
+  padding: 0; margin: 0; min-width: 0; min-height: 44px; cursor: pointer;
+  color: var(--brand-text); border: 1px solid var(--brand-border); border-radius: .65rem;
+  background: color-mix(in srgb,var(--mark) 15%,var(--brand-surface)); font: 700 1rem "DM Sans",sans-serif;
+  box-shadow: inset 0 -3px var(--mark);
+}
+.station.curva .course-overview .skill-band button:hover { border-color: var(--brand-accent); }
+.station.curva .course-overview .skill-band button[aria-pressed=true] { outline: 2px solid var(--brand-accent); outline-offset: 1px; }
+.station.curva .course-overview .skill-band button:focus-visible { outline: 3px dashed var(--brand-text); outline-offset: 2px; }
+.skill-detail { background: var(--brand-tint); border-radius: 1rem; padding: 1.15rem; margin: 1.5rem 0 .8rem; }
+.skill-detail strong { color: var(--brand-accent); font-size: .92rem; }
+.station.curva .skill-detail h3 { font-size: 1.3rem; margin: .5rem 0; }
+.skill-map summary { cursor: pointer; padding-block: .75rem; }
+.station.curva .skill-detail a { display: inline-flex; gap: .35rem; align-items: center; }
+@media (min-width: 68rem) {
+  .path-layout { grid-template-columns: minmax(0,1.13fr) minmax(0,1fr); }
+  .station.curva .course-overview .map-jump { display: none; }
+}
+@media (min-width: 76rem) {
+  .lesson-layout { display: grid; grid-template-columns: minmax(0,1fr) clamp(16rem, 21vw, 26rem); gap: 3vw; align-items: start; padding-inline: var(--academy-inset); }
+  .station.curva .lesson-layout .guided-course.formation { max-width: none; min-width: 0; padding-inline: 0; }
+  .lesson-rail { display: block; position: sticky; top: 5rem; margin-top: 2.2rem; padding-left: 1.5rem; border-left: 1px solid var(--brand-border); }
+  .lesson-rail h2 { font-size: 1.22rem; margin: 0 0 1rem; }
+  .lesson-rail a { display: flex; align-items: center; gap: .7rem; padding: .8rem; min-height: 44px; border-radius: .7rem; text-decoration: none; font: 550 1rem/1.4 "DM Sans",sans-serif; color: var(--brand-text); }
+  .lesson-rail a span { min-width: 2rem; text-align: center; color: var(--brand-muted); }
+  .lesson-rail a:hover, .lesson-rail a[aria-current] { background: var(--brand-tint); }
+  .lesson-rail > a, .lesson-rail a[aria-current], .lesson-rail a[aria-current] span { color: var(--brand-accent); font-weight: 750; }
+  .lesson-rail > a { margin-top: 1rem; }
+  .station.curva .guided-course .course-lesson-content:not(.is-wide) { max-width: 72rem; }
+}
+@media (max-width: 25rem) {
+  .skill-band > div { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+.station.curva :is(.station-bar, .study-footer) { max-width: none; }
