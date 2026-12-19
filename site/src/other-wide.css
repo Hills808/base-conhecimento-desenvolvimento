@@ -1,0 +1,11 @@
+/* Bancadas ganham área de trabalho em telas grandes. */
+@media (min-width: 68rem) {
+  .station.curva :is(.studio:not(.studio-embedded), .refresh-skill, .professional-lab, .case-desk, .academy-library, .detail-wrap) {
+    max-width: none;
+    width: 100%;
+  }
+  .station.curva .studio:not(.studio-embedded) .studio-grid { grid-template-columns: minmax(0,1.55fr) minmax(22rem,1fr); gap: clamp(1.25rem,2.5vw,3rem); }
+  .station.curva .refresh-skill .refresh-board { gap: clamp(1.25rem,2.5vw,3rem); }
+  .station.curva .case-desk .case-grid { grid-template-columns: minmax(0,1fr) minmax(22rem,32%); }
+  .station.curva .case-main :is(p, li), .station.curva .professional-lab :is(p, li), .station.curva .refresh-skill :is(p, li) { max-width: 72ch; }
+}

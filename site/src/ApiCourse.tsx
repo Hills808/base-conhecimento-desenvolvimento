@@ -9,6 +9,7 @@ import useUrlFilter from './useUrlFilter';
 import StudyCode from './StudyCode';
 import './guided-course.css';
 import './api-course.css';
+import './api-wide.css';
 
 const base = import.meta.env.BASE_URL;
 const files = base + 'lab/api/';
@@ -268,10 +269,23 @@ export default function ApiCourse() {
   return <article className="api-course">
     <a className="api-back" href={base}><ArrowLeft size={16} aria-hidden="true" /> Voltar ao início</a>
     <header><h1>APIs na prática</h1><p>Do primeiro pedido no navegador a uma rota em C# que outra pessoa consegue usar pela sua documentação.</p></header>
-    <nav aria-label="Partes da oficina">{parts.map((p, i) => <a key={p.id} href={partHref(p.id)} aria-current={part === p.id ? 'step' : undefined}>{i + 1}. {p.label}</a>)}</nav>
-    <div className="api-lesson">{part === 'escrever' ? <RequestLab /> : part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
-    {part !== 'consultar' && <p><a className="api-next" href={base + '?visao=plano'}>Voltar ao plano de hoje</a></p>}
-    {part === 'documentar' && <a className="workshop-bridge" href={base + '?visao=simulador'}>Simular uma demanda e entregar o relatório <ArrowRight size={17} /></a>}
-    <a className="workshop-bridge" href={base + '?laboratorio=plantao'}>Investigar um caso na bancada de APIs <ArrowRight size={17} /></a>
+    <div className="api-workspace">
+      <nav aria-label="Partes da oficina">{parts.map((p, i) => <a key={p.id} href={partHref(p.id)} aria-current={part === p.id ? 'step' : undefined}>{i + 1}. {p.label}</a>)}</nav>
+      <div className="api-content">
+        <div className="api-lesson">{part === 'escrever' ? <RequestLab /> : part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
+        {part !== 'consultar' && <p><a className="api-next" href={base + '?visao=plano'}>Voltar ao plano de hoje</a></p>}
+        {part === 'documentar' && <a className="workshop-bridge" href={base + '?visao=simulador'}>Simular uma demanda e entregar o relatório <ArrowRight size={17} /></a>}
+        <a className="workshop-bridge" href={base + '?laboratorio=plantao'}>Investigar um caso na bancada de APIs <ArrowRight size={17} /></a>
+      </div>
+      <aside className="api-orientation">
+        <h2>Para aproveitar a oficina</h2>
+        <ol>
+          <li>Leia o objetivo da etapa e faça uma previsão.</li>
+          <li>Experimente o pedido e compare o resultado com o que esperava.</li>
+          <li>Use as pistas quando precisar e registre o que descobriu.</li>
+        </ol>
+        <a href={base + '?visao=plano'}>Voltar ao plano de hoje</a>
+      </aside>
+    </div>
   </article>;
 }
