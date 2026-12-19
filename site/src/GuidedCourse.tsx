@@ -1,3 +1,4 @@
+import Reasoning from './ReasoningPanel';
 import { ArrowLeft, ArrowRight, ChevronLeft } from 'lucide-react';
 import { builds } from './data/guidedBuild';
 import BuildPanel from './BuildPanel';
@@ -360,6 +361,7 @@ export default function GuidedCourse({ id, attempt, change, record, issue }: {
           </details>
           <LessonVideo key={id} lessonId={id} />
         </> : <Understand lesson={lesson} heading={heading} />)}
+        {step === 'exemplo' && <Reasoning key={id} id={id} />}
         {step === 'exemplo' && !first && <LessonVideo key={id} lessonId={id} />}
         {lesson && step === 'pratica' && <Practice lesson={lesson} attempt={attempt} change={saveWork} heading={heading} />}
         {step === 'pratica' && (guided || Boolean(attempt.prediction)) && <OutputPractice task={workshop.task} attempt={attempt} change={saveWork} />}

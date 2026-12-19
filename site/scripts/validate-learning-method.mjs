@@ -5,7 +5,16 @@ import { fileURLToPath } from 'node:url';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const { guidedIds, getGuidedLesson, setupLesson } = loadTypeScript(fileURLToPath(new URL('../src/data/guidedCourse.ts', import.meta.url)));
 const { executionFrames } = loadTypeScript(fileURLToPath(new URL('../src/executionFrames.ts', import.meta.url)));
+const { challengesFor } = loadTypeScript(fileURLToPath(new URL('../src/reasoning.ts', import.meta.url)));
 for (const id of guidedIds) {
+  const tasks = challengesFor(id);
+  assert.ok(tasks.some(task => task.kind === 'erro'), id);
+  assert.equal(new Set(tasks.map(task => task.kind)).size, tasks.length, id);
+  for (const task of tasks) {
+    assert.ok(task.code.split('\n')[task.line - 1]?.trim(), id + ' sem linha para destacar');
+    assert.equal(new Set(task.options).size, 3, id);
+    assert.ok(task.options[task.correct] && task.hint && task.question && task.explanation, id);
+  }
   const lesson = getGuidedLesson(id) ?? setupLesson;
   for (const alternate of id === 'U07' ? [false, true] : [false]) {
     const frames = executionFrames(id, alternate);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { GuidedLesson } from './data/guidedCourse';
 import { executionFrames } from './executionFrames';
 import StudyCode from './StudyCode';
@@ -10,6 +10,8 @@ export default function Execution({ lesson }: { lesson: Pick<GuidedLesson, 'code
   const [predict, setPredict] = useState(false);
   const [guess, setGuess] = useState('');
   const [feedback, setFeedback] = useState('');
+  const answer = useRef<HTMLInputElement>(null);
+  const forward = useRef<HTMLButtonElement>(null);
   function jump(step: number) {
     move(step);
     setGuess('');
@@ -67,12 +69,13 @@ export default function Execution({ lesson }: { lesson: Pick<GuidedLesson, 'code
           if (guess.trim() === expected) {
             jump(position + 1);
             setFeedback('Acertou! A saída ganhou uma linha.');
+            requestAnimationFrame(() => (answer.current ?? forward.current)?.focus());
           } else {
             setFeedback('Tente de novo. Confira letras, espaços e sinais. Escreva só o que aparece na tela.');
           }
         }}>
           <label>O que a linha {next.line} vai mostrar?
-            <input value={guess} autoComplete="off" spellCheck={false} maxLength={120}
+            <input ref={answer} value={guess} autoComplete="off" spellCheck={false} maxLength={120}
               onChange={event => { setGuess(event.target.value); setFeedback(''); }} />
           </label>
           <button disabled={!guess.trim()}>Conferir previsão</button>
@@ -80,7 +83,7 @@ export default function Execution({ lesson }: { lesson: Pick<GuidedLesson, 'code
         <div role="status">{feedback}</div>
         <div className="course-line-controls">
           <button disabled={!position} onClick={() => jump(position - 1)}>Voltar</button>
-          <button onClick={() => jump(done ? 0 : position + 1)}>{challenge ? 'Revelar' : done ? 'Reiniciar' : position ? 'Avançar' : 'Começar'}</button>
+          <button ref={forward} onClick={() => jump(done ? 0 : position + 1)}>{challenge ? 'Revelar' : done ? 'Reiniciar' : position ? 'Avançar' : 'Começar'}</button>
         </div>
       </div>
     </div>

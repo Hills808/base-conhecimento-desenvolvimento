@@ -1,0 +1,7 @@
+.station.curva .reasoning .course-example-grid { margin-block: 1.2rem; }
+.station.curva .reasoning h3 { margin: 0; }
+.reasoning-modes { display: flex; gap: .5rem; flex-wrap: wrap; padding-top: .8rem; }
+.reasoning-options { display: grid; gap: .55rem; grid-template-columns: minmax(0,1fr); }
+.station.curva .reasoning button { min-height: 44px; margin: 0; padding: .65rem 1rem; text-align: left; overflow-wrap: anywhere; white-space: normal; }
+.station.curva .reasoning button[aria-pressed=true] { background: var(--brand-accent); color: var(--brand-on-accent); border-color: var(--brand-accent); }
+.station.curva .reasoning button[aria-disabled=true] { cursor: default; }
