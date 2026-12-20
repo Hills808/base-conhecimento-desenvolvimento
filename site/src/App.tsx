@@ -110,7 +110,11 @@ export default function Home() {
     return () => window.removeEventListener("popstate", sync);
   }, []);
 
-  useEffect(() => { document.getElementById("conteudo")?.focus({ preventScroll: true }); }, [route]);
+  useEffect(() => {
+    // The API workshop focuses its step heading after its lazy content is ready.
+    if (new URLSearchParams(route).get("laboratorio") === "apis") return;
+    document.getElementById("conteudo")?.focus({ preventScroll: true });
+  }, [route]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setCommandOpen(v => !v); }

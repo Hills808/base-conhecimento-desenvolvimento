@@ -52,3 +52,12 @@
   .api-orientation li { margin: .65rem 0; }
   .api-orientation a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* Keep the focused step below the sticky navigation, including on mobile. */
+.api-course .api-lesson h2[tabindex="-1"] {
+  scroll-margin-top: 6rem;
+}
+.api-course .api-lesson h2[tabindex="-1"]:focus {
+  outline: 3px solid var(--brand-focus);
+  outline-offset: 4px;
+}

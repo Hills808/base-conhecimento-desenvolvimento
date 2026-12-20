@@ -22,7 +22,10 @@ export type AdaptiveEntry = {
   help: Assistance;
   checkedAt?: string;
   solvedAt?: string;
-  proof?: { variant: number; text: string; signal: string; helped: boolean };
+  proof?: {
+    variant: number; text: string; signal: string; helped: boolean;
+    afterHelp?: { variant: number; text: string; at: string };
+  };
 };
 export type AdaptiveProgress = Record<string, AdaptiveEntry>;
 
@@ -100,6 +103,13 @@ export function parseAdaptive(raw: unknown): AdaptiveProgress {
       && sameOutput(proof.text, reinforcementFor(id, proof.variant).output)) {
       item.solvedAt = row.solvedAt;
       item.proof = { signal: proof.signal, variant: proof.variant, text: proof.text, helped: proof.helped };
+      const earlier = proof.afterHelp;
+      if (!proof.helped && isRecord(earlier) && validVariant(earlier.variant) && earlier.variant !== proof.variant
+        && validDate(earlier.at) && Date.parse(earlier.at) <= Date.parse(row.solvedAt)
+        && typeof earlier.text === 'string' && earlier.text.length <= 250
+        && sameOutput(earlier.text, reinforcementFor(id, earlier.variant).output)) {
+        item.proof.afterHelp = { variant: earlier.variant, text: earlier.text, at: earlier.at };
+      }
     }
     // Keep a correct but unverified answer editable after a malformed import.
     // Without its matching proof the screen must not mark an attempt as finished.
@@ -174,12 +184,20 @@ export function startReinforcement(entry?: AdaptiveEntry, signal = 'practice'): 
   return current;
 }
 
+export function retryingAfterHelp(entry: AdaptiveEntry) {
+  return Boolean(entry.proof?.helped && entry.proof.signal === entry.signal &&
+    entry.proof.variant !== entry.variant && entry.solvedAt);
+}
+
 export function checkReinforcement(id: string, entry: AdaptiveEntry, now = Date.now()): AdaptiveEntry {
   if (entry.checkedAt || !entry.text.trim() || entry.help === 2) return entry;
   const checkedAt = new Date(now).toISOString();
   const checked = { ...entry, checkedAt };
   if (!answeredCorrectly(id, checked)) return { ...checked, help: 1 };
-  const proof = { signal: entry.signal, variant: entry.variant, text: entry.text, helped: entry.help > 0 };
+  const proof: AdaptiveEntry['proof'] = { signal: entry.signal, variant: entry.variant, text: entry.text, helped: entry.help > 0 };
+  if (!entry.help && retryingAfterHelp(entry) && entry.proof && entry.solvedAt) {
+    proof.afterHelp = { variant: entry.proof.variant, text: entry.proof.text, at: entry.solvedAt };
+  }
   return { ...checked, solvedAt: checkedAt, proof };
 }
 

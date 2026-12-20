@@ -11,6 +11,7 @@ const { reviewFor } = src('data/guidedReview');
 const { startReview, checkReview } = src('lessonReview');
 const { recommendations, startReinforcement, checkReinforcement } = src('adaptiveStudy');
 const { reinforcementFor } = src('data/reinforcement');
+const { parseStudio } = src('studioProgress');
 const day = 86400000;
 const at = Date.UTC(2025, 0, 1);
 const progress = lessons => parseFormation({ lessons });
@@ -84,4 +85,39 @@ test('reforço concluído sem registro de aula indica prática, sem atribuir dom
   const item = competencyMap(progress({}), { I01: done })[0];
   assert.equal(item.status, 'practice');
   assert.equal(item.action, 'lesson');
+});
+
+const approved = { code: 'Console.WriteLine("Olá");', input: '', completedAt: new Date(at).toISOString() };
+const studioWith = lesson => parseStudio({ lessons: { I01: { code: 'rascunho alterado', input: '', ...lesson } } });
+
+test('somente aprovação recuperável do desafio conta como prática do editor', () => {
+  for (const lesson of [{}, { completedAt: approved.completedAt }, { freeDraft: approved },
+    { approved: { ...approved, completedAt: 'inválido' } }, { approved: { completedAt: approved.completedAt } }]) {
+    const item = competencyMap(progress({}), {}, studioWith(lesson))[0];
+    assert.equal(item.status, 'new');
+    assert.equal(item.action, 'lesson');
+  }
+  const p = progress({});
+  const studio = studioWith({ approved, freeDraft: { code: 'livre', input: '' } });
+  const snapshot = structuredClone({ p, studio });
+  const rows = competencyMap(p, {}, studio);
+  assert.equal(rows[0].status, 'practice');
+  assert.equal(rows[0].action, 'review');
+  assert.match(rows[0].detail, /recuperável/);
+  assert.equal(rows[1].status, 'new');
+  assert.deepEqual({ p, studio }, snapshot);
+});
+
+test('aprovação do editor preserva prioridade de reforço e critérios de autonomia', () => {
+  const studio = studioWith({ approved });
+  const first = solve();
+  const retained = solve(startReview(first), at + day);
+  assert.equal(competencyMap(progress({ I01: { review: first } }), {}, studio)[0].status, 'solo');
+  assert.equal(competencyMap(progress({ I01: { review: retained } }), {}, studio)[0].status, 'retained');
+  const p = progress({ I01: { review: retained, checked: true,
+    answer: (getGuidedLesson('I01').correct + 1) % getGuidedLesson('I01').options.length } });
+  const item = competencyMap(p, {}, studio)[0];
+  assert.equal(item.status, 'support');
+  assert.equal(item.action, 'reinforce');
+  assert.equal(item.detail, recommendations(p, {})[0].reason);
 });

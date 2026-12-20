@@ -1,5 +1,5 @@
 import RequestLab from './RequestLab';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import useDesk, { useStorageWarning } from './useDesk';
 import { readDesk, writeDesk } from './deskProgress';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -266,13 +266,38 @@ function Document() {
 
 export default function ApiCourse() {
   const [part] = useUrlFilter('parte', 'inicio', parts.map(p => p.id));
-  return <article className="api-course">
+  const lesson = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Focus before the next keystroke, without stealing focus from a later action.
+    const heading = lesson.current?.querySelector('h2');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [part]);
+
+  function navigatePart(event: MouseEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const next = new URL(link.href);
+    const current = new URL(location.href);
+    if (next.origin !== current.origin || next.pathname !== current.pathname || next.hash || next.searchParams.get('laboratorio') !== 'apis') return;
+    const nextPart = next.searchParams.get('parte');
+    if (!parts.some(p => p.id === nextPart)) return;
+    event.preventDefault();
+    if (next.href === current.href) return;
+    history.pushState({}, '', next.pathname + next.search);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+
+  return <article className="api-course" onClick={navigatePart}>
     <a className="api-back" href={base}><ArrowLeft size={16} aria-hidden="true" /> Voltar ao início</a>
     <header><h1>APIs na prática</h1><p>Do primeiro pedido no navegador a uma rota em C# que outra pessoa consegue usar pela sua documentação.</p></header>
     <div className="api-workspace">
       <nav aria-label="Partes da oficina">{parts.map((p, i) => <a key={p.id} href={partHref(p.id)} aria-current={part === p.id ? 'step' : undefined}>{i + 1}. {p.label}</a>)}</nav>
       <div className="api-content">
-        <div className="api-lesson">{part === 'escrever' ? <RequestLab /> : part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
+        <div className="api-lesson" ref={lesson}>{part === 'escrever' ? <RequestLab /> : part === 'criar' ? <Create /> : part === 'documentar' ? <Document /> : part === 'consultar' ? <Consult /> : <FirstRequest />}</div>
         {part !== 'consultar' && <p><a className="api-next" href={base + '?visao=plano'}>Voltar ao plano de hoje</a></p>}
         {part === 'documentar' && <a className="workshop-bridge" href={base + '?visao=simulador'}>Simular uma demanda e entregar o relatório <ArrowRight size={17} /></a>}
         <a className="workshop-bridge" href={base + '?laboratorio=plantao'}>Investigar um caso na bancada de APIs <ArrowRight size={17} /></a>

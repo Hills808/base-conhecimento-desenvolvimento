@@ -24,6 +24,21 @@ const later = '2026-12-16T15:00:00.000Z';
 const draft = { code: 'Console.WriteLine(Console.ReadLine());', input: 'Minha primeira consulta' };
 const daily = { day: '2026-12-16', minutes: 25, focus: 'csharp', items: [{ kind: 'lesson', id: 'I01' }] };
 const [assignment] = assignments;
+test('backup recupera as duas respostas do reforço e recusa evidência inconsistente', () => {
+  const id = 'I06';
+  const first = checkReinforcement(id, { ...startReinforcement(), help: 1,
+    text: reinforcementFor(id, 0).output }, Date.parse(earlier));
+  const second = checkReinforcement(id, { ...startReinforcement(first),
+    text: reinforcementFor(id, 1).output }, Date.parse(later));
+  saveAdaptive(id, second);
+  const backup = parseBackup(JSON.stringify(makeBackup()));
+  disk.clear();
+  restoreBackup(backup, true);
+  assert.deepEqual(readAdaptive()[id], second);
+  second.proof.afterHelp.variant = second.variant;
+  assert.throws(() => copy({ [adaptiveKey]: { [id]: second } }), /inválidos/);
+  assert.equal(readAdaptive()[id].proof.afterHelp.at, earlier);
+});
 const report = {
   step: 3, contract: assignment.contract.correct, tests: assignment.trials.map(t => t.path),
   decision: assignment.decision.correct, proof: assignment.proof, completedAt: earlier,

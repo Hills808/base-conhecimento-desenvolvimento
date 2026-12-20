@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronLeft, Lightbulb, RotateCw, SquareTerminal } from 'lucide-react';
 import {
   adaptiveEvent, answeredCorrectly, checkReinforcement, correction, readAdaptive, recommendations,
-  saveAdaptive, startReinforcement, type AdaptiveEntry, type Recommendation,
+  retryingAfterHelp, saveAdaptive, startReinforcement, type AdaptiveEntry, type Recommendation,
 } from './adaptiveStudy';
 import { getGuidedTitle, guidedIds } from './data/guidedCourse';
 import { reviewFor } from './data/guidedReview';
@@ -24,6 +24,7 @@ function Practice({ progress, id, issue }: Selected) {
   const inputId = useId();
   const title = useRef<HTMLHeadingElement>(null);
   const answer = useRef<HTMLTextAreaElement>(null);
+  const result = useRef<HTMLDivElement>(null);
   const [entries, setEntries] = useState(readAdaptive);
   const ids = recommendations(progress, entries);
   const remaining = ids.filter(item => item.id !== id);
@@ -33,6 +34,8 @@ function Practice({ progress, id, issue }: Selected) {
   const entry = saved && (!reason || reason.signal === saved.signal) ? saved : startReinforcement(saved, reason?.signal);
   const practice = reinforcementFor(id, entry.variant);
   const done = answeredCorrectly(id, entry);
+  const retrying = !done && retryingAfterHelp(entry);
+  const assisted = done && entry.help > 0;
   const revealed = entry.help === 2;
   const incorrect = Boolean(entry.checkedAt && !done);
   const skill = reviewFor(id, 0).skill;
@@ -64,7 +67,7 @@ function Practice({ progress, id, issue }: Selected) {
     </div>
     <header>
       <h1 tabIndex={-1} ref={title}>{skill}</h1>
-      {reason && !done ? <>
+      {retrying ? <p>Seu acerto anterior está salvo. {entry.help ? 'Pode continuar no seu ritmo.' : 'O exemplo mudou. Tente prever a saída sem abrir a pista.'}</p> : reason && !done ? <>
         <p>{reason.reason}</p>
         {reason.source !== 'practice' && <details>
           <summary>Como retomar a ideia</summary>
@@ -86,7 +89,17 @@ function Practice({ progress, id, issue }: Selected) {
       </div>
       <form className="refresh-answer" onSubmit={event => {
         event.preventDefault();
-        if (!done && !revealed) save(checkReinforcement(id, entry));
+        if (done || revealed) return;
+        const next = checkReinforcement(id, entry);
+        save(next);
+        if (answeredCorrectly(id, next)) requestAnimationFrame(() => {
+          const feedback = result.current;
+          if (!feedback) return;
+          feedback.focus({ preventScroll: true });
+          const form = feedback.closest('form');
+          if (form && form.offsetHeight <= window.innerHeight) form.scrollIntoView({ block: 'nearest' });
+          else feedback.scrollIntoView({ block: 'center' });
+        });
       }}>
         <label htmlFor={inputId}>O que aparece na tela?</label>
         <p id={inputId + '-description'}>Escreva só a saída, uma linha por mensagem.</p>
@@ -100,10 +113,10 @@ function Practice({ progress, id, issue }: Selected) {
           </button>
         </div>}
         <div id={inputId + '-feedback'} role="status" aria-live="polite" aria-atomic="true">
-          {done ? <div className="refresh-result">
-            <strong><CheckCircle2 size={19}/>{entry.help ? 'Você acertou com ajuda.' : 'Você acertou de primeira.'}</strong>
+          {done ? <div className="refresh-result" ref={result} tabIndex={-1}>
+            <strong><CheckCircle2 size={19}/>{assisted ? 'Você acertou com ajuda.' : entry.proof?.afterHelp ? 'Você resolveu outra versão sem pista!' : 'Você acertou de primeira.'}</strong>
             <p>{practice.explanation}</p>
-            <p className="refresh-note">Treino concluído. Você pode retomar de onde parou ou <a href={base + '?visao=plano'}>ver o plano de hoje</a>.</p>
+            <p className="refresh-note">Treino concluído. {assisted ? 'Se quiser, teste o que aprendeu em outra versão ou ' : 'Você pode retomar de onde parou ou '}<a href={base + '?visao=plano'}>ver o plano de hoje</a>.</p>
           </div> : revealed ? <div className="refresh-result">
             <strong>Saída explicada</strong>
             <pre>{practice.output}</pre>
@@ -116,10 +129,11 @@ function Practice({ progress, id, issue }: Selected) {
         </div>
         {incorrect && !revealed && <button type="button" className="refresh-secondary" onClick={() => answer.current?.focus()}>Ajustar minha resposta</button>}
         {(done || revealed) && <div className="refresh-actions">
-          {done && <a className="formation-primary" href={back}>{backLabel} <ArrowRight size={18}/></a>}
-          <button type="button" className={done ? 'refresh-secondary' : 'formation-primary'} onClick={another}>
-            <RotateCw size={16}/>Tentar outra versão
+          {done && !assisted && <a className="formation-primary" href={back}>{backLabel} <ArrowRight size={18}/></a>}
+          <button type="button" className={done && !assisted ? 'refresh-secondary' : 'formation-primary'} onClick={another}>
+            <RotateCw size={16}/>{assisted ? 'Tentar sozinho agora' : 'Tentar outra versão'}
           </button>
+          {assisted && <a className="refresh-secondary" href={back}>{backLabel} <ArrowRight size={18}/></a>}
         </div>}
       </form>
     </div>

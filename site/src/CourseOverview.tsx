@@ -11,7 +11,7 @@ import { recommendedLesson, type FormationProgress } from './formationProgress';
 import { guidedHref, pathHref, reviewHref } from './GuidedCourse';
 import { readStudio } from './studioProgress';
 import { readPractices } from './editorPractice';
-import { readAdaptive, recommendations } from './adaptiveStudy';
+import { readAdaptive, recommendations, retryingAfterHelp } from './adaptiveStudy';
 import { assignments, readProfessional } from './professionalLab';
 import StudyDesk, { ProjectCases } from './StudyDesk';
 
@@ -104,6 +104,7 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
   const adaptive = readAdaptive();
   const professional = readProfessional();
   const savedCode = guidedIds.filter(id => studio.lessons[id]);
+  const approved = savedCode.filter(id => studio.lessons[id].approved).length;
   const drills = guidedIds.filter(id => adaptive[id]?.proof);
   const gaps = recommendations(progress, adaptive);
   const repairs = guidedIds.filter(id => progress.lessons[id]?.repairCode !== undefined);
@@ -122,7 +123,7 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
       </header>
       <section className="course-project-notes">
         <h2>Competências e autonomia</h2>
-        <p>{savedCode.filter(id => studio.lessons[id].approved).length} desafios com código aprovado · {solo} revisões sem pista · {later} acertos repetidos em outro dia.</p>
+        <p>{approved} {approved === 1 ? 'desafio' : 'desafios'} com código aprovado · {solo} {solo === 1 ? 'revisão' : 'revisões'} sem pista · {later} {later === 1 ? 'acerto repetido' : 'acertos repetidos'} em outro dia.</p>
         {nextSkill ? <a className="course-text-link" href={retry ? base + '?visao=editor&inicio=' + (guidedIds.indexOf(nextSkill)+1) : trainLink(nextSkill)}>{retry ? 'Aplicar no editor' : 'Treinar agora'} · {skillName(nextSkill)}</a>
           : <p>Ao conferir seus programas, você verá aqui o que vale praticar novamente.</p>}
         <details className="course-disclosure"><summary>Ver as 24 competências e o próximo exercício</summary>
@@ -236,11 +237,11 @@ export function StudyProject({ progress, children }: { progress: FormationProgre
         <a className="course-text-link" href={base + '?visao=editor'}>Abrir o editor</a>
       </details>
       <details className="course-disclosure">
-        <summary>Treinos de reforço · {drills.length} aulas praticadas</summary>
+        <summary>Treinos de reforço · {drills.length} {drills.length === 1 ? 'aula praticada' : 'aulas praticadas'}</summary>
         {gaps.length > 0 && <p>Vale retomar “{gaps[0].skill}”. {gaps[0].reason}</p>}
         <ul className="course-links" role="list">{drills.map(id => <li key={id}>
-          <a href={base + '?visao=reforco&inicio=' + (guidedIds.indexOf(id) + 1)}>{reviewFor(id, 0).skill}</a>
-          <small> · {adaptive[id].proof?.helped ? 'Com ajuda' : 'Sem pista'}</small>
+          <a href={base + '?visao=reforco&inicio=' + (guidedIds.indexOf(id) + 1)}>{reviewFor(id, 0).skill}{retryingAfterHelp(adaptive[id]) && ' · Retomar outra versão'}</a>
+          <small> · {adaptive[id].proof?.helped ? 'Com ajuda' : adaptive[id].proof?.afterHelp ? 'Com ajuda e depois sem pista' : 'Sem pista'}</small>
         </li>)}</ul>
         <a className="course-text-link" href={base + '?visao=reforco'}>Abrir o reforço</a>
       </details>

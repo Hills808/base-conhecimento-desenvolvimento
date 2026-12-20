@@ -5,19 +5,21 @@ import { guidedHref, reviewHref } from './GuidedCourse';
 import { adaptiveEvent, readAdaptive } from './adaptiveStudy';
 import { recommendedLesson, type FormationProgress } from './formationProgress';
 import { competencyMap } from './competencyMap';
+import { readStudio, studioEvent } from './studioProgress';
 
 const labels = { new: 'Sem registro', practice: 'Em prática', support: 'Reforçar', solo: 'Sem pista', retained: 'Consolidada' };
 const actions = { lesson: 'Abrir aula', review: 'Revisar', reinforce: 'Fazer reforço' };
 
 export default function SkillMap({ progress }: { progress: FormationProgress }) {
   const [adaptive, refresh] = useState(readAdaptive);
+  const [studio, refreshStudio] = useState(readStudio);
   useEffect(() => {
-    const update = () => refresh(readAdaptive());
-    const events = ['storage', 'pageshow', adaptiveEvent, 'curva-aberta-backup-restored'];
+    const update = () => { refresh(readAdaptive()); refreshStudio(readStudio()); };
+    const events = ['storage', 'pageshow', adaptiveEvent, studioEvent, 'curva-aberta-backup-restored'];
     events.forEach(name => window.addEventListener(name, update));
     return () => events.forEach(name => window.removeEventListener(name, update));
   }, []);
-  const rows = competencyMap(progress, adaptive);
+  const rows = competencyMap(progress, adaptive, studio);
   const [selected, select] = useState<string>();
   const item = rows.find(row => row.id === selected) ?? rows.find(row => row.status === 'support')
     ?? rows.find(row => row.id === recommendedLesson(progress)) ?? rows[0];
@@ -46,6 +48,7 @@ export default function SkillMap({ progress }: { progress: FormationProgress }) 
       <a className="course-text-link" href={href}>{actions[item.action]} · {getGuidedTitle(item.id)} <ArrowRight size={17} aria-hidden="true" /></a>
     </div>
     <details><summary>Como o domínio é avaliado?</summary>
+      <p>Uma versão aprovada e recuperável do desafio no editor conta como prática. Rascunhos, modo livre e conclusões antigas do editor não comprovam aprovação.</p>
       <p><CheckCheck size={18} aria-hidden="true" /> Uma competência se consolida com dois acertos em versões diferentes da revisão, sem pistas e com intervalo de pelo menos 24 horas. O mapa usa os registros deste navegador.</p>
     </details>
   </section>;

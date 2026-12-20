@@ -6,7 +6,7 @@ import { loadTypeScript } from './load-typescript.mjs';
 const source = name => loadTypeScript(path.resolve('src', name + '.ts'));
 const {
   answeredCorrectly, checkReinforcement, completedReinforcement, correction, parseAdaptive,
-  readAdaptive, recommendations, saveAdaptive, startReinforcement,
+  readAdaptive, recommendations, retryingAfterHelp, saveAdaptive, startReinforcement,
 } = source('adaptiveStudy');
 const { reinforcementFor, reinforcementVariants } = source('data/reinforcement');
 const { guidedIds, getGuidedLesson } = source('data/guidedCourse');
@@ -22,6 +22,27 @@ const missed = id => {
   return { answer: (lesson.correct + 1) % lesson.options.length, checked: true };
 };
 const solve = (id, entry) => checkReinforcement(id, { ...entry, text: reinforcementFor(id, entry.variant).output }, now);
+
+test('segunda tentativa independente preserva o acerto com ajuda nas 24 aulas', () => {
+  for (const id of guidedIds) {
+    const first = solve(id, { ...startReinforcement(), help: 1 });
+    const next = startReinforcement(first);
+    assert.ok(retryingAfterHelp(next));
+    assert.equal(next.text, '');
+    assert.equal(next.help, 0);
+    assert.deepEqual(next.proof, first.proof);
+    const draft = parseAdaptive({ [id]: { ...next, text: 'rascunho' } })[id];
+    assert.equal(draft.text, 'rascunho');
+    const second = solve(id, draft);
+    assert.equal(second.proof.helped, false);
+    assert.deepEqual(second.proof.afterHelp, { variant: first.variant, text: first.text, at: first.solvedAt });
+    assert.deepEqual(parseAdaptive({ [id]: second })[id], second);
+    assert.equal(solve(id, { ...next, help: 1 }).proof.afterHelp, undefined);
+    assert.equal(solve(id, { ...next, help: 2 }).proof, first.proof);
+    second.proof.afterHelp.text = 'inválido';
+    assert.equal(parseAdaptive({ [id]: second })[id].proof.afterHelp, undefined);
+  }
+});
 
 test('duas versões por aula com foco, pista, correção e resultados distintos', () => {
   assert.equal(reinforcementVariants, 2);
